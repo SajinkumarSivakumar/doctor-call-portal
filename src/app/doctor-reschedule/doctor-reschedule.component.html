@@ -1,0 +1,303 @@
+
+<div class="reschedule-page">
+
+  <!-- Page Header -->
+  <header class="page-header">
+
+    <div class="header-icon">
+      <span>📅</span>
+    </div>
+
+    <div class="header-content">
+      <h2>Reschedule Appointment</h2>
+      <p>Propose a new appointment schedule to your patient.</p>
+    </div>
+
+  </header>
+
+  <!-- Appointment Not Found -->
+  <div class="empty-state" *ngIf="!appointment">
+
+    <div class="empty-icon">📋</div>
+
+    <h3>Appointment Details Not Found</h3>
+
+    <p>
+      Unable to retrieve appointment information.
+      Please return to Incoming Consultations and try again.
+    </p>
+
+    <button
+      type="button"
+      class="btn-cancel"
+      (click)="goBack()"
+    >
+      Go Back
+    </button>
+
+  </div>
+
+  <!-- Main Appointment Card -->
+  <main class="reschedule-card" *ngIf="appointment as data">
+
+    <!-- Card Header -->
+    <div class="card-header">
+
+      <div>
+        <span class="eyebrow">CONSULTATION MANAGEMENT</span>
+
+        <h3>Appointment Details</h3>
+
+        <p>
+          Review the current appointment information.
+        </p>
+      </div>
+
+      <div class="appointment-badge">
+        <span>APPOINTMENT ID</span>
+        <strong>#{{ data.appointmentId }}</strong>
+      </div>
+
+    </div>
+
+    <!-- Patient / Doctor Information -->
+    <section class="patient-section">
+
+      <div class="person-card">
+
+        <div class="person-avatar patient-avatar">
+          {{ data.patientName.charAt(0) | uppercase }}
+        </div>
+
+        <div class="person-info">
+          <span class="field-label">PATIENT NAME</span>
+          <strong>{{ data.patientName }}</strong>
+          <small>ID: {{ data.patientId || 'N/A' }}</small>
+        </div>
+
+      </div>
+
+      <div class="person-card">
+
+        <div class="person-avatar doctor-avatar">
+          {{ data.doctorName.charAt(0) | uppercase }}
+        </div>
+
+        <div class="person-info">
+          <span class="field-label">DOCTOR NAME</span>
+          <strong>{{ data.doctorName }}</strong>
+          <small>ID: {{ data.doctorId || 'N/A' }}</small>
+        </div>
+
+      </div>
+
+      <div class="person-card branch-card">
+
+        <div class="person-avatar branch-avatar">
+          🏥
+        </div>
+
+        <div class="person-info">
+          <span class="field-label">BRANCH</span>
+          <strong>{{ data.branch || 'N/A' }}</strong>
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- Original Schedule -->
+    <section class="schedule-section">
+
+      <div class="section-heading">
+
+        <div>
+          <h4>Original Appointment Schedule</h4>
+        
+        </div>
+
+        <span class="schedule-badge original-badge">
+          Current Schedule
+        </span>
+
+      </div>
+
+      <div class="schedule-grid">
+
+        <div class="schedule-item">
+
+          <div class="schedule-icon">📅</div>
+
+          <div>
+            <span class="field-label">APPOINTMENT DATE</span>
+
+            <strong>
+              {{
+                data.appointmentDate
+                  ? (data.appointmentDate | date:'dd MMM yyyy')
+                  : 'N/A'
+              }}
+            </strong>
+          </div>
+
+        </div>
+
+        <div class="schedule-item">
+
+          <div class="schedule-icon">🕒</div>
+
+          <div>
+            <span class="field-label">APPOINTMENT TIME</span>
+
+            <strong>{{ data.appointmentTime || 'N/A' }}</strong>
+          </div>
+
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- New Schedule Form -->
+    <section class="new-schedule-section">
+
+      <div class="section-heading">
+
+        <div>
+          <h4>Propose New Schedule</h4>
+
+         
+        </div>
+
+        <span class="schedule-badge proposal-badge">
+          New Proposal
+        </span>
+
+      </div>
+
+      <div class="form-grid">
+
+        <!-- New Date -->
+        <div class="form-group">
+
+          <label for="newDate">
+            New Appointment Date <span>*</span>
+          </label>
+
+          <div class="input-wrapper">
+
+            <span class="input-icon">📅</span>
+
+            <input
+              type="date"
+              id="newDate"
+              name="newAppointmentDate"
+              [(ngModel)]="newAppointmentDate"
+              [min]="minDate"
+              required
+            />
+
+          </div>
+
+          <small>
+            Select the proposed appointment date.
+          </small>
+
+        </div>
+
+        <!-- New Time -->
+        <div class="form-group">
+
+          <label for="newTime">
+            New Appointment Time <span>*</span>
+          </label>
+
+          <div class="input-wrapper">
+
+            <span class="input-icon">🕒</span>
+
+            <input
+              type="time"
+              id="newTime"
+              name="newAppointmentTime"
+              [(ngModel)]="newAppointmentTime"
+              required
+            />
+
+          </div>
+
+          <small>
+            Select the proposed appointment time.
+          </small>
+
+        </div>
+
+      </div>
+
+      <!-- Reschedule Reason -->
+      <div class="form-group reason-group">
+
+        <div class="label-row">
+
+          <label for="reason">
+            Reason for Rescheduling <span>*</span>
+          </label>
+
+          <span class="character-count">
+            {{ rescheduleReason.length }}/300
+          </span>
+
+        </div>
+
+        <textarea
+          id="reason"
+          name="rescheduleReason"
+          [(ngModel)]="rescheduleReason"
+          rows="4"
+          maxlength="300"
+          placeholder="Enter the reason for rescheduling this appointment..."
+          required
+        ></textarea>
+
+        <small>
+          Please provide a reason that will be visible to the patient.
+        </small>
+
+      </div>
+
+    </section>
+
+    <!-- Patient Confirmation Notice -->
+   
+
+    <!-- Footer Actions -->
+    <footer class="form-actions">
+
+      <button
+        type="button"
+        class="btn-cancel"
+        (click)="goBack()"
+      >
+        Cancel
+      </button>
+
+      <button
+        type="button"
+        class="btn-submit"
+        (click)="submitReschedule()"
+        [disabled]="
+          !newAppointmentDate ||
+          !newAppointmentTime ||
+          !rescheduleReason.trim() ||
+          isSubmitting
+        "
+      >
+        <span>➤</span>
+        Send Proposal to Patient
+      </button>
+
+    </footer>
+
+  </main>
+
+</div>

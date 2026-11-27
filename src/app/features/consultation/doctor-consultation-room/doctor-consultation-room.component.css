@@ -1,0 +1,778 @@
+/* =====================================
+   DOCTOR CONSULTATION ROOM
+===================================== */
+
+:host {
+  display: block;
+  min-height: 100vh;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+/* =====================================
+   ACTIVE CONSULTATION ROOM
+===================================== */
+
+.consultation-room {
+  width: 100%;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: #101318;
+  color: #ffffff;
+  padding: 24px;
+}
+
+.hidden-room {
+  display: none !important;
+}
+
+/* =====================================
+   CONSULTATION LAYOUT
+===================================== */
+
+.consultation-layout {
+  display: flex;
+  align-items: stretch;
+  gap: 16px;
+  width: 100%;
+  min-height: calc(100vh - 48px);
+}
+
+.video-section {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+/* =====================================
+   VIDEO GRID
+===================================== */
+
+.video-grid {
+  position: relative;
+  flex: 1;
+  width: 100%;
+  min-height: 420px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: #1c222b;
+  border: 1px solid #303946;
+  border-radius: 16px;
+}
+
+.video-container {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 420px;
+  background: #252c37;
+  overflow: hidden;
+}
+
+.video-container video {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+  background: #252c37;
+}
+
+.video-container span {
+  position: absolute;
+  left: 16px;
+  bottom: 16px;
+  padding: 8px 14px;
+  background: rgba(0, 0, 0, 0.65);
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 600;
+  border-radius: 6px;
+  z-index: 2;
+}
+
+/* =====================================
+   PATIENT MAIN VIDEO
+===================================== */
+
+.video-container:first-child {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* =====================================
+   DOCTOR LOCAL VIDEO
+===================================== */
+
+.video-container:last-child {
+  position: absolute;
+  width: 260px;
+  height: 170px;
+  min-height: unset;
+  right: 24px;
+  top: 24px;
+  border: 2px solid #64748b;
+  border-radius: 12px;
+  overflow: hidden;
+  z-index: 3;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+}
+
+/* =====================================
+   CALL CONTROLS
+===================================== */
+
+.call-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 24px 12px 8px;
+  flex-wrap: wrap;
+}
+
+.call-controls button {
+  min-width: 125px;
+  padding: 13px 20px;
+  border: none;
+  border-radius: 9px;
+  background: #303946;
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.call-controls button:hover {
+  background: #465365;
+  transform: translateY(-2px);
+}
+
+.call-controls button:focus-visible {
+  outline: 2px solid #60a5fa;
+  outline-offset: 3px;
+}
+
+/* =====================================
+   END CALL BUTTON
+===================================== */
+
+.call-controls button.end-call,
+.call-controls .end-call-button {
+  background: #dc3545;
+}
+
+.call-controls button.end-call:hover,
+.call-controls .end-call-button:hover {
+  background: #b91c1c;
+}
+
+/* =====================================
+   CHAT TOGGLE BUTTON
+===================================== */
+
+.call-controls button.chat-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-width: 125px;
+  background: #2563eb;
+  color: #ffffff;
+}
+
+.call-controls button.chat-toggle-btn:hover {
+  background: #1d4ed8;
+}
+
+.call-controls button.chat-toggle-btn i {
+  font-size: 16px;
+}
+
+/* =====================================
+   CHAT PANEL
+===================================== */
+
+.chat-section {
+  display: flex;
+  flex-shrink: 0;
+  width: 350px;
+  min-width: 320px;
+  height: min(680px, calc(100vh - 48px));
+  max-height: 100%;
+  overflow: hidden;
+  border: 1px solid #303f56;
+  border-radius: 15px;
+  background: #172438;
+  box-shadow: 0 10px 35px rgba(0, 0, 0, 0.3);
+  animation: chatSlideIn 0.25s ease;
+}
+
+.chat-section app-consultation-chat {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+}
+
+@keyframes chatSlideIn {
+  from {
+    opacity: 0;
+    transform: translateX(15px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+/* =====================================
+   CONSULTATION COMPLETED SCREEN
+===================================== */
+
+.consultation-completed {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 30px 20px;
+  background: #101318;
+  color: #ffffff;
+  text-align: center;
+}
+
+/* Success Icon */
+
+.success-icon {
+  width: 76px;
+  height: 76px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(34, 197, 94, 0.15);
+  border: 2px solid #22c55e;
+  border-radius: 50%;
+  color: #4ade80;
+  font-size: 42px;
+  font-weight: 600;
+  margin-bottom: 24px;
+}
+
+/* Completed Heading */
+
+.consultation-completed h2 {
+  font-size: 28px;
+  font-weight: 700;
+  margin: 0 0 12px;
+  color: #ffffff;
+}
+
+.completed-message {
+  color: #9ca3af;
+  font-size: 15px;
+  line-height: 1.6;
+  margin: 0;
+}
+
+/* Consultation Details Card */
+
+.consultation-details {
+  width: 100%;
+  max-width: 440px;
+  padding: 22px 24px;
+  margin-top: 28px;
+  background: #1c222b;
+  border: 1px solid #303946;
+  border-radius: 14px;
+  text-align: left;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.2);
+}
+
+/* Details Rows */
+
+.detail-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 16px 0;
+  border-bottom: 1px solid #303946;
+  font-size: 14px;
+}
+
+.detail-row:first-child {
+  padding-top: 0;
+}
+
+.detail-row:last-child {
+  padding-bottom: 0;
+  border-bottom: none;
+}
+
+.detail-row span {
+  color: #9ca3af;
+}
+
+.detail-row strong {
+  color: #ffffff;
+  font-weight: 600;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+/* Completed Status */
+
+.detail-row .completed-status {
+  color: #4ade80;
+}
+
+/* Thank You Message */
+
+.thank-you {
+  margin-top: 26px;
+  color: #9ca3af;
+  font-size: 14px;
+}
+
+/* =====================================
+   TABLET RESPONSIVE
+===================================== */
+
+@media (max-width: 1000px) {
+
+  .consultation-layout {
+    gap: 12px;
+  }
+
+  .chat-section {
+    width: 310px;
+    min-width: 290px;
+  }
+
+  .video-container:last-child {
+    width: 210px;
+    height: 145px;
+  }
+
+}
+
+/* =====================================
+   MOBILE RESPONSIVE
+===================================== */
+
+@media (max-width: 768px) {
+
+  .consultation-room {
+    padding: 12px;
+  }
+
+  .consultation-layout {
+    flex-direction: column;
+    min-height: calc(100vh - 24px);
+  }
+
+  .video-section {
+    width: 100%;
+  }
+
+  .video-grid {
+    min-height: 400px;
+  }
+
+  .video-container {
+    min-height: 400px;
+  }
+
+  .video-container:last-child {
+    width: 145px;
+    height: 105px;
+    right: 12px;
+    top: 12px;
+  }
+
+  .video-container span {
+    left: 8px;
+    bottom: 8px;
+    padding: 6px 9px;
+    font-size: 11px;
+  }
+
+  .call-controls {
+    gap: 8px;
+    padding-top: 16px;
+    flex-wrap: wrap;
+  }
+
+  .call-controls button {
+    min-width: 95px;
+    padding: 12px 10px;
+    font-size: 12px;
+  }
+
+  .chat-section {
+    width: 100%;
+    min-width: 0;
+    height: 450px;
+    max-height: none;
+  }
+
+  .consultation-completed {
+    padding: 24px 16px;
+  }
+
+  .consultation-completed h2 {
+    font-size: 24px;
+  }
+
+  .consultation-details {
+    padding: 18px;
+  }
+
+}
+
+/* =====================================
+   SMALL MOBILE
+===================================== */
+
+@media (max-width: 420px) {
+
+  .video-container:last-child {
+    width: 115px;
+    height: 85px;
+  }
+
+  .call-controls button {
+    min-width: 85px;
+    padding: 11px 8px;
+  }
+
+  .call-controls button.chat-toggle-btn {
+    min-width: 85px;
+  }
+
+  .detail-row {
+    gap: 12px;
+    font-size: 13px;
+  }
+
+  .success-icon {
+    width: 64px;
+    height: 64px;
+    font-size: 34px;
+  }
+
+  .consultation-completed h2 {
+    font-size: 21px;
+  }
+
+}
+
+/* Back to Incoming Button */
+
+.back-to-incoming {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+
+  padding: 11px 18px;
+  margin-bottom: 24px;
+
+  background: #2563eb;
+  color: #ffffff;
+
+  border: 1px solid #2563eb;
+  border-radius: 10px;
+
+  font-size: 14px;
+  font-weight: 600;
+
+  cursor: pointer;
+
+  transition: all 0.25s ease;
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.18);
+}
+
+.back-to-incoming:hover {
+  background: #1d4ed8;
+  border-color: #1d4ed8;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(37, 99, 235, 0.25);
+}
+
+.back-to-incoming:active {
+  transform: scale(0.97);
+}
+
+.back-icon {
+  width: 24px;
+  height: 24px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background: rgba(255, 255, 255, 0.18);
+  border-radius: 7px;
+
+  font-size: 19px;
+  line-height: 1;
+}
+
+.back-text {
+  white-space: nowrap;
+}
+
+@media (max-width: 480px) {
+  .back-to-incoming {
+    width: 100%;
+    padding: 12px;
+    font-size: 13px;
+  }
+}
+
+.hold-btn {
+  background: #d97706 !important;
+  color: #fff;
+}
+
+.hold-btn:hover {
+  background: #b45309 !important;
+}
+
+.hold-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.hold-notification {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 12px;
+  margin-bottom: 12px;
+  background: #78350f;
+  color: #fef3c7;
+  border-radius: 8px;
+}
+
+/* Screen Share Button */
+.screen-share-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 11px 18px;
+  border: none;
+  border-radius: 8px;
+  background: #2563eb;
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.screen-share-btn:hover:not(:disabled) {
+  background: #1d4ed8;
+  transform: translateY(-1px);
+}
+
+.screen-share-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.screen-share-btn.sharing-active {
+  background: #dc2626;
+}
+
+.screen-share-btn.sharing-active:hover:not(:disabled) {
+  background: #b91c1c;
+}
+
+.screen-share-btn .share-icon {
+  font-size: 17px;
+}
+
+/* Mobile Responsive */
+@media (max-width: 600px) {
+  .screen-share-btn {
+    padding: 9px 12px;
+    font-size: 12px;
+  }
+}
+
+
+.recording-controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin: 12px 0;
+}
+
+.btn-record,
+.btn-stop-record {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 18px;
+  border: none;
+  border-radius: 8px;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.btn-record {
+  background: #dc3545;
+}
+
+.btn-record:hover:not(:disabled) {
+  background: #b02a37;
+}
+
+.btn-stop-record {
+  background: #343a40;
+}
+
+.btn-stop-record:hover {
+  background: #212529;
+}
+
+.btn-record:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.record-dot,
+.live-dot {
+  width: 9px;
+  height: 9px;
+  background: #fff;
+  border-radius: 50%;
+}
+
+.live-dot {
+  background: #dc3545;
+  animation: recordingPulse 1s infinite;
+}
+
+.stop-square {
+  width: 10px;
+  height: 10px;
+  background: #fff;
+  border-radius: 2px;
+}
+
+.recording-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: #dc3545;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+@keyframes recordingPulse {
+  50% {
+    opacity: 0.3;
+  }
+}
+
+@media (max-width: 576px) {
+  .recording-controls {
+    gap: 8px;
+  }
+
+  .btn-record,
+  .btn-stop-record {
+    padding: 9px 12px;
+    font-size: 12px;
+  }
+}
+
+.chat-toggle-btn {
+  position: relative;
+}
+
+.chat-unread-badge {
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 50%;
+  background: #e53935;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+
+/* Call Duration */
+.call-duration {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 10px 18px;
+  background: #eaf2ff;
+  border: 1px solid #c7dcff;
+  border-radius: 10px;
+  color: #2563eb;
+  font-size: 14px;
+  font-weight: 500;
+  margin: 8px;
+}
+
+.call-duration i {
+  font-size: 17px;
+}
+
+.call-duration strong {
+  color: #1e40af;
+  font-size: 16px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Completed Duration */
+.duration-value {
+  color: #2563eb;
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Mobile Responsive */
+@media (max-width: 600px) {
+  .call-duration {
+    padding: 8px 12px;
+    font-size: 12px;
+    margin: 5px;
+  }
+
+  .call-duration strong {
+    font-size: 14px;
+  }
+}

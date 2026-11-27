@@ -1,0 +1,104 @@
+<main class="consultations-content">
+
+  <div class="consultation-workspace" [class.call-active-layout]="rightPanel !== null">
+
+    <!-- LEFT: Incoming Consultations -->
+    <section class="incoming-panel">
+
+      <app-incoming-consultations [activeCallId]="rightPanel === 'video' ? selectedCall?.callId : null"
+        (consultationSelected)="openConsultationRoom($event)" (rescheduleSelected)="openReschedule($event)"
+        (rescheduleRequestsSelected)="openRescheduleRequests($event)">
+      </app-incoming-consultations>
+
+
+
+    </section>
+
+    <!-- RIGHT: VIDEO ROOM -->
+    <!-- <section class="room-panel" *ngIf="rightPanel === 'video'">
+
+      <app-doctor-consultation-room [call]="selectedCall" [callId]="selectedCall?.callId"
+        (backToIncoming)="showIncomingOnly()">
+      </app-doctor-consultation-room>
+
+    </section> -->
+
+    <!-- RIGHT: DOCTOR RESCHEDULE -->
+    <!-- <section class="room-panel" *ngIf="rightPanel === 'reschedule'" [class.chat-open]="showChat">
+
+      <div class="video-room-wrapper">
+        <app-doctor-consultation-room [call]="selectedCall" [callId]="selectedCall?.callId"
+          (backToIncoming)="showIncomingOnly()" (chatToggle)="toggleChat()">
+        </app-doctor-consultation-room>
+
+
+
+      </div>
+
+      <aside class="chat-panel" *ngIf="showChat">
+
+      
+
+        <app-consultation-chat [appointmentId]="selectedCall?.appointmentId" [senderId]="selectedCall?.doctorId"
+          [patientName]="selectedCall?.patientName || 'Patient'" (close)="closeChat()">
+        </app-consultation-chat>
+
+      </aside>
+
+      <app-doctor-reschedule *ngIf="rightPanel === 'reschedule'" [appointment]="selectedCall"
+        (proposalSent)="closeRightPanel()">
+      </app-doctor-reschedule>
+
+    </section> -->
+
+
+
+    <!-- RIGHT: VIDEO ROOM -->
+    <section class="room-panel" *ngIf="rightPanel === 'video'" [class.chat-open]="showChat">
+
+      <div class="video-room-wrapper">
+
+        <app-doctor-consultation-room [call]="selectedCall" [callId]="selectedCall?.callId"
+          (backToIncoming)="showIncomingOnly()" (chatToggle)="toggleChat()">
+        </app-doctor-consultation-room>
+
+      </div>
+
+      <!-- CHAT PANEL -->
+      <aside class="chat-panel" *ngIf="showChat">
+
+        <!-- <app-consultation-chat [appointmentId]="selectedCall?.appointmentId" [senderId]="selectedCall?.doctorId"
+          [patientName]="selectedCall?.patientName || 'Patient'" (close)="closeChat()">
+        </app-consultation-chat> -->
+
+        <!-- <app-consultation-chat [call]="selectedCall" [patientName]="selectedCall?.patientName || 'Patient'"
+          (close)="closeChat()">
+        </app-consultation-chat> -->
+
+        <app-consultation-chat [call]="selectedCall" (close)="closeChat()">
+        </app-consultation-chat>
+
+
+
+      </aside>
+
+    </section>
+
+
+
+
+
+
+
+
+    <!-- RIGHT: RESCHEDULE REQUESTS -->
+    <section class="room-panel" *ngIf="rightPanel === 'reschedule-requests'">
+
+      <app-reschedule-requests (requestConfirmed)="closeRightPanel()">
+      </app-reschedule-requests>
+
+    </section>
+
+  </div>
+
+</main>

@@ -1,0 +1,215 @@
+<!-- Consultation Room -->
+<div class="consultation-room" [class.hidden-room]="isCallCompleted">
+
+  <div class="consultation-layout">
+
+    <!-- Existing Video Section -->
+    <div class="video-section">
+
+      <div class="video-grid">
+
+        <!-- Patient Remote Video -->
+        <div class="video-container">
+          <video #remoteVideo autoplay playsinline></video>
+          <span>
+            {{ call?.patientName || 'Patient' }}
+          </span>
+        </div>
+
+        <!-- Doctor Local Video -->
+        <div class="video-container">
+          <video #localVideo autoplay muted playsinline></video>
+          <span>
+            {{ call?.doctorName || 'Doctor' }}
+          </span>
+        </div>
+
+      </div>
+
+      <!-- Existing Call Controls -->
+      <div class="call-controls">
+
+        <button type="button" (click)="toggleMicrophone()">
+          {{ isMicrophoneOn ? 'Mute' : 'Unmute' }}
+        </button>
+
+        <button type="button" (click)="toggleCamera()">
+          {{ isCameraOn ? 'Turn Camera Off' : 'Turn Camera On' }}
+        </button>
+
+        <!-- recording  -->
+
+
+        <!-- Recording Controls -->
+        <div class="recording-controls">
+          <button *ngIf="!isRecording" type="button" class="btn-record" [disabled]="!isVideoCallStarted"
+            (click)="startRecording()">
+            <span class="record-dot"></span>
+            Start Recording
+          </button>
+
+          <button *ngIf="isRecording" type="button" class="btn-stop-record" (click)="stopRecording()">
+            <span class="stop-square"></span>
+            Stop Recording
+          </button>
+
+          <span *ngIf="isRecording" class="recording-status">
+            <span class="live-dot"></span>
+            Recording: {{ recordingDuration }} sec
+          </span>
+        </div>
+
+
+
+        <!-- screen Share  -->
+
+        <!-- Screen Share Button -->
+        <button type="button" class="screen-share-btn" [class.sharing-active]="isScreenSharing"
+          [disabled]="!isVideoCallStarted" (click)="isScreenSharing ? stopScreenShare() : startScreenShare()">
+
+          <span class="share-icon">
+            {{ isScreenSharing ? '⏹' : '🖥️' }}
+          </span>
+
+          {{ isScreenSharing ? 'Stop Sharing' : 'Share Screen' }}
+
+        </button>
+
+        <div class="hold-notification" *ngIf="isOnHold">
+
+          <span>⏸</span>
+
+          <strong>
+            {{ holdInfo?.heldBy === 'DOCTOR'
+            ? 'You have put this consultation on hold.'
+            : 'Patient has put this consultation on hold.' }}
+          </strong>
+
+        </div>
+        <!-- hold On -->
+
+        <button type="button" class="hold-btn" [disabled]="!isVideoCallStarted" (click)="toggleHold()">
+
+          {{ isOnHold ? 'Resume' : 'Hold On' }}
+
+        </button>
+
+        <!-- Chat Button -->
+        <button type="button" class="chat-toggle-btn" (click)="toggleChat()">
+          <i class="fa fa-comments"></i>
+
+          {{ showChat ? 'Close Chat' : 'Chat' }}
+
+          <span *ngIf="unreadMessageCount > 0 && !showChat" class="chat-unread-badge">
+            {{ unreadMessageCount > 99 ? '99+' : unreadMessageCount }}
+          </span>
+        </button>
+
+        <button type="button" class="end-call" (click)="endCall()">
+          End Call
+        </button>
+
+      </div>
+
+
+      <!-- call duartion Calculate -->
+
+      <div class="call-duration" *ngIf="isVideoCallStarted || isCallCompleted">
+        <i class="fa fa-clock-o"></i>
+
+        <span>Duration</span>
+
+        <strong>{{ formattedCallDuration }}</strong>
+      </div>
+
+    </div>
+
+    <!-- Chat Component -->
+    <div class="chat-section" *ngIf="showChat">
+
+      <!-- <app-consultation-chat [patientName]="call?.patientName || 'Patient'" (close)="closeChat()">
+      </app-consultation-chat> -->
+
+      <app-consultation-chat [call]="call" (close)="closeChat()">
+      </app-consultation-chat>
+
+    </div>
+
+  </div>
+
+</div>
+
+
+<!-- Consultation Completed Summary -->
+<div class="consultation-completed" *ngIf="isCallCompleted">
+
+  <button type="button" class="back-to-incoming" (click)="goBackToIncoming()">
+    <span>←</span> Back to Incoming Consultations
+  </button>
+
+  <div class="success-icon">✓</div>
+
+  <h2>Consultation Completed</h2>
+
+  <p class="completed-message">
+    The consultation has been successfully completed.
+  </p>
+
+  <div class="consultation-details">
+
+    <div class="detail-row">
+      <span>Patient Name</span>
+      <strong>{{ call?.patientName || '-' }}</strong>
+    </div>
+
+    <div class="detail-row">
+      <span>Patient ID</span>
+      <strong>{{ call?.patientId || '-' }}</strong>
+    </div>
+
+    <div class="detail-row">
+      <span>Doctor Name</span>
+      <strong>{{ call?.doctorName || '-' }}</strong>
+    </div>
+
+    <div class="detail-row">
+      <span>Doctor ID</span>
+      <strong>{{ call?.doctorId || '-' }}</strong>
+    </div>
+
+    <div class="detail-row">
+      <span>Appointment ID</span>
+      <strong>{{ call?.appointmentId || '-' }}</strong>
+    </div>
+
+    <div class="detail-row">
+      <span>Appointment Date</span>
+      <strong>
+        {{ call?.appointmentDate | date:'dd MMM yyyy' }}
+      </strong>
+    </div>
+
+    <div class="detail-row">
+      <span>Appointment Time</span>
+      <strong>{{ call?.appointmentTime || '-' }}</strong>
+    </div>
+
+    <div class="detail-row">
+      <span>Consultation Duration</span>
+      <strong class="duration-value">
+        {{ formattedCallDuration }}
+      </strong>
+    </div>
+
+    <div class="detail-row">
+      <span>Consultation Status</span>
+      <strong class="completed-status">Completed</strong>
+    </div>
+
+  </div>
+
+  <p class="thank-you">
+    Thank you for completing the consultation.
+  </p>
+
+</div>

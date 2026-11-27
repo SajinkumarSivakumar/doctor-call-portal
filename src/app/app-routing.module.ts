@@ -1,7 +1,26 @@
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
+import { DoctorConsultationRoomComponent } from './features/consultation/doctor-consultation-room/doctor-consultation-room.component';
+import { IncomingConsultationsComponent } from './features/consultation/incoming-consultations/incoming-consultations.component';
+import { ConsultationsComponent } from './features/consultation/consultations/consultations.component';
+import { DoctorRescheduleComponent } from './doctor-reschedule/doctor-reschedule.component';
 
-const routes: Routes = [];
+const routes: Routes = [
+  {
+    path: '',
+    component: ConsultationsComponent
+  },
+  
+  {
+    path: 'doctor-consultation-room',
+    component: DoctorConsultationRoomComponent
+  },
+   {
+    path: 'doctor-reschedule',
+    component: DoctorRescheduleComponent
+  }
+
+];
 
 @NgModule({
   imports: [RouterModule.forRoot(routes)],

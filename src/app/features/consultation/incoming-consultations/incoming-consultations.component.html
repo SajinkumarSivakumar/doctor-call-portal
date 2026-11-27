@@ -1,0 +1,408 @@
+<div class="consultation-page">
+
+    <section class="consultation-section">
+
+        <!-- Page Header -->
+        <div class="section-heading">
+            <div class="heading-content">
+                <h2>Incoming Consultations</h2>
+                <p>Review patient details and manage consultation requests.</p>
+            </div>
+
+            <div class="request-count">
+                <span class="count-indicator"></span>
+                {{ incomingCalls.length }} Requests
+            </div>
+        </div>
+
+        <!-- Incoming Consultation Cards -->
+        <div class="consultation-card" *ngFor="let call of incomingCalls">
+
+            <!-- Card Top -->
+            <div class="card-top">
+                <div class="card-top-title">
+                    <div class="card-icon">✚</div>
+                    <div>
+                        <span class="card-eyebrow">CONSULTATION REQUEST</span>
+                    </div>
+                </div>
+
+                <span class="appointment-id-badge">
+                    #{{ call.appointmentId }}
+                </span>
+            </div>
+
+            <!-- Patient and Appointment Details -->
+            <div class="patient-appointment-layout">
+
+                <!-- Patient Details -->
+                <section class="patient-summary">
+
+                    <div class="summary-heading">
+                        <span class="heading-icon">👤</span>
+                        <h4>Patient Details</h4>
+                    </div>
+
+                    <div class="patient-profile-card">
+
+                        <div class="patient-avatar">
+                            <img src="assets/image/patient-men.png" alt="Patient Profile" class="patient-profile-image">
+                        </div>
+
+                        <div class="patient-profile-info">
+                            <strong class="patient-display-name">
+                                {{ call.patientName }}
+                            </strong>
+
+                            <div class="patient-id">
+                                <span>Patient ID</span>
+                                <strong>{{ call.patientId }}</strong>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <!-- Additional Information -->
+                    <div class="patient-extra-details">
+
+                        <div class="extra-detail">
+                            <span class="extra-detail-label">AppID</span>
+                            <strong>{{ call.appointmentId }}</strong>
+                        </div>
+
+                        <div class="extra-detail">
+                            <span class="extra-detail-label">Doctor Name</span>
+                            <strong>{{ call.doctorName }}</strong>
+                        </div>
+
+                        <div class="extra-detail">
+                            <span class="extra-detail-label">Doctor ID</span>
+                            <strong>{{ call.doctorId }}</strong>
+                        </div>
+
+                    </div>
+                </section>
+
+                <!-- Appointment Details -->
+                <section class="appointment-summary">
+
+                    <div class="summary-heading">
+                        <span class="heading-icon">📋</span>
+                        <h4>Appointment Details</h4>
+                    </div>
+
+                    <div class="appointment-detail-list">
+
+                        <div class="appointment-detail-item">
+                            <div class="appointment-detail-icon date-icon">📅</div>
+                            <div>
+                                <span>Date</span>
+                                <strong>
+                                    {{ call.appointmentDate | date:'dd MMM yyyy' }}
+                                </strong>
+                            </div>
+                        </div>
+
+                        <div class="appointment-detail-item">
+                            <div class="appointment-detail-icon time-icon">🕒</div>
+                            <div>
+                                <span>Appointment Time</span>
+                                <strong>{{ call.appointmentTime }}</strong>
+                            </div>
+                        </div>
+
+                        <div class="appointment-detail-item">
+                            <div class="appointment-detail-icon reason-icon">📝</div>
+                            <div>
+                                <span>Consultation Reason</span>
+                                <strong>{{ call.reason || 'General Consultation' }}</strong>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <div class="appointment-note">
+                        <span class="note-dot"></span>
+                        Please review the patient details before accepting.
+                    </div>
+
+                </section>
+
+            </div>
+
+            <!-- Patient Cancellation Information -->
+            <div class="cancellation-info"
+                *ngIf="call.status === 'CANCELLED_BY_PATIENT' && !isRescheduleApproved(call)">
+
+                <div class="cancellation-heading">
+                    <span class="cancellation-icon">!</span>
+
+                    <div>
+                        <strong>Cancelled by Patient</strong>
+                        <p>Patient has cancelled this consultation request.</p>
+                    </div>
+                </div>
+
+                <div class="cancellation-reason">
+                    <span class="detail-label">Cancellation Reason</span>
+                    <p>{{ call.cancellationReason || 'No reason provided' }}</p>
+                </div>
+
+                <div class="cancellation-time" *ngIf="call.cancelledAt">
+                    Cancelled At:
+                    {{ call.cancelledAt | date:'dd MMM yyyy, hh:mm a' }}
+                </div>
+            </div>
+
+            <!-- Patient Reschedule Status Messages -->
+            <div *ngIf="call.status === 'CONFIRMED'" class="response-message confirmed">
+
+                <strong>Patient Confirmed</strong>
+                <p>Patient accepted your proposed appointment schedule.</p>
+            </div>
+
+            <div *ngIf="call.status === 'PATIENT_REJECTED'" class="response-message rejected">
+
+                <strong>Patient Rejected</strong>
+                <p>Reason: {{ call.patientReason }}</p>
+            </div>
+
+            <div *ngIf="call.status === 'PATIENT_CONFIRMATION_PENDING'" class="pending-response">
+                Waiting for patient response...
+            </div>
+
+            <!-- consultation Completed -->
+
+            <div class="consultation-completed-message" *ngIf="isCallCompleted">
+
+                <div class="success-icon">✓</div>
+
+                <div>
+                    <h3>Consultation Completed</h3>
+                    <p>
+                        The consultation has been successfully completed.
+                    </p>
+                    <p>
+                        Doctor has successfully completed the consultation
+                        with {{ completedCall?.patientName || 'Patient' }}.
+                    </p>
+                </div>
+
+            </div>
+
+
+            <!--  -->
+
+            <!-- Reschedule Confirmed Message -->
+            <div class="reschedule-success-notice"
+                *ngIf=" call.status === 'CANCELLED_BY_PATIENT' && isRescheduleApproved(call)">
+
+                <div class="success-icon">✓</div>
+
+                <div class="success-content">
+                    <h3>Reschedule Request Confirmed</h3>
+
+                    <p>
+                        Doctor has confirmed the patient's reschedule request.
+                    </p>
+                </div>
+
+            </div>
+
+
+
+            <!-- Patient Reschedule Response Section -->
+            <section class="reschedule-response-section" *ngIf="rescheduleResponses.length > 0">
+
+                <div class="section-heading response-section-heading">
+                    <div>
+                        <h2>Patient Reschedule Responses</h2>
+                        <p>Track patient confirmation and rejection responses.</p>
+                    </div>
+
+                    <span class="request-count">
+                        {{ rescheduleResponses.length }} Responses
+                    </span>
+                </div>
+
+                <div class="response-card" *ngFor="let proposal of rescheduleResponses">
+
+                    <div class="response-header">
+                        <div>
+                            <span class="detail-label">Appointment ID</span>
+                            <strong>#{{ proposal.appointmentId }}</strong>
+                        </div>
+
+                        <span class="response-status" [ngClass]="{
+              'confirmed': proposal.status === 'CONFIRMED',
+              'rejected': proposal.status === 'PATIENT_REJECTED',
+              'pending': proposal.status === 'PATIENT_CONFIRMATION_PENDING'
+            }">
+                            {{ proposal.status === 'CONFIRMED'
+                            ? 'Patient Confirmed'
+                            : proposal.status === 'PATIENT_REJECTED'
+                            ? 'Patient Rejected'
+                            : 'Waiting for Patient' }}
+                        </span>
+                    </div>
+
+                    <div class="response-details">
+
+                        <div>
+                            <span class="detail-label">Patient Name</span>
+                            <strong>{{ proposal.patientName }}</strong>
+                        </div>
+
+                        <div>
+                            <span class="detail-label">Patient ID</span>
+                            <strong>{{ proposal.patientId }}</strong>
+                        </div>
+
+                        <div>
+                            <span class="detail-label">Proposed Date</span>
+                            <strong>
+                                {{ proposal.proposedDate | date:'dd MMM yyyy' }}
+                            </strong>
+                        </div>
+
+                        <div>
+                            <span class="detail-label">Proposed Time</span>
+                            <strong>{{ proposal.proposedTime }}</strong>
+                        </div>
+
+                    </div>
+
+                    <!-- Patient Rejection -->
+                    <div class="patient-rejection-reason" *ngIf="proposal.status === 'PATIENT_REJECTED'">
+
+                        <strong>Patient Rejection Reason</strong>
+
+                        <p>{{ proposal.patientReason || 'No reason provided' }}</p>
+
+                        <small *ngIf="proposal.patientRespondedAt">
+                            Responded At:
+                            {{ proposal.patientRespondedAt | date:'dd MMM yyyy, hh:mm a' }}
+                        </small>
+                    </div>
+
+                    <!-- Patient Confirmation -->
+                    <div class="patient-confirmation" *ngIf="proposal.status === 'CONFIRMED'">
+
+                        <strong>Patient Confirmed Successfully</strong>
+                        <p>Patient accepted your proposed appointment schedule.</p>
+                    </div>
+
+                    <!-- Pending -->
+                    <div class="pending-response" *ngIf="proposal.status === 'PATIENT_CONFIRMATION_PENDING'">
+
+                        Waiting for patient response...
+                    </div>
+
+                </div>
+            </section>
+
+            <!-- Card Footer -->
+            <div class="card-footer">
+
+                <div class="waiting-message" *ngIf="call.status === 'WAITING'">
+                    <span class="waiting-dot"></span>
+                    <span>Patient is waiting for your response</span>
+                </div>
+
+                <!-- Existing Accept and Reject Functions -->
+                <div class="action-buttons" *ngIf="call.status === 'WAITING'">
+
+                    <button type="button" class="btn-reject" (click)="openRejectDialog(call)">
+                        <span>✕</span>
+                        Reject
+                    </button>
+
+                    <button *ngIf="call.status === 'WAITING' &&
+         activeCallId !== call.callId" type="button" class="btn-accept" (click)="acceptCall(call)">
+                        Start Video Consultation
+                    </button>
+
+                </div>
+
+                <!-- Rejected Status -->
+                <div class="action-buttons" *ngIf="call.status === 'REJECTED'">
+
+                    <button *ngIf="call.status === 'REJECTED'" type="button" class="btn-cancel-reschedule"
+                        (click)="rescheduleCall(call)">
+                        Reschedule
+                    </button>
+
+                </div>
+
+
+                <div class="action-buttons">
+
+                    <button type="button" class="btn-cancel-reschedule" (click)="rescheduleRequestCall(call)">
+                        Doctor Reschedule Request
+                    </button>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- Doctor Rejection Modal -->
+        <div class="modal-overlay" *ngIf="showRejectDialog">
+
+            <div class="rejection-modal">
+
+                <div class="modal-header">
+                    <div>
+                        <span class="modal-eyebrow">CONSULTATION REQUEST</span>
+                        <h3>Reject Consultation</h3>
+                        <p>Please provide a reason for rejecting this request.</p>
+                    </div>
+
+                    <button type="button" class="modal-close" [disabled]="isRejecting" (click)="closeRejectDialog()">
+                        &times;
+                    </button>
+                </div>
+
+                <!-- Modal Body -->
+                <div class="modal-body">
+
+                    <label for="rejectionReason">Rejection Reason</label>
+
+                    <textarea id="rejectionReason" name="rejectionReason" rows="4" [(ngModel)]="rejectionReason"
+                        placeholder="Enter reason for rejecting this consultation...">
+          </textarea>
+
+                </div>
+
+                <!-- Modal Footer -->
+                <div class="modal-actions">
+
+                    <button type="button" class="btn-modal-close" [disabled]="isRejecting"
+                        (click)="closeRejectDialog()">
+                        Cancel
+                    </button>
+
+                    <button type="button" class="btn-confirm-reject" [disabled]="isRejecting || !rejectionReason.trim()"
+                        (click)="confirmReject()">
+                        {{ isRejecting ? 'Rejecting...' : 'Confirm Reject' }}
+                    </button>
+
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Empty State -->
+        <div class="empty-state" *ngIf="incomingCalls.length === 0">
+
+            <div class="empty-icon">✚</div>
+
+            <h3>No Incoming Consultations</h3>
+
+            <p>New patient consultation requests will appear here.</p>
+
+        </div>
+
+    </section>
+</div>

@@ -1,0 +1,569 @@
+
+<div class="reschedule-requests-page">
+
+  <!-- Page Header -->
+  <div class="page-header">
+
+    <div class="header-content">
+      <div class="header-icon">📅</div>
+
+      <div>
+        <h2>Reschedule Requests</h2>
+        <p>Review and manage patient appointment reschedule requests.</p>
+      </div>
+    </div>
+
+   
+
+  </div>
+
+  <!-- Empty State -->
+  <div class="empty-state" *ngIf="rescheduleRequests.length === 0">
+
+    <div class="empty-icon">📅</div>
+
+    <h3>No Reschedule Requests</h3>
+
+    <p>
+      There are no reschedule requests from patients at the moment.
+    </p>
+
+  </div>
+
+
+  <!-- Requests Table -->
+  <section class="table-card" *ngIf="rescheduleRequests.length > 0">
+
+    <!-- Table Header -->
+    <div class="table-header">
+
+      <div>
+        <h3>Patient Reschedule Requests</h3>
+        <p>View appointment details and manage schedule changes.</p>
+      </div>
+
+      <div class="total-requests">
+        {{ rescheduleRequests.length }} Total Requests
+      </div>
+
+    </div>
+
+
+    <!-- Responsive Table -->
+    <div class="table-responsive">
+
+      <table class="requests-table">
+
+        <thead>
+          <tr>
+            <th>Appointment ID</th>
+            <th>Patient Details</th>
+            <th>Doctor Details</th>
+            <th>Original Schedule</th>
+            <th>Requested Schedule</th>
+            <th>Status</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+
+
+        <tbody>
+
+          <tr *ngFor="let request of rescheduleRequests">
+
+            <!-- Appointment ID -->
+            <td>
+              <span class="appointment-id">
+                #{{ request.appointmentId }}
+              </span>
+            </td>
+
+
+            <!-- Patient Details -->
+            <td>
+
+              <div class="person-cell">
+
+              
+
+                <div class="person-details">
+
+                  <strong>
+                    {{ request.patientName || 'N/A' }}
+                  </strong>
+
+                
+
+                </div>
+
+              </div>
+
+            </td>
+
+
+            <!-- Doctor Details -->
+            <td>
+
+              <div class="person-details doctor-details">
+
+                <strong>
+                  {{ request.doctorName || 'N/A' }}
+                </strong>
+
+                
+
+              </div>
+
+            </td>
+
+
+            <!-- Original Schedule -->
+            <td>
+
+              <div class="schedule-details original-schedule">
+
+                <strong>
+                  {{ request.currentDate | date:'dd MMM yyyy' }}
+                </strong>
+
+                <small>
+                  🕒 {{ request.currentTime || 'N/A' }}
+                </small>
+
+              </div>
+
+            </td>
+
+
+            <!-- Requested Schedule -->
+            <td>
+
+              <div class="schedule-details requested-schedule">
+
+                <strong>
+                  {{ request.requestedDate | date:'dd MMM yyyy' }}
+                </strong>
+
+                <small>
+                  🕒 {{ request.requestedTime || 'N/A' }}
+                </small>
+
+              </div>
+
+            </td>
+
+
+            <!-- Request Status -->
+            <td>
+
+              <span
+                class="status-badge"
+                [ngClass]="{
+                  'pending': request.status === 'RESCHEDULE_REQUESTED',
+                  'approved': request.status === 'RESCHEDULE_APPROVED',
+                  'rejected': request.status === 'RESCHEDULE_REJECTED'
+                }">
+
+                <span class="status-dot"></span>
+
+                {{ request.status === 'RESCHEDULE_REQUESTED' ? 'Pending' :
+                   request.status === 'RESCHEDULE_APPROVED' ? 'Approved' :
+                   request.status === 'RESCHEDULE_REJECTED' ? 'Rejected' :
+                   request.status }}
+
+              </span>
+
+            </td>
+
+
+            <!-- Action -->
+            <td>
+
+              <button
+                type="button"
+                class="view-button"
+                (click)="viewRequest(request)">
+
+                View Details
+                <span>→</span>
+
+              </button>
+
+            </td>
+
+          </tr>
+
+        </tbody>
+
+      </table>
+
+    </div>
+
+
+    <!-- Table Footer -->
+    <div class="table-footer">
+
+      <span>
+        Showing {{ rescheduleRequests.length }} reschedule request(s)
+      </span>
+
+    </div>
+
+  </section>
+
+</div>
+
+
+<!-- ====================================== -->
+<!-- RESCHEDULE REQUEST DETAILS MODAL       -->
+<!-- ====================================== -->
+
+<div
+  class="modal-overlay"
+  *ngIf="showDetailsModal && selectedRequest"
+  (click)="closeDetailsModal()">
+
+  <div
+    class="modal-container"
+    (click)="$event.stopPropagation()">
+
+
+    <!-- Modal Header -->
+    <div class="modal-header">
+
+      <div class="modal-heading">
+
+        <div class="modal-icon">📅</div>
+
+        <div>
+          <h2>Reschedule Request Details</h2>
+          <p>Review patient appointment information</p>
+        </div>
+
+      </div>
+
+      <button
+        type="button"
+        class="modal-close"
+        [disabled]="isProcessing"
+        (click)="closeDetailsModal()">
+
+        ✕
+
+      </button>
+
+    </div>
+
+
+    <!-- Modal Body -->
+    <div class="modal-body">
+
+
+      <!-- Patient Information -->
+      <section class="modal-section">
+
+        <div class="section-heading">
+          <span>👤</span>
+          <h3>Patient Information</h3>
+        </div>
+
+
+        <div class="information-grid">
+
+          <div class="information-item">
+            <span>Patient Name</span>
+            <strong>
+              {{ selectedRequest.patientName || 'N/A' }}
+            </strong>
+          </div>
+
+
+          <div class="information-item">
+            <span>Contact Number</span>
+            <strong>
+              {{ selectedRequest.patientContactNumber || 'N/A' }}
+            </strong>
+          </div>
+
+
+          <div class="information-item">
+            <span>Appointment ID</span>
+            <strong>
+              #{{ selectedRequest.appointmentId }}
+            </strong>
+          </div>
+
+
+          <div class="information-item">
+            <span>Doctor Name</span>
+            <strong>
+              {{ selectedRequest.doctorName || 'N/A' }}
+            </strong>
+          </div>
+
+
+          <div class="information-item">
+            <span>Branch</span>
+            <strong>
+              {{ selectedRequest.branchName || 'N/A' }}
+            </strong>
+          </div>
+
+
+          <div class="information-item">
+            <span>Request Date</span>
+            <strong>
+              {{ selectedRequest.requestedAt | date:'dd MMM yyyy, hh:mm a' }}
+            </strong>
+          </div>
+
+        </div>
+
+      </section>
+
+
+      <!-- Schedule Information -->
+      <section class="modal-section">
+
+        <div class="section-heading">
+          <span>📅</span>
+          <h3>Schedule Information</h3>
+        </div>
+
+
+        <div class="schedule-comparison">
+
+          <!-- Original Schedule -->
+          <div class="schedule-box original">
+
+            <span class="schedule-label">
+              Original Schedule
+            </span>
+
+            <strong>
+              📅 {{ selectedRequest.currentDate | date:'dd MMM yyyy' }}
+            </strong>
+
+            <strong>
+              🕒 {{ selectedRequest.currentTime || 'N/A' }}
+            </strong>
+
+          </div>
+
+
+          <!-- Arrow -->
+          <div class="schedule-arrow">
+            →
+          </div>
+
+
+          <!-- Requested Schedule -->
+          <div class="schedule-box requested">
+
+            <span class="schedule-label">
+              Requested Schedule
+            </span>
+
+            <strong>
+              📅 {{ selectedRequest.requestedDate | date:'dd MMM yyyy' }}
+            </strong>
+
+            <strong>
+              🕒 {{ selectedRequest.requestedTime || 'N/A' }}
+            </strong>
+
+          </div>
+
+        </div>
+
+      </section>
+
+
+      <!-- Patient Reason -->
+      <section
+        class="reason-card patient-reason"
+        *ngIf="selectedRequest.patientReason">
+
+        <h3>Patient Reason</h3>
+
+        <p>
+          {{ selectedRequest.patientReason }}
+        </p>
+
+      </section>
+
+
+      <!-- Rejection Reason -->
+      <section
+        class="reason-card rejection-reason"
+        *ngIf="selectedRequest.rejectionReason">
+
+        <h3>Rejection Reason</h3>
+
+        <p>
+          {{ selectedRequest.rejectionReason }}
+        </p>
+
+      </section>
+
+
+      <!-- Approved Information -->
+      <section
+        class="approval-card"
+        *ngIf="selectedRequest.status === 'RESCHEDULE_APPROVED'">
+
+        <span>✓</span>
+
+        <div>
+          <strong>Reschedule Approved</strong>
+
+          <p>
+            This reschedule request has been approved by the doctor.
+          </p>
+        </div>
+
+      </section>
+
+
+    </div>
+
+
+    <!-- Modal Footer -->
+    <div class="modal-footer">
+
+      <button
+        type="button"
+        class="btn-secondary"
+        [disabled]="isProcessing"
+        (click)="closeDetailsModal()">
+
+        Close
+
+      </button>
+
+
+      <ng-container
+        *ngIf="selectedRequest.status === 'RESCHEDULE_REQUESTED'">
+
+
+        <button
+          type="button"
+          class="btn-reject"
+          [disabled]="isProcessing"
+          (click)="openRejectDialog()">
+
+          Reject
+
+        </button>
+
+
+        <button
+          type="button"
+          class="btn-confirm"
+          [disabled]="isProcessing"
+          (click)="confirmReschedule()">
+
+          {{ isProcessing ? 'Processing...' : '✓ Confirm Reschedule' }}
+
+        </button>
+
+      </ng-container>
+
+    </div>
+
+  </div>
+
+</div>
+
+
+
+<!-- ====================================== -->
+<!-- REJECTION REASON MODAL                 -->
+<!-- ====================================== -->
+
+<div
+  class="modal-overlay rejection-overlay"
+  *ngIf="showRejectDialog">
+
+  <div class="rejection-modal">
+
+    <!-- Header -->
+    <div class="modal-header">
+
+      <div class="modal-heading">
+
+        <div class="rejection-icon">!</div>
+
+        <div>
+          <h2>Reject Reschedule Request</h2>
+          <p>Please provide a reason for rejection.</p>
+        </div>
+
+      </div>
+
+      <button
+        type="button"
+        class="modal-close"
+        [disabled]="isProcessing"
+        (click)="closeRejectDialog()">
+
+        ✕
+
+      </button>
+
+    </div>
+
+
+    <!-- Body -->
+    <div class="modal-body">
+
+      <label for="rejectionReason">
+        Rejection Reason
+        <span>*</span>
+      </label>
+
+      <textarea
+        id="rejectionReason"
+        name="rejectionReason"
+        [(ngModel)]="rejectionReason"
+        rows="5"
+        maxlength="500"
+        placeholder="Enter the reason for rejecting this reschedule request...">
+      </textarea>
+
+      <small class="textarea-hint">
+        Please provide a clear reason for the patient.
+      </small>
+
+    </div>
+
+
+    <!-- Footer -->
+    <div class="modal-footer">
+
+      <button
+        type="button"
+        class="btn-secondary"
+        [disabled]="isProcessing"
+        (click)="closeRejectDialog()">
+
+        Cancel
+
+      </button>
+
+
+      <button
+        type="button"
+        class="btn-reject"
+        [disabled]="isProcessing || !rejectionReason.trim()"
+        (click)="confirmReject()">
+
+        {{ isProcessing ? 'Processing...' : 'Confirm Reject' }}
+
+      </button>
+
+    </div>
+
+  </div>
+
+</div>

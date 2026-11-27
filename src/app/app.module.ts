@@ -3,16 +3,38 @@ import { BrowserModule } from '@angular/platform-browser';
 
 import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
+import { FirebaseService } from 'src/core/config/services/firebase.service';
+import { DoctorConsultationRoomComponent } from './features/consultation/doctor-consultation-room/doctor-consultation-room.component';
+import { IncomingConsultationsComponent } from './features/consultation/incoming-consultations/incoming-consultations.component';
+import { FormsModule } from '@angular/forms';
+import { RescheduleRequestsComponent } from './features/reschedule-requests/reschedule-requests.component';
+import { ConsultationsComponent } from './features/consultation/consultations/consultations.component';
+import { DoctorRescheduleComponent } from './doctor-reschedule/doctor-reschedule.component';
+import { ConsultationChatComponent } from './features/consultation/doctor-consultation-room/consultation-chat/consultation-chat.component';
 
 @NgModule({
   declarations: [
-    AppComponent
+    AppComponent,
+    DoctorConsultationRoomComponent,
+    IncomingConsultationsComponent,
+    RescheduleRequestsComponent,
+    ConsultationsComponent,
+    DoctorRescheduleComponent,
+    ConsultationChatComponent,
+   
   ],
   imports: [
     BrowserModule,
-    AppRoutingModule
+    AppRoutingModule,
+    FormsModule
   ],
   providers: [],
   bootstrap: [AppComponent]
 })
-export class AppModule { }
+export class AppModule { 
+
+
+  constructor(private readonly firebaseService: FirebaseService){
+
+  }
+}
