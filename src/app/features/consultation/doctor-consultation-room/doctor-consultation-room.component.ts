@@ -1,4 +1,3 @@
-
 import {
   Component,
   ElementRef,
@@ -8,8 +7,10 @@ import {
   Input,
   SimpleChanges,
   Output,
-  EventEmitter
+  EventEmitter,
+  HostListener
 } from '@angular/core';
+
 
 import { FirebaseService } from 'src/core/config/services/firebase.service';
 
@@ -93,13 +94,52 @@ export class DoctorConsultationRoomComponent implements OnInit, OnDestroy {
   private callDurationInterval: any = null;
   private callStartTime: number | null = null;
 
+  //Internet Connection Status
+  connectionStatus: 'CONNECTED' | 'POOR' | 'RECONNECTING' = 'RECONNECTING';
+  private connectionQualityInterval: any = null;
+
+
+  //full popup
+  isFullScreen = false;
 
   constructor(
     private readonly firebaseService: FirebaseService
   ) { }
 
   ngOnInit(): void {
-    //this.loadConsultationDetails();
+
+  }
+
+  // overall popup
+
+  openFullScreen(): void {
+    this.isFullScreen = true;
+  }
+
+  closeFullScreen(): void {
+    this.isFullScreen = false;
+  }
+
+  @HostListener('document:keydown.escape')
+  onEscapeKey(): void {
+    if (this.isFullScreen) {
+      this.closeFullScreen();
+    }
+  }
+
+  @HostListener('window:offline')
+  onBrowserOffline(): void {
+    console.log('Internet Disconnected');
+    this.connectionStatus = 'RECONNECTING';
+  }
+
+  @HostListener('window:online')
+  onBrowserOnline(): void {
+    console.log('Internet Connected - Checking WebRTC...');
+
+    // Internet vandhadhum udane Connected show panna vendam.
+    // WebRTC connection confirm aana piragu Connected varum.
+    this.connectionStatus = 'RECONNECTING';
   }
 
   ngOnChanges(changes: SimpleChanges): void {
@@ -127,6 +167,8 @@ export class DoctorConsultationRoomComponent implements OnInit, OnDestroy {
     }
 
   }
+
+
 
   // call Ducration Calculation
 
@@ -275,13 +317,46 @@ export class DoctorConsultationRoomComponent implements OnInit, OnDestroy {
         this.rtcConfiguration
       );
 
-      // 3. Add Doctor audio and video tracks
-      // this.localStream.getTracks().forEach(track => {
-      //   this.peerConnection?.addTrack(
-      //     track,
-      //     this.localStream as MediaStream
-      //   );
-      // });
+      // 2.1 2.1 Monitor WebRTC Connection State
+      this.peerConnection.onconnectionstatechange = () => {
+        if (!this.peerConnection) {
+          return;
+        }
+        const state = this.peerConnection.connectionState;
+
+        switch (state) {
+          case 'connected':
+            this.connectionStatus = 'CONNECTED';
+            break;
+
+          case 'connecting':
+          case 'disconnected':
+          case 'failed':
+            this.connectionStatus = 'RECONNECTING';
+            break;
+
+
+          case 'closed':
+            this.connectionStatus = 'RECONNECTING';
+            break;
+        }
+      };
+
+      // 2.2 Monitor ICE Connection State
+      this.peerConnection.oniceconnectionstatechange = () => {
+        if (!this.peerConnection) {
+          return;
+        }
+        const state = this.peerConnection.iceConnectionState;
+
+        if (state === 'connected' || state === 'completed') {
+          this.connectionStatus = 'CONNECTED';
+        } else if (state === 'checking' || state === 'disconnected' || state === 'failed') {
+          this.connectionStatus = 'RECONNECTING';
+        }
+      }
+
+
 
 
       // 3. Add Doctor audio and video tracks
@@ -345,11 +420,66 @@ export class DoctorConsultationRoomComponent implements OnInit, OnDestroy {
         );
 
 
+      this.monitorConnectionQuality();
+
+
 
     } catch (error) {
 
       this.stopVideoCall();
     }
+  }
+
+
+  // Check the Connction Quality
+
+  private monitorConnectionQuality(): void {
+
+    if (this.connectionQualityInterval) {
+      clearInterval(this.connectionQualityInterval);
+    }
+
+    this.connectionQualityInterval = setInterval(async () => {
+
+      // IMPORTANT: Check browser internet first
+      if (!navigator.onLine) {
+        this.connectionStatus = 'RECONNECTING';
+        return;
+      }
+
+      if (!this.peerConnection ||
+        this.peerConnection.connectionState !== 'connected') {
+        this.connectionStatus = 'RECONNECTING';
+        return;
+      }
+
+      try {
+        const stats = await this.peerConnection.getStats();
+        let roundTripTime = 0;
+
+        stats.forEach((report: any) => {
+          if (
+            report.type === 'candidate-pair' &&
+            report.state === 'succeeded' &&
+            (report.selected || report.nominated) &&
+            report.currentRoundTripTime !== undefined
+          ) {
+            roundTripTime = report.currentRoundTripTime;
+          }
+        });
+
+        if (roundTripTime > 0.5) {
+          this.connectionStatus = 'POOR';
+        } else if (roundTripTime > 0) {
+          this.connectionStatus = 'CONNECTED';
+        }
+
+      } catch (error) {
+        console.error('Connection quality check failed:', error);
+        this.connectionStatus = 'RECONNECTING';
+      }
+
+    }, 3000);
   }
 
   // =====================================
@@ -496,6 +626,11 @@ export class DoctorConsultationRoomComponent implements OnInit, OnDestroy {
 
     this.localStream?.getTracks().forEach(track => track.stop());
     this.localStream = null;
+
+    if (this.connectionQualityInterval) {
+      clearInterval(this.connectionQualityInterval);
+      this.connectionQualityInterval = null;
+    }
 
     this.peerConnection?.close();
     this.peerConnection = null;
@@ -888,5 +1023,7 @@ export class DoctorConsultationRoomComponent implements OnInit, OnDestroy {
     this.unsubscribeHoldStatus?.();
     this.unsubscribeHoldStatus = undefined;
     this.unsubscribeUnreadMessages?.();
+    this.unsubscribeCallStatus?.();
+    this.unsubscribeCallStatus = undefined;
   }
 }

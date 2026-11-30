@@ -1,12 +1,41 @@
 <!-- Consultation Room -->
-<div class="consultation-room" [class.hidden-room]="isCallCompleted">
+<div class="consultation-room" [class.hidden-room]="isCallCompleted" [class.fullscreen-room]="isFullScreen">
 
   <div class="consultation-layout">
 
     <!-- Existing Video Section -->
     <div class="video-section">
 
+      <!-- popup full button -->
+
+      <button *ngIf="!isFullScreen" type="button" class="fullscreen-btn" (click)="openFullScreen()" title="Full Screen">
+        ⛶
+      </button>
+
+      <button *ngIf="isFullScreen" type="button" class="back-fullscreen-btn" (click)="closeFullScreen()">
+        ← Back
+      </button>
+
+      <!--  -->
+
       <div class="video-grid">
+
+
+
+        <!-- Internet Connection Status -->
+        <div class="connection-status" [ngClass]="{
+      'connected': connectionStatus === 'CONNECTED',
+      'poor': connectionStatus === 'POOR',
+      'reconnecting': connectionStatus === 'RECONNECTING'
+    }">
+
+          <span class="connection-dot"></span>
+
+          <span *ngIf="connectionStatus === 'CONNECTED'">Connected</span>
+          <span *ngIf="connectionStatus === 'POOR'">Poor Connection</span>
+          <span *ngIf="connectionStatus === 'RECONNECTING'">Reconnecting...</span>
+
+        </div>
 
         <!-- Patient Remote Video -->
         <div class="video-container">
