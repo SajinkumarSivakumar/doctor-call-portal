@@ -157,7 +157,9 @@
   right: 24px;
   z-index: 6;
 } */
-*/ .video-grid.has-invited-doctor .patient-video,
+
+
+.video-grid.has-invited-doctor .patient-video,
 .video-grid.has-invited-doctor .main-doctor-video,
 .video-grid.has-invited-doctor .invited-doctor-video {
   position: relative;
