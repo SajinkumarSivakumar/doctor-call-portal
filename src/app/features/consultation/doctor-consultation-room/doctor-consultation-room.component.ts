@@ -386,123 +386,154 @@ export class DoctorConsultationRoomComponent implements OnInit, OnDestroy {
 
 
 
-        if(!this.call?.isInvitedDoctor){
-
-        
+      if (!this.call?.isInvitedDoctor) {
 
 
 
-      // 2. Create Peer Connection
-      this.peerConnection = new RTCPeerConnection(
-        this.rtcConfiguration
-      );
 
-      // 2.1 2.1 Monitor WebRTC Connection State
-      this.peerConnection.onconnectionstatechange = () => {
-        if (!this.peerConnection) {
-          return;
-        }
-        const state = this.peerConnection.connectionState;
 
-        switch (state) {
-          case 'connected':
+        // 2. Create Peer Connection
+        this.peerConnection = new RTCPeerConnection(
+          this.rtcConfiguration
+        );
+
+        // 2.1 2.1 Monitor WebRTC Connection State
+        this.peerConnection.onconnectionstatechange = () => {
+          if (!this.peerConnection) {
+            return;
+          }
+          const state = this.peerConnection.connectionState;
+
+          switch (state) {
+            case 'connected':
+              this.connectionStatus = 'CONNECTED';
+              break;
+
+            case 'connecting':
+            case 'disconnected':
+            case 'failed':
+              this.connectionStatus = 'RECONNECTING';
+              break;
+
+
+            case 'closed':
+              this.connectionStatus = 'RECONNECTING';
+              break;
+          }
+        };
+
+        // 2.2 Monitor ICE Connection State
+        this.peerConnection.oniceconnectionstatechange = () => {
+          if (!this.peerConnection) {
+            return;
+          }
+          const state = this.peerConnection.iceConnectionState;
+
+          if (state === 'connected' || state === 'completed') {
             this.connectionStatus = 'CONNECTED';
-            break;
-
-          case 'connecting':
-          case 'disconnected':
-          case 'failed':
+          } else if (state === 'checking' || state === 'disconnected' || state === 'failed') {
             this.connectionStatus = 'RECONNECTING';
-            break;
-
-
-          case 'closed':
-            this.connectionStatus = 'RECONNECTING';
-            break;
+          }
         }
-      };
-
-      // 2.2 Monitor ICE Connection State
-      this.peerConnection.oniceconnectionstatechange = () => {
-        if (!this.peerConnection) {
-          return;
-        }
-        const state = this.peerConnection.iceConnectionState;
-
-        if (state === 'connected' || state === 'completed') {
-          this.connectionStatus = 'CONNECTED';
-        } else if (state === 'checking' || state === 'disconnected' || state === 'failed') {
-          this.connectionStatus = 'RECONNECTING';
-        }
-      }
 
 
 
 
-      // 3. Add Doctor audio and video tracks
-      this.localStream.getTracks().forEach(track => {
-        const sender = this.peerConnection!.addTrack(
-          track,
-          this.localStream as MediaStream
-        );
+        // 3. Add Doctor audio and video tracks
+        this.localStream.getTracks().forEach(track => {
+          const sender = this.peerConnection!.addTrack(
+            track,
+            this.localStream as MediaStream
+          );
 
-        if (track.kind === 'video') {
-          this.cameraVideoTrack = track;
-          this.videoSender = sender;
-        }
-      });
+          if (track.kind === 'video') {
+            this.cameraVideoTrack = track;
+            this.videoSender = sender;
+          }
+        });
 
-      // 4. Receive Patient media
-      this.peerConnection.ontrack = (event: RTCTrackEvent) => {
-        this.remoteStream = event.streams[0];
+        // 4. Receive Patient media
+        // this.peerConnection.ontrack = (event: RTCTrackEvent) => {
+        //   this.remoteStream = event.streams[0];
 
-        if (this.remoteStream) {
-          this.remoteVideo.nativeElement.srcObject = this.remoteStream;
+        //   if (this.remoteStream) {
+        //     this.remoteVideo.nativeElement.srcObject = this.remoteStream;
 
-          this.remoteVideo.nativeElement.play().catch(error => {
+        //     this.remoteVideo.nativeElement.play().catch(error => {
 
-          });
+        //     });
 
 
-        }
-      };
+        //   }
+        // };
 
-      // 5. Send Doctor ICE Candidates
-      this.peerConnection.onicecandidate = event => {
-        if (event.candidate) {
-          this.firebaseService.sendIceCandidate(
+        this.peerConnection.ontrack = async (event: RTCTrackEvent) => {
+          const stream = event.streams[0];
+
+          if (!stream) {
+            console.error('Patient stream not received');
+            return;
+          }
+
+          this.remoteStream = stream;
+
+          // Store Patient stream
+          this.remoteParticipantStreams.set(
+            `patient_${this.call?.patientId}`,
+            stream
+          );
+
+          const videoElement = this.remoteVideo.nativeElement;
+          videoElement.srcObject = stream;
+
+          try {
+            await videoElement.play();
+            
+          } catch (error) {
+            console.error('Patient video playback error:', error);
+          }
+        };
+
+
+
+
+
+        // 5. Send Doctor ICE Candidates
+        this.peerConnection.onicecandidate = event => {
+          if (event.candidate) {
+            this.firebaseService.sendIceCandidate(
+              this.callId,
+              'doctor',
+              event.candidate.toJSON()
+            ).catch(error => {
+
+            });
+          }
+        };
+
+        // 6. Listen for Patient ICE Candidates
+        this.unsubscribePatientCandidates =
+          this.firebaseService.listenForIceCandidates(
             this.callId,
-            'doctor',
-            event.candidate.toJSON()
-          ).catch(error => {
+            'patient',
+            async candidate => {
+              await this.addRemoteIceCandidate(candidate);
+            }
+          );
 
-          });
-        }
-      };
-
-      // 6. Listen for Patient ICE Candidates
-      this.unsubscribePatientCandidates =
-        this.firebaseService.listenForIceCandidates(
-          this.callId,
-          'patient',
-          async candidate => {
-            await this.addRemoteIceCandidate(candidate);
-          }
-        );
-
-      // 7. Listen for Patient Offer
-      this.unsubscribeOffer =
-        this.firebaseService.listenForOffer(
-          this.callId,
-          async offer => {
-            await this.handlePatientOffer(offer);
-          }
-        );
+        // 7. Listen for Patient Offer
+        this.unsubscribeOffer =
+          this.firebaseService.listenForOffer(
+            this.callId,
+            async offer => {
+              await this.handlePatientOffer(offer);
+            }
+          );
 
 
-      this.monitorConnectionQuality();
+        this.monitorConnectionQuality();
 
-     }
+      }
 
 
 
@@ -572,7 +603,7 @@ export class DoctorConsultationRoomComponent implements OnInit, OnDestroy {
         });
       }
 
-      console.log('Remote participant stream received:', remoteParticipantId);
+     
     };
 
     this.participantPeerConnections.set(remoteParticipantId, pc);
@@ -605,14 +636,7 @@ export class DoctorConsultationRoomComponent implements OnInit, OnDestroy {
       const isOfferer =
         this.doctorParticipantId < remoteId;
 
-      console.log(
-        'Connecting:',
-        this.doctorParticipantId,
-        '->',
-        remoteId,
-        'Offerer:',
-        isOfferer
-      );
+     
 
       // Send ICE candidates
       pc.onicecandidate = event => {
@@ -687,7 +711,7 @@ export class DoctorConsultationRoomComponent implements OnInit, OnDestroy {
           offer
         );
 
-        console.log('Participant Offer sent:', remoteId);
+       
 
       } else {
 

@@ -54,14 +54,14 @@
    RESPONSIVE VIDEO LAYOUT
 ===================================== */
 
+
 .video-grid {
   position: relative;
-  display: grid;
-  grid-template-columns: 1fr;
-  grid-template-rows: 1fr;
+  display: block;
   flex: 1;
   width: 100%;
-  min-height: 420px;
+  min-height: 600px;
+  padding: 12px;
   overflow: hidden;
   background: #1c222b;
   border: 1px solid #303946;
@@ -73,9 +73,12 @@
   position: relative;
   width: 100%;
   height: 100%;
-  min-height: 420px;
+  min-width: 0;
+  min-height: 0;
   overflow: hidden;
   background: #252c37;
+  border: 1px solid #475569;
+  border-radius: 12px;
 }
 
 .video-container video {
@@ -88,22 +91,25 @@
 
 .video-container span {
   position: absolute;
-  left: 16px;
-  bottom: 16px;
+  left: 12px;
+  bottom: 12px;
   z-index: 2;
-  padding: 8px 14px;
+  padding: 8px 12px;
   border-radius: 6px;
-  background: rgba(0, 0, 0, 0.65);
+  background: rgba(0, 0, 0, 0.75);
   color: #fff;
   font-size: 13px;
   font-weight: 600;
+  max-width: calc(100% - 24px);
+  overflow-wrap: anywhere;
 }
 
 /* No invited doctor: Patient fills the video area */
 .patient-video {
-  grid-column: 1;
-  grid-row: 1;
-  min-width: 0;
+  width: 100%;
+  height: 100%;
+  min-height: 500px;
+  position: relative;
 }
 
 /* Main doctor stays in a floating preview */
@@ -114,20 +120,20 @@
   z-index: 5;
   width: 260px;
   height: 170px;
-  min-height: 0;
   border: 2px solid #64748b;
   border-radius: 12px;
-  overflow: hidden;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
 }
 
 /* When an invited doctor joins: Patient left, invited doctor right */
 .video-grid.has-invited-doctor {
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  grid-template-rows: 1fr;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  min-height: 600px;
 }
 
-.video-grid.has-invited-doctor .patient-video {
+/* .video-grid.has-invited-doctor .patient-video {
   grid-column: 1;
   grid-row: 1;
 }
@@ -145,11 +151,30 @@
 }
 
 /* Keep the main doctor's preview above both large video panels */
-.video-grid.has-invited-doctor .main-doctor-video {
+/* .video-grid.has-invited-doctor .main-doctor-video {
   position: absolute;
   top: 24px;
   right: 24px;
   z-index: 6;
+} */
+*/ .video-grid.has-invited-doctor .patient-video,
+.video-grid.has-invited-doctor .main-doctor-video,
+.video-grid.has-invited-doctor .invited-doctor-video {
+  position: relative;
+  inset: auto;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  grid-column: auto;
+  grid-row: auto;
+  border: 1px solid #475569;
+  border-radius: 12px;
+}
+
+.video-container video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 /* =====================================
@@ -164,34 +189,16 @@
 }
 
 @media (max-width: 768px) {
-  .video-grid {
-    min-height: 400px;
-  }
-
-  .video-container {
-    min-height: 400px;
-  }
-
   .main-doctor-video {
-    top: 12px;
-    right: 12px;
-    width: 145px;
-    height: 105px;
-  }
-
-  .video-container span {
-    left: 8px;
-    bottom: 8px;
-    padding: 6px 9px;
-    font-size: 11px;
+    width: 140px;
+    height: 100px;
+    top: 15px;
+    right: 15px;
   }
 
   .video-grid.has-invited-doctor {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  }
-
-  .video-grid.has-invited-doctor .invited-doctor-video {
-    min-height: 400px;
+    min-height: 450px;
+    gap: 6px;
   }
 }
 
@@ -463,7 +470,8 @@
   .video-container {
     min-height: 400px;
   }
-.video-container span {
+
+  .video-container span {
     left: 8px;
     bottom: 8px;
     padding: 6px 9px;
@@ -508,7 +516,7 @@
 ===================================== */
 
 @media (max-width: 420px) {
-.call-controls button {
+  .call-controls button {
     min-width: 85px;
     padding: 11px 8px;
   }
