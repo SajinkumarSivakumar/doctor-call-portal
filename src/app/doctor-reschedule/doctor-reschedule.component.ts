@@ -103,7 +103,7 @@ export class DoctorRescheduleComponent implements OnInit {
    
 
     if (!data) {
-      console.error('Appointment details are not available.');
+     
       this.appointment = null;
       return;
     }
@@ -182,7 +182,7 @@ export class DoctorRescheduleComponent implements OnInit {
       proposedAt: Date.now()
     };
 
-    console.log('Doctor Reschedule Proposal:', proposal);
+   
 
     try {
       this.isSubmitting = true;

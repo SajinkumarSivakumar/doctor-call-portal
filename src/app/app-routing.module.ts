@@ -4,20 +4,24 @@ import { DoctorConsultationRoomComponent } from './features/consultation/doctor-
 import { IncomingConsultationsComponent } from './features/consultation/incoming-consultations/incoming-consultations.component';
 import { ConsultationsComponent } from './features/consultation/consultations/consultations.component';
 import { DoctorRescheduleComponent } from './doctor-reschedule/doctor-reschedule.component';
-
+import { DoctorInvitationComponent } from './doctor-invitation/doctor-invitation.component';
 const routes: Routes = [
   {
     path: '',
     component: ConsultationsComponent
   },
-  
+
   {
     path: 'doctor-consultation-room',
     component: DoctorConsultationRoomComponent
   },
-   {
+  {
     path: 'doctor-reschedule',
     component: DoctorRescheduleComponent
+  },
+  {
+    path: 'doctor-invitation/:PK_UserId',
+    component: DoctorInvitationComponent
   }
 
 ];

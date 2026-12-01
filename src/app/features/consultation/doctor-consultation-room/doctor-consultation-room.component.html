@@ -3,11 +3,9 @@
 
   <div class="consultation-layout">
 
-    <!-- Existing Video Section -->
     <div class="video-section">
 
-      <!-- popup full button -->
-
+      <!-- Fullscreen controls -->
       <button *ngIf="!isFullScreen" type="button" class="fullscreen-btn" (click)="openFullScreen()" title="Full Screen">
         ⛶
       </button>
@@ -16,46 +14,54 @@
         ← Back
       </button>
 
-      <!--  -->
-
-      <div class="video-grid">
-
-
+      <!-- Video Grid -->
+      <div class="video-grid" [class.has-invited-doctor]="remoteDoctors.length > 0">
 
         <!-- Internet Connection Status -->
         <div class="connection-status" [ngClass]="{
-      'connected': connectionStatus === 'CONNECTED',
-      'poor': connectionStatus === 'POOR',
-      'reconnecting': connectionStatus === 'RECONNECTING'
-    }">
+               'connected': connectionStatus === 'CONNECTED',
+               'poor': connectionStatus === 'POOR',
+               'reconnecting': connectionStatus === 'RECONNECTING'
+             }">
 
           <span class="connection-dot"></span>
 
           <span *ngIf="connectionStatus === 'CONNECTED'">Connected</span>
           <span *ngIf="connectionStatus === 'POOR'">Poor Connection</span>
           <span *ngIf="connectionStatus === 'RECONNECTING'">Reconnecting...</span>
-
         </div>
 
         <!-- Patient Remote Video -->
-        <div class="video-container">
+        <div class="video-container patient-video">
           <video #remoteVideo autoplay playsinline></video>
+          <span>{{ call?.patientName || 'Patient' }}</span>
+        </div>
+
+        <!-- Main Doctor Local Video -->
+        <!-- <div class="video-container main-doctor-video">
+          <video #localVideo autoplay muted playsinline></video>
+          <span>{{ call?.doctorName || 'Doctor' }}</span>
+        </div> -->
+
+        <div class="video-container main-doctor-video">
+          <video #localVideo autoplay muted playsinline></video>
+
           <span>
-            {{ call?.patientName || 'Patient' }}
+            {{ call?.isInvitedDoctor
+            ? (call?.invitedDoctorName || 'Invited Doctor')
+            : (call?.doctorName || 'Doctor') }}
           </span>
         </div>
 
-        <!-- Doctor Local Video -->
-        <div class="video-container">
-          <video #localVideo autoplay muted playsinline></video>
-          <span>
-            {{ call?.doctorName || 'Doctor' }}
-          </span>
+        <!-- Invited Doctor Video(s) -->
+        <div class="video-container invited-doctor-video" *ngFor="let doctor of remoteDoctors">
+          <video [srcObject]="doctor.stream" autoplay playsinline></video>
+          <span>{{ doctor.name }}</span>
         </div>
 
       </div>
 
-      <!-- Existing Call Controls -->
+      <!-- Call Controls -->
       <div class="call-controls">
 
         <button type="button" (click)="toggleMicrophone()">
@@ -65,9 +71,6 @@
         <button type="button" (click)="toggleCamera()">
           {{ isCameraOn ? 'Turn Camera Off' : 'Turn Camera On' }}
         </button>
-
-        <!-- recording  -->
-
 
         <!-- Recording Controls -->
         <div class="recording-controls">
@@ -88,50 +91,43 @@
           </span>
         </div>
 
-
-
-        <!-- screen Share  -->
-
-        <!-- Screen Share Button -->
+        <!-- Screen Share -->
         <button type="button" class="screen-share-btn" [class.sharing-active]="isScreenSharing"
           [disabled]="!isVideoCallStarted" (click)="isScreenSharing ? stopScreenShare() : startScreenShare()">
-
           <span class="share-icon">
             {{ isScreenSharing ? '⏹' : '🖥️' }}
           </span>
-
           {{ isScreenSharing ? 'Stop Sharing' : 'Share Screen' }}
-
         </button>
 
+        <!-- Hold Notification -->
         <div class="hold-notification" *ngIf="isOnHold">
-
           <span>⏸</span>
-
           <strong>
             {{ holdInfo?.heldBy === 'DOCTOR'
             ? 'You have put this consultation on hold.'
             : 'Patient has put this consultation on hold.' }}
           </strong>
-
         </div>
-        <!-- hold On -->
 
+        <!-- Hold -->
         <button type="button" class="hold-btn" [disabled]="!isVideoCallStarted" (click)="toggleHold()">
-
           {{ isOnHold ? 'Resume' : 'Hold On' }}
-
         </button>
 
-        <!-- Chat Button -->
+        <!-- Chat -->
         <button type="button" class="chat-toggle-btn" (click)="toggleChat()">
           <i class="fa fa-comments"></i>
-
           {{ showChat ? 'Close Chat' : 'Chat' }}
-
           <span *ngIf="unreadMessageCount > 0 && !showChat" class="chat-unread-badge">
             {{ unreadMessageCount > 99 ? '99+' : unreadMessageCount }}
           </span>
+        </button>
+
+        <!-- Add Doctor -->
+        <button type="button" class="add-doctor-btn" [disabled]="!isVideoCallStarted" (click)="openAddDoctor()">
+          <span>👨‍⚕️</span>
+          Add Doctor
         </button>
 
         <button type="button" class="end-call" (click)="endCall()">
@@ -140,14 +136,10 @@
 
       </div>
 
-
-      <!-- call duartion Calculate -->
-
+      <!-- Call Duration -->
       <div class="call-duration" *ngIf="isVideoCallStarted || isCallCompleted">
         <i class="fa fa-clock-o"></i>
-
         <span>Duration</span>
-
         <strong>{{ formattedCallDuration }}</strong>
       </div>
 
@@ -155,19 +147,59 @@
 
     <!-- Chat Component -->
     <div class="chat-section" *ngIf="showChat">
-
-      <!-- <app-consultation-chat [patientName]="call?.patientName || 'Patient'" (close)="closeChat()">
-      </app-consultation-chat> -->
-
       <app-consultation-chat [call]="call" (close)="closeChat()">
       </app-consultation-chat>
-
     </div>
 
   </div>
-
 </div>
 
+<!-- Add Doctor Popup -->
+<div class="add-doctor-overlay" *ngIf="showAddDoctorPopup">
+
+  <div class="add-doctor-modal">
+
+    <div class="add-doctor-header">
+      <h3>👨‍⚕️ Add Doctor to Consultation</h3>
+      <button type="button" (click)="closeAddDoctor()">✕</button>
+    </div>
+
+    <div class="add-doctor-body">
+
+      <div *ngIf="isLoadingDoctors" class="doctor-loading">
+        Loading doctors...
+      </div>
+
+      <div *ngIf="doctorListError" class="doctor-error">
+        {{ doctorListError }}
+      </div>
+
+      <div *ngIf="!isLoadingDoctors && !doctorListError && doctors.length === 0">
+        No doctors found.
+      </div>
+
+      <div class="doctor-list" *ngIf="!isLoadingDoctors && doctors.length > 0">
+
+        <div class="doctor-item" *ngFor="let doctor of doctors">
+
+          <img [src]="doctor.ImageURL" [alt]="doctor.DoctorName" class="doctor-image">
+
+          <div class="doctor-info">
+            <strong>{{ doctor.DoctorName }}</strong>
+            <span>{{ doctor.Specialization }}</span>
+            <small>{{ doctor.DoctorDetail }}</small>
+          </div>
+
+          <button type="button" class="invite-doctor-btn" (click)="selectDoctor(doctor)"
+            [disabled]="isDoctorInvited(doctor.PK_UserId)">
+            {{ isDoctorInvited(doctor.PK_UserId) ? 'Invited' : 'Invite' }}
+          </button>
+
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
 
 <!-- Consultation Completed Summary -->
 <div class="consultation-completed" *ngIf="isCallCompleted">
@@ -213,9 +245,7 @@
 
     <div class="detail-row">
       <span>Appointment Date</span>
-      <strong>
-        {{ call?.appointmentDate | date:'dd MMM yyyy' }}
-      </strong>
+      <strong>{{ call?.appointmentDate | date:'dd MMM yyyy' }}</strong>
     </div>
 
     <div class="detail-row">
@@ -225,9 +255,7 @@
 
     <div class="detail-row">
       <span>Consultation Duration</span>
-      <strong class="duration-value">
-        {{ formattedCallDuration }}
-      </strong>
+      <strong class="duration-value">{{ formattedCallDuration }}</strong>
     </div>
 
     <div class="detail-row">

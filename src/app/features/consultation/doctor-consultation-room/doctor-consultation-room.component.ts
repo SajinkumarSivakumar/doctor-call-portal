@@ -13,6 +13,8 @@ import {
 
 
 import { FirebaseService } from 'src/core/config/services/firebase.service';
+import { DoctorListService } from 'src/app/services/doctor-list.service';
+import { SmsService } from 'src/app/services/sms.service';
 
 @Component({
   selector: 'app-doctor-consultation-room',
@@ -102,13 +104,36 @@ export class DoctorConsultationRoomComponent implements OnInit, OnDestroy {
   //full popup
   isFullScreen = false;
 
+  showAddDoctorPopup = false;
+  doctors: any[] = [];
+  isLoadingDoctors = false;
+  doctorListError = '';
+  invitedDoctorIds: string[] = [];
+
+  // multipe Doctor Invite variables
+  private doctorParticipantId = '';
+  private unsubscribeParticipants?: () => void;
+  private participantPeerConnections = new Map<string, RTCPeerConnection>();
+  private remoteParticipantStreams = new Map<string, MediaStream>();
+  remoteDoctors: any[] = [];
+  private knownParticipants = new Set<string>();
+  private pendingParticipantIceCandidates =
+    new Map<string, RTCIceCandidateInit[]>();
+
   constructor(
-    private readonly firebaseService: FirebaseService
+    private readonly firebaseService: FirebaseService,
+    private readonly doctorService: DoctorListService,
+    private readonly smsService: SmsService
   ) { }
 
   ngOnInit(): void {
 
   }
+
+  isDoctorInvited(doctorId: any): boolean {
+    return this.invitedDoctorIds.includes(String(doctorId));
+  }
+
 
   // overall popup
 
@@ -129,13 +154,13 @@ export class DoctorConsultationRoomComponent implements OnInit, OnDestroy {
 
   @HostListener('window:offline')
   onBrowserOffline(): void {
-    console.log('Internet Disconnected');
+
     this.connectionStatus = 'RECONNECTING';
   }
 
   @HostListener('window:online')
   onBrowserOnline(): void {
-    console.log('Internet Connected - Checking WebRTC...');
+
 
     // Internet vandhadhum udane Connected show panna vendam.
     // WebRTC connection confirm aana piragu Connected varum.
@@ -278,7 +303,7 @@ export class DoctorConsultationRoomComponent implements OnInit, OnDestroy {
 
     } catch (error) {
 
-      console.error('Hold/Resume failed:', error);
+
 
     }
   }
@@ -309,8 +334,63 @@ export class DoctorConsultationRoomComponent implements OnInit, OnDestroy {
       });
 
       this.localVideo.nativeElement.srcObject = this.localStream;
-
       await this.localVideo.nativeElement.play();
+
+      // multipe Doctor Add Func
+      const doctorId = this.call?.isInvitedDoctor
+        ? String(this.call?.invitedDoctorId || '')
+        : String(this.call?.doctorId || '');
+      if (!doctorId) {
+        throw new Error('Doctor ID is missing');
+      }
+      this.doctorParticipantId = `doctor_${doctorId}`;
+      const doctorName = this.call?.isInvitedDoctor
+        ? this.call?.invitedDoctorName
+        : this.call?.doctorName;
+      await this.firebaseService.registerCallParticipant(this.callId, this.doctorParticipantId, doctorName || 'Doctor', 'DOCTOR');
+      // Listen for participants
+
+      this.unsubscribeParticipants =
+        this.firebaseService.listenForCallParticipants(
+          this.callId,
+          (participants: any[]) => {
+
+            const otherParticipants = participants.filter(
+              p =>
+                p.participantId !== this.doctorParticipantId &&
+                p.status === 'JOINED'
+            );
+
+            otherParticipants.forEach(participant => {
+
+              const isInvitedDoctor = !!this.call?.isInvitedDoctor;
+
+              // Main Doctor: connect to other Doctors only.
+              // Invited Doctor: connect to Patient and other Doctors.
+              const shouldConnect =
+                participant.role === 'DOCTOR' ||
+                (isInvitedDoctor && participant.role === 'PATIENT');
+
+              if (
+                shouldConnect &&
+                !this.knownParticipants.has(participant.participantId)
+              ) {
+                this.knownParticipants.add(participant.participantId);
+
+                this.connectToDoctorParticipant(participant);
+              }
+            });
+          }
+        );
+
+
+
+
+        if(!this.call?.isInvitedDoctor){
+
+        
+
+
 
       // 2. Create Peer Connection
       this.peerConnection = new RTCPeerConnection(
@@ -422,6 +502,8 @@ export class DoctorConsultationRoomComponent implements OnInit, OnDestroy {
 
       this.monitorConnectionQuality();
 
+     }
+
 
 
     } catch (error) {
@@ -429,6 +511,261 @@ export class DoctorConsultationRoomComponent implements OnInit, OnDestroy {
       this.stopVideoCall();
     }
   }
+
+  // multipe Doctor createParticipantPeerConnection
+
+
+  private async createParticipantPeerConnection(
+    remoteParticipantId: string,
+    remoteParticipantName: string
+  ): Promise<RTCPeerConnection> {
+
+    const pc = new RTCPeerConnection(this.rtcConfiguration);
+
+    // Add local Doctor audio and video
+    this.localStream?.getTracks().forEach(track => {
+      pc.addTrack(track, this.localStream!);
+    });
+
+    // Receive remote Doctor media
+    pc.ontrack = async (event: RTCTrackEvent) => {
+
+      const stream = event.streams[0];
+
+      if (!stream) {
+        return;
+      }
+
+      this.remoteParticipantStreams.set(
+        remoteParticipantId,
+        stream
+      );
+
+      // Invited Doctor receives Patient video
+      if (remoteParticipantId.startsWith('patient_')) {
+
+        this.remoteStream = stream;
+
+        this.remoteVideo.nativeElement.srcObject = stream;
+
+        try {
+          await this.remoteVideo.nativeElement.play();
+        } catch (error) {
+          console.error('Patient video play error:', error);
+        }
+
+        return;
+      }
+
+      // Receive another Doctor video
+      const existingDoctor = this.remoteDoctors.find(
+        d => d.participantId === remoteParticipantId
+      );
+
+      if (existingDoctor) {
+        existingDoctor.stream = stream;
+      } else {
+        this.remoteDoctors.push({
+          participantId: remoteParticipantId,
+          name: remoteParticipantName,
+          stream
+        });
+      }
+
+      console.log('Remote participant stream received:', remoteParticipantId);
+    };
+
+    this.participantPeerConnections.set(remoteParticipantId, pc);
+
+    return pc;
+  }
+
+
+
+  // Multiple Doctor connectToDoctorParticipant
+
+
+  private async connectToDoctorParticipant(
+    participant: any
+  ): Promise<void> {
+    try {
+      const remoteId = String(participant.participantId);
+
+      // Prevent duplicate PeerConnections
+      if (this.participantPeerConnections.has(remoteId)) {
+        return;
+      }
+
+      const pc = await this.createParticipantPeerConnection(
+        remoteId,
+        participant.participantName || 'Invited Doctor'
+      );
+
+      // Determine who creates the Offer
+      const isOfferer =
+        this.doctorParticipantId < remoteId;
+
+      console.log(
+        'Connecting:',
+        this.doctorParticipantId,
+        '->',
+        remoteId,
+        'Offerer:',
+        isOfferer
+      );
+
+      // Send ICE candidates
+      pc.onicecandidate = event => {
+        if (event.candidate) {
+          this.firebaseService.sendParticipantIceCandidate(
+            this.callId,
+            this.doctorParticipantId,
+            remoteId,
+            event.candidate.toJSON()
+          ).catch(error => {
+            console.error('Send ICE error:', error);
+          });
+        }
+      };
+
+      // Listen for remote ICE candidates
+      this.firebaseService.listenForParticipantIceCandidates(
+        this.callId,
+        remoteId,
+        this.doctorParticipantId,
+        async candidate => {
+          try {
+            if (!pc.remoteDescription) {
+              const pending =
+                this.pendingParticipantIceCandidates.get(remoteId) || [];
+
+              pending.push(candidate);
+              this.pendingParticipantIceCandidates.set(remoteId, pending);
+              return;
+            }
+
+            await pc.addIceCandidate(
+              new RTCIceCandidate(candidate)
+            );
+          } catch (error) {
+            console.error('Add participant ICE error:', error);
+          }
+        }
+      );
+
+      if (isOfferer) {
+
+        // OFFERER: Listen for Answer
+        this.firebaseService.listenForParticipantAnswer(
+          this.callId,
+          remoteId,
+          this.doctorParticipantId,
+          async answer => {
+            try {
+              if (pc.signalingState === 'have-local-offer') {
+                await pc.setRemoteDescription(
+                  new RTCSessionDescription(answer)
+                );
+
+                await this.processParticipantPendingIce(remoteId, pc);
+              }
+            } catch (error) {
+              console.error('Set remote Answer error:', error);
+            }
+          }
+        );
+
+        // Create and send Offer
+        const offer = await pc.createOffer();
+
+        await pc.setLocalDescription(offer);
+
+        await this.firebaseService.sendParticipantOffer(
+          this.callId,
+          this.doctorParticipantId,
+          remoteId,
+          offer
+        );
+
+        console.log('Participant Offer sent:', remoteId);
+
+      } else {
+
+        // ANSWERER: Listen for Offer
+        this.firebaseService.listenForParticipantOffer(
+          this.callId,
+          remoteId,
+          this.doctorParticipantId,
+          async offer => {
+            try {
+              if (pc.signalingState !== 'stable') {
+                return;
+              }
+
+              await pc.setRemoteDescription(
+                new RTCSessionDescription(offer)
+              );
+
+              await this.processParticipantPendingIce(remoteId, pc);
+
+              const answer = await pc.createAnswer();
+
+              await pc.setLocalDescription(answer);
+
+              await this.firebaseService.sendParticipantAnswer(
+                this.callId,
+                this.doctorParticipantId,
+                remoteId,
+                answer
+              );
+
+              console.log('Participant Answer sent:', remoteId);
+
+            } catch (error) {
+              console.error('Handle participant Offer error:', error);
+            }
+          }
+        );
+      }
+
+    } catch (error) {
+      console.error('Doctor participant connection error:', error);
+    }
+  }
+
+
+  // multipe Doctor Helper
+
+  private async processParticipantPendingIce(
+    remoteId: string,
+    pc: RTCPeerConnection
+  ): Promise<void> {
+
+    const pending =
+      this.pendingParticipantIceCandidates.get(remoteId) || [];
+
+    for (const candidate of pending) {
+      try {
+        await pc.addIceCandidate(
+          new RTCIceCandidate(candidate)
+        );
+      } catch (error) {
+        console.error('Pending ICE error:', error);
+      }
+    }
+
+    this.pendingParticipantIceCandidates.delete(remoteId);
+  }
+
+
+
+
+
+
+
+
+
+
 
 
   // Check the Connction Quality
@@ -475,7 +812,7 @@ export class DoctorConsultationRoomComponent implements OnInit, OnDestroy {
         }
 
       } catch (error) {
-        console.error('Connection quality check failed:', error);
+
         this.connectionStatus = 'RECONNECTING';
       }
 
@@ -657,7 +994,7 @@ export class DoctorConsultationRoomComponent implements OnInit, OnDestroy {
         this.callId,
         (status: string) => {
 
-          console.log('Doctor Portal Status:', status);
+
 
           if (status === 'COMPLETED' && !this.isCallCompleted) {
             this.isCallCompleted = true;
@@ -690,7 +1027,7 @@ export class DoctorConsultationRoomComponent implements OnInit, OnDestroy {
       this.stopVideoCall();
 
     } catch (error) {
-      console.error('Failed to complete consultation:', error);
+
     }
   }
 
@@ -727,7 +1064,7 @@ export class DoctorConsultationRoomComponent implements OnInit, OnDestroy {
   async startScreenShare(): Promise<void> {
     try {
       if (!this.peerConnection || !this.videoSender) {
-        console.error('Video connection is not ready');
+
         return;
       }
       const mediaDevices = navigator.mediaDevices as any;
@@ -752,7 +1089,7 @@ export class DoctorConsultationRoomComponent implements OnInit, OnDestroy {
       };
 
     } catch (error) {
-      console.error('Screen sharing failed:', error);
+
     }
   }
 
@@ -768,7 +1105,7 @@ export class DoctorConsultationRoomComponent implements OnInit, OnDestroy {
       this.isScreenSharing = false;
 
     } catch (error) {
-      console.error('Stop screen sharing failed:', error);
+
     }
   }
 
@@ -866,7 +1203,7 @@ export class DoctorConsultationRoomComponent implements OnInit, OnDestroy {
     }
     // if the audio Context as been suspended means its comes active process
     this.audioContext.resume().catch(error => {
-      console.error('Audio Context Resume Failed:', error);
+
     });
 
     // 9. Combine Video + Audio
@@ -944,7 +1281,7 @@ export class DoctorConsultationRoomComponent implements OnInit, OnDestroy {
 
     } catch (error) {
 
-      console.error('Recording Start Failed:', error);
+
 
     }
 
@@ -1018,6 +1355,77 @@ export class DoctorConsultationRoomComponent implements OnInit, OnDestroy {
   goBackToIncoming(): void {
     this.backToIncoming.emit();
   }
+
+
+  openAddDoctor(): void {
+
+    this.showAddDoctorPopup = true;
+    this.isLoadingDoctors = true;
+    this.doctorListError = '';
+    this.doctors = [];
+
+    this.doctorService.getDoctors().subscribe({
+      next: (response: any[]) => {
+        this.doctors = response;
+        this.isLoadingDoctors = false;
+
+      },
+      error: (error) => {
+
+        this.doctorListError = 'Unable to load doctors. Please try again.';
+        this.isLoadingDoctors = false;
+      }
+    });
+
+  }
+
+  async selectDoctor(doctor: any): Promise<void> {
+
+
+    try {
+      const callId = this.callId;
+      const invitedByDoctorId = String(this.call?.doctorId || '');
+      const invitedByDoctorName = this.call?.doctorName || 'Doctor';
+
+      if (!callId || !invitedByDoctorId) {
+        alert('Consultation or Doctor details missing');
+        return;
+      }
+
+      await this.firebaseService.sendDoctorInvitation(callId, doctor, invitedByDoctorId, invitedByDoctorName);
+
+
+      // SMS phone number from Doctor API
+      // const phoneNumber = '6379774618';
+
+      // if (phoneNumber) {
+      //   await this.smsService.sendInvitationSms(
+      //     String(phoneNumber),
+      //     doctor.DoctorName,
+      //     invitedByDoctorName
+      //   ).toPromise();
+      // } else {
+      //   console.warn('Doctor phone number is not available');
+      // }
+
+
+
+      this.invitedDoctorIds.push(String(doctor.PK_UserId));
+
+      alert(`${doctor.DoctorName} invitation sent successfully!`);
+    } catch (error) {
+
+      alert('Unable to send doctor invitation');
+    }
+  }
+
+  closeAddDoctor(): void {
+    this.showAddDoctorPopup = false;
+  }
+
+
+
+
   ngOnDestroy(): void {
     this.stopVideoCall();
     this.unsubscribeHoldStatus?.();

@@ -51,36 +51,37 @@
 }
 
 /* =====================================
-   VIDEO GRID
+   RESPONSIVE VIDEO LAYOUT
 ===================================== */
 
 .video-grid {
   position: relative;
+  display: grid;
+  grid-template-columns: 1fr;
+  grid-template-rows: 1fr;
   flex: 1;
   width: 100%;
   min-height: 420px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
   overflow: hidden;
   background: #1c222b;
   border: 1px solid #303946;
   border-radius: 16px;
 }
 
+/* Common video container */
 .video-container {
   position: relative;
   width: 100%;
   height: 100%;
   min-height: 420px;
-  background: #252c37;
   overflow: hidden;
+  background: #252c37;
 }
 
 .video-container video {
+  display: block;
   width: 100%;
   height: 100%;
-  display: block;
   object-fit: cover;
   background: #252c37;
 }
@@ -89,42 +90,116 @@
   position: absolute;
   left: 16px;
   bottom: 16px;
+  z-index: 2;
   padding: 8px 14px;
+  border-radius: 6px;
   background: rgba(0, 0, 0, 0.65);
-  color: #ffffff;
+  color: #fff;
   font-size: 13px;
   font-weight: 600;
-  border-radius: 6px;
-  z-index: 2;
 }
 
-/* =====================================
-   PATIENT MAIN VIDEO
-===================================== */
-
-.video-container:first-child {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
+/* No invited doctor: Patient fills the video area */
+.patient-video {
+  grid-column: 1;
+  grid-row: 1;
+  min-width: 0;
 }
 
-/* =====================================
-   DOCTOR LOCAL VIDEO
-===================================== */
-
-.video-container:last-child {
+/* Main doctor stays in a floating preview */
+.main-doctor-video {
   position: absolute;
+  top: 24px;
+  right: 24px;
+  z-index: 5;
   width: 260px;
   height: 170px;
-  min-height: unset;
-  right: 24px;
-  top: 24px;
+  min-height: 0;
   border: 2px solid #64748b;
   border-radius: 12px;
   overflow: hidden;
-  z-index: 3;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+}
+
+/* When an invited doctor joins: Patient left, invited doctor right */
+.video-grid.has-invited-doctor {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-rows: 1fr;
+}
+
+.video-grid.has-invited-doctor .patient-video {
+  grid-column: 1;
+  grid-row: 1;
+}
+
+.video-grid.has-invited-doctor .invited-doctor-video {
+  position: relative;
+  grid-column: 2;
+  grid-row: 1;
+  width: 100%;
+  height: 100%;
+  min-height: 420px;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+/* Keep the main doctor's preview above both large video panels */
+.video-grid.has-invited-doctor .main-doctor-video {
+  position: absolute;
+  top: 24px;
+  right: 24px;
+  z-index: 6;
+}
+
+/* =====================================
+   VIDEO LAYOUT RESPONSIVE
+===================================== */
+
+@media (max-width: 1000px) {
+  .main-doctor-video {
+    width: 210px;
+    height: 145px;
+  }
+}
+
+@media (max-width: 768px) {
+  .video-grid {
+    min-height: 400px;
+  }
+
+  .video-container {
+    min-height: 400px;
+  }
+
+  .main-doctor-video {
+    top: 12px;
+    right: 12px;
+    width: 145px;
+    height: 105px;
+  }
+
+  .video-container span {
+    left: 8px;
+    bottom: 8px;
+    padding: 6px 9px;
+    font-size: 11px;
+  }
+
+  .video-grid.has-invited-doctor {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .video-grid.has-invited-doctor .invited-doctor-video {
+    min-height: 400px;
+  }
+}
+
+@media (max-width: 420px) {
+  .main-doctor-video {
+    width: 115px;
+    height: 85px;
+  }
 }
 
 /* =====================================
@@ -360,12 +435,6 @@
     width: 310px;
     min-width: 290px;
   }
-
-  .video-container:last-child {
-    width: 210px;
-    height: 145px;
-  }
-
 }
 
 /* =====================================
@@ -394,15 +463,7 @@
   .video-container {
     min-height: 400px;
   }
-
-  .video-container:last-child {
-    width: 145px;
-    height: 105px;
-    right: 12px;
-    top: 12px;
-  }
-
-  .video-container span {
+.video-container span {
     left: 8px;
     bottom: 8px;
     padding: 6px 9px;
@@ -447,13 +508,7 @@
 ===================================== */
 
 @media (max-width: 420px) {
-
-  .video-container:last-child {
-    width: 115px;
-    height: 85px;
-  }
-
-  .call-controls button {
+.call-controls button {
     min-width: 85px;
     padding: 11px 8px;
   }
@@ -979,4 +1034,130 @@
   color: white;
   font-weight: 600;
   cursor: pointer;
+}
+
+.add-doctor-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 20px;
+  border: 1px solid #475569;
+  border-radius: 9px;
+  background: #334155;
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.add-doctor-btn:hover:not(:disabled) {
+  background: #2563eb;
+  border-color: #2563eb;
+  transform: translateY(-1px);
+}
+
+.add-doctor-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+
+.add-doctor-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100000;
+  background: rgba(0, 0, 0, 0.65);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 15px;
+}
+
+.add-doctor-modal {
+  width: 100%;
+  max-width: 600px;
+  max-height: 85vh;
+  background: #fff;
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 15px 50px rgba(0, 0, 0, 0.25);
+}
+
+.add-doctor-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 18px 22px;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.add-doctor-header h3 {
+  margin: 0;
+  font-size: 18px;
+  color: #172554;
+}
+
+.add-doctor-header button {
+  border: none;
+  background: #f1f5f9;
+  border-radius: 8px;
+  padding: 9px 12px;
+  cursor: pointer;
+}
+
+.add-doctor-body {
+  padding: 18px;
+  max-height: 65vh;
+  overflow-y: auto;
+}
+
+.doctor-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 13px 0;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.doctor-image {
+  width: 55px;
+  height: 55px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: #f1f5f9;
+}
+
+.doctor-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.doctor-info strong {
+  color: #1e293b;
+}
+
+.doctor-info span,
+.doctor-info small {
+  color: #64748b;
+  font-size: 12px;
+}
+
+.invite-doctor-btn {
+  padding: 8px 15px;
+  background: #2563eb;
+  color: white;
+  border: none;
+  border-radius: 7px;
+  cursor: pointer;
+}
+
+.doctor-loading,
+.doctor-error {
+  padding: 20px;
+  text-align: center;
 }

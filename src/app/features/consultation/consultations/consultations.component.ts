@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 type RightPanelType =
   | 'video'
   | 'reschedule'
@@ -10,7 +10,7 @@ type RightPanelType =
   templateUrl: './consultations.component.html',
   styleUrls: ['./consultations.component.css']
 })
-export class ConsultationsComponent {
+export class ConsultationsComponent implements OnInit {
 
   selectedCall: any = null;
   rightPanel: RightPanelType = null;
@@ -20,11 +20,21 @@ export class ConsultationsComponent {
   // Chat visibility
   showChat = false;
 
+  ngOnInit(): void {
+    const invitedCall = history.state?.invitedCall;
+
+    if (invitedCall) {
+      this.selectedCall = invitedCall;
+      this.rightPanel = 'video';
+      this.showChat = false;
+
+      console.log('Invited Doctor Consultation:', invitedCall);
+    }
+  }
+
   openConsultationRoom(call: any): void {
     this.selectedCall = call;
-    console.log('SELECTED CALL:', this.selectedCall);
-    console.log('APPOINTMENT ID:', this.selectedCall?.appointmentId);
-    console.log('DOCTOR ID:', this.selectedCall?.doctorId);
+
 
     this.showChat = false;
     this.rightPanel = 'video';
@@ -61,7 +71,7 @@ export class ConsultationsComponent {
 
 
   toggleChat(): void {
-     console.log('CALL DATA BEFORE CHAT:', this.selectedCall);
+
     this.showChat = !this.showChat;
   }
 

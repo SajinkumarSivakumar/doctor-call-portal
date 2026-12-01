@@ -583,23 +583,127 @@ export class FirebaseService {
 
 
   listenForRecordingStatus(
-  appointmentId: string,
-  callback: (data: any) => void
-): () => void {
+    appointmentId: string,
+    callback: (data: any) => void
+  ): () => void {
 
-  const recordingRef = ref(
-    this.database,
-    `consultation-chats/${appointmentId}/recording`
-  );
+    const recordingRef = ref(
+      this.database,
+      `consultation-chats/${appointmentId}/recording`
+    );
 
-  return onValue(recordingRef, snapshot => {
-    if (snapshot.exists()) {
-      callback(snapshot.val());
+    return onValue(recordingRef, snapshot => {
+      if (snapshot.exists()) {
+        callback(snapshot.val());
+      }
+    });
+  }
+
+  // =====================================
+  // MULTIPLE DOCTOR INVITATION
+  // =====================================
+
+  async sendDoctorInvitation(
+    callId: string,
+    doctor: any,
+    invitedByDoctorId: string,
+    invitedByDoctorName: string
+  ): Promise<void> {
+
+    if (!callId || !doctor?.PK_UserId) {
+      throw new Error('Call ID or Doctor ID is missing');
     }
-  });
-}
 
- 
+    const doctorId = String(doctor.PK_UserId);
+
+    // 1. Doctor-wise invitation inbox
+    const doctorInboxRef = push(
+      ref(this.database, `doctor-invitations/${doctorId}`)
+    );
+
+    const invitationId = doctorInboxRef.key;
+
+    if (!invitationId) {
+      throw new Error('Unable to generate invitation ID');
+    }
+
+    const invitationData = {
+      invitationId,
+      doctorId,
+      doctorName: doctor.DoctorName || '',
+      doctorImage: doctor.ImageURL || '',
+      specialization: doctor.Specialization || '',
+      callId,
+      invitedByDoctorId,
+      invitedByDoctorName,
+      status: 'PENDING',
+      invitedAt: Date.now()
+    };
+
+
+    await set(doctorInboxRef, invitationData);
+
+
+    await set(
+      ref(
+        this.database,
+        `consultation-calls/${callId}/doctorInvitations/${doctorId}`
+      ),
+      invitationData
+    );
+  }
+
+
+  // Listen for invitations sent to a doctor
+
+  listenForDoctorInvitations(
+    doctorId: string,
+    callback: (invitations: any[]) => void
+  ): () => void {
+
+    const invitationsRef = ref(
+      this.database,
+      `doctor-invitations/${doctorId}`
+    );
+
+    return onValue(invitationsRef, snapshot => {
+
+      const invitations: any[] = [];
+
+      if (snapshot.exists()) {
+        snapshot.forEach(childSnapshot => {
+          invitations.push({
+            ...childSnapshot.val(),
+            invitationId: childSnapshot.key
+          });
+        });
+      }
+
+      callback(invitations);
+    });
+  }
+
+
+  // Accept or Reject invitation
+
+  async updateDoctorInvitationStatus(
+    callId: string,
+    doctorId: string,
+    invitationId: string,
+    status: 'ACCEPTED' | 'REJECTED'
+  ): Promise<void> {
+
+    const updates: any = {};
+
+    updates[`doctor-invitations/${doctorId}/${invitationId}/status`] = status;
+    updates[`doctor-invitations/${doctorId}/${invitationId}/respondedAt`] = Date.now();
+
+    updates[`consultation-calls/${callId}/doctorInvitations/${doctorId}/status`] = status;
+    updates[`consultation-calls/${callId}/doctorInvitations/${doctorId}/respondedAt`] = Date.now();
+
+    await update(ref(this.database), updates);
+  }
+
 
 
 
@@ -706,5 +810,188 @@ export class FirebaseService {
       }
     });
   }
+
+
+  // consultation Details Retrieve
+  async getConsultationCall(callId: string): Promise<any> {
+    const callRef = ref(
+      this.database,
+      `consultation-calls/${callId}`
+    );
+
+    const snapshot = await get(callRef);
+
+    if (snapshot.exists()) {
+      return {
+        ...snapshot.val(),
+        callId
+      };
+    }
+
+    return null;
+  }
+
+
+
+  // =====================================
+  // MULTI-PARTICIPANT REGISTRATION
+  // =====================================
+
+  async registerCallParticipant(
+    callId: string,
+    participantId: string,
+    participantName: string,
+    role: 'PATIENT' | 'DOCTOR'
+  ): Promise<void> {
+
+    await set(
+      ref(
+        this.database,
+        `consultation-calls/${callId}/participants/${participantId}`
+      ),
+      {
+        participantId,
+        participantName,
+        role,
+        status: 'JOINED',
+        joinedAt: Date.now()
+      }
+    );
+  }
+
+  listenForCallParticipants(
+    callId: string,
+    callback: (participants: any[]) => void
+  ): () => void {
+
+    const participantsRef = ref(
+      this.database,
+      `consultation-calls/${callId}/participants`
+    );
+
+    return onValue(participantsRef, snapshot => {
+
+      const participants: any[] = [];
+
+      if (snapshot.exists()) {
+        snapshot.forEach(child => {
+          participants.push(child.val());
+        });
+      }
+
+      callback(participants);
+    });
+  }
+
+
+
+
+  // =====================================
+  // MULTI-PARTICIPANT WEBRTC SIGNALING
+  // =====================================
+
+  // Send Offer
+  async sendParticipantOffer(
+    callId: string,
+    fromParticipantId: string,
+    toParticipantId: string,
+    offer: RTCSessionDescriptionInit
+  ): Promise<void> {
+    await set(
+      ref(
+        this.database,
+        `consultation-calls/${callId}/signals/${toParticipantId}/${fromParticipantId}/offer`
+      ),
+      offer
+    );
+  }
+
+  // Listen for Offer
+  listenForParticipantOffer(
+    callId: string,
+    fromParticipantId: string,
+    toParticipantId: string,
+    callback: (offer: RTCSessionDescriptionInit) => void
+  ): () => void {
+    return onValue(
+      ref(
+        this.database,
+        `consultation-calls/${callId}/signals/${toParticipantId}/${fromParticipantId}/offer`
+      ),
+      snapshot => {
+        const offer = snapshot.val();
+        if (offer) callback(offer);
+      }
+    );
+  }
+
+  // Send Answer
+  async sendParticipantAnswer(
+    callId: string,
+    fromParticipantId: string,
+    toParticipantId: string,
+    answer: RTCSessionDescriptionInit
+  ): Promise<void> {
+    await set(
+      ref(
+        this.database,
+        `consultation-calls/${callId}/signals/${toParticipantId}/${fromParticipantId}/answer`
+      ),
+      answer
+    );
+  }
+
+  // Listen for Answer
+  listenForParticipantAnswer(
+    callId: string,
+    fromParticipantId: string,
+    toParticipantId: string,
+    callback: (answer: RTCSessionDescriptionInit) => void
+  ): () => void {
+    return onValue(
+      ref(
+        this.database,
+        `consultation-calls/${callId}/signals/${toParticipantId}/${fromParticipantId}/answer`
+      ),
+      snapshot => {
+        const answer = snapshot.val();
+        if (answer) callback(answer);
+      }
+    );
+  }
+
+  // Send ICE Candidate
+  async sendParticipantIceCandidate(
+    callId: string,
+    fromParticipantId: string,
+    toParticipantId: string,
+    candidate: RTCIceCandidateInit
+  ): Promise<void> {
+    const candidatesRef = ref(
+      this.database,
+      `consultation-calls/${callId}/signals/${toParticipantId}/${fromParticipantId}/candidates`
+    );
+
+    await set(push(candidatesRef), candidate);
+  }
+
+  // Listen for ICE Candidates
+  listenForParticipantIceCandidates(
+    callId: string,
+    fromParticipantId: string,
+    toParticipantId: string,
+    callback: (candidate: RTCIceCandidateInit) => void
+  ): () => void {
+    const candidatesRef = ref(
+      this.database,
+      `consultation-calls/${callId}/signals/${toParticipantId}/${fromParticipantId}/candidates`
+    );
+
+    return onChildAdded(candidatesRef, snapshot => {
+      const candidate = snapshot.val();
+      if (candidate) callback(candidate);
+    });
+  }
+
 
 }

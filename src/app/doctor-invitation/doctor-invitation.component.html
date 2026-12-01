@@ -1,0 +1,135 @@
+<div class="invitation-page">
+
+  <div class="invitation-card">
+
+    <!-- Doctor Icon -->
+    <div class="doctor-icon">
+      👨‍⚕️
+    </div>
+
+    <h2>Doctor Invitation</h2>
+
+    <p class="page-subtitle">
+      Consultation Invitation Details
+    </p>
+
+    <!-- Loading -->
+    <div *ngIf="isLoading" class="status-message loading">
+      <span class="loader"></span>
+      Loading doctor details...
+    </div>
+
+    <!-- Doctor Details -->
+    <div *ngIf="!isLoading && !errorMessage">
+
+      <div class="doctor-details">
+
+        <div class="detail-row">
+          <span>Doctor ID</span>
+          <strong>{{ PK_UserId }}</strong>
+        </div>
+
+        <div class="detail-row">
+          <span>Doctor Name</span>
+          <strong>{{ DoctorName }}</strong>
+        </div>
+
+      </div>
+
+      <!-- Invitation Received -->
+      <div *ngIf="invitations.length > 0" class="invitation-status received">
+
+        <span class="status-dot"></span>
+
+        <div>
+          <strong>Invitation Received</strong>
+
+          <p>
+            You have received
+            {{ invitations.length }}
+            consultation invitation(s).
+          </p>
+        </div>
+
+      </div>
+
+      <!-- No Invitation -->
+      <div *ngIf="invitations.length === 0" class="invitation-status waiting">
+
+        <span class="status-dot"></span>
+
+        <div>
+          <strong>No Invitation</strong>
+
+          <p>
+            No consultation invitation received.
+          </p>
+        </div>
+
+      </div>
+
+      <!-- Invitation Details -->
+      <div *ngIf="invitations.length > 0" class="invitation-list">
+
+        <div class="invitation-item" *ngFor="let invitation of invitations">
+
+          <div class="invitation-heading">
+            Consultation Invitation
+          </div>
+
+          <div class="invitation-detail">
+            <span>Invited By</span>
+
+            <strong>
+              {{ invitation.invitedByDoctorName }}
+            </strong>
+          </div>
+
+          <div class="invitation-detail">
+            <span>Call ID</span>
+
+            <strong>
+              {{ invitation.callId }}
+            </strong>
+          </div>
+
+          <div class="invitation-detail">
+            <span>Status</span>
+
+            <strong class="pending-status">
+              {{ invitation.status }}
+            </strong>
+          </div>
+
+          <!-- Accept / Reject Buttons -->
+          <div class="invitation-actions">
+
+            <button type="button" class="accept-btn" (click)="acceptInvitation(invitation)">
+              ✓ Accept
+            </button>
+
+            <button type="button" class="reject-btn" (click)="rejectInvitation(invitation)">
+              ✕ Reject
+            </button>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- Error -->
+    <div *ngIf="errorMessage" class="error-message">
+      <span>⚠️</span>
+      {{ errorMessage }}
+    </div>
+
+  </div>
+
+</div>
+
+
+<app-doctor-consultation-room *ngIf="showConsultationRoom" [call]="selectedCall" [callId]="selectedCall?.callId">
+</app-doctor-consultation-room>

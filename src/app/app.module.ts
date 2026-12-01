@@ -11,7 +11,8 @@ import { RescheduleRequestsComponent } from './features/reschedule-requests/resc
 import { ConsultationsComponent } from './features/consultation/consultations/consultations.component';
 import { DoctorRescheduleComponent } from './doctor-reschedule/doctor-reschedule.component';
 import { ConsultationChatComponent } from './features/consultation/doctor-consultation-room/consultation-chat/consultation-chat.component';
-
+import { HttpClientModule } from '@angular/common/http';
+import { DoctorInvitationComponent } from './doctor-invitation/doctor-invitation.component';
 @NgModule({
   declarations: [
     AppComponent,
@@ -21,12 +22,14 @@ import { ConsultationChatComponent } from './features/consultation/doctor-consul
     ConsultationsComponent,
     DoctorRescheduleComponent,
     ConsultationChatComponent,
+    DoctorInvitationComponent,
    
   ],
   imports: [
     BrowserModule,
     AppRoutingModule,
-    FormsModule
+    FormsModule,
+    HttpClientModule
   ],
   providers: [],
   bootstrap: [AppComponent]
