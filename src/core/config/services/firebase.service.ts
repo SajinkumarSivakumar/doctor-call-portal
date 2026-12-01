@@ -832,6 +832,26 @@ export class FirebaseService {
   }
 
 
+  // Individual participant leaves the consultation
+  async leaveCallParticipant(
+    callId: string,
+    participantId: string
+  ): Promise<void> {
+
+    if (!callId || !participantId) {
+      throw new Error('Call ID or Participant ID is missing');
+    }
+
+    const participantRef = ref(
+      this.database,
+      `consultation-calls/${callId}/participants/${participantId}`
+    );
+
+    await update(participantRef, {
+      status: 'LEFT',
+      leftAt: Date.now()
+    });
+  }
 
   // =====================================
   // MULTI-PARTICIPANT REGISTRATION

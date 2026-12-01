@@ -120,6 +120,9 @@ export class DoctorConsultationRoomComponent implements OnInit, OnDestroy {
   private pendingParticipantIceCandidates =
     new Map<string, RTCIceCandidateInit[]>();
 
+  // left particular doctor 
+  leftDoctors: any[] = [];
+
   constructor(
     private readonly firebaseService: FirebaseService,
     private readonly doctorService: DoctorListService,
@@ -350,11 +353,76 @@ export class DoctorConsultationRoomComponent implements OnInit, OnDestroy {
       await this.firebaseService.registerCallParticipant(this.callId, this.doctorParticipantId, doctorName || 'Doctor', 'DOCTOR');
       // Listen for participants
 
+      // this.unsubscribeParticipants =
+      //   this.firebaseService.listenForCallParticipants(
+      //     this.callId,
+      //     (participants: any[]) => {
+
+      //       const otherParticipants = participants.filter(
+      //         p =>
+      //           p.participantId !== this.doctorParticipantId &&
+      //           p.status === 'JOINED'
+      //       );
+
+      //       otherParticipants.forEach(participant => {
+
+      //         const isInvitedDoctor = !!this.call?.isInvitedDoctor;
+
+      //         // Main Doctor: connect to other Doctors only.
+      //         // Invited Doctor: connect to Patient and other Doctors.
+      //         const shouldConnect =
+      //           participant.role === 'DOCTOR' ||
+      //           (isInvitedDoctor && participant.role === 'PATIENT');
+
+      //         if (
+      //           shouldConnect &&
+      //           !this.knownParticipants.has(participant.participantId)
+      //         ) {
+      //           this.knownParticipants.add(participant.participantId);
+
+      //           this.connectToDoctorParticipant(participant);
+      //         }
+      //       });
+      //     }
+      //   );
+
       this.unsubscribeParticipants =
         this.firebaseService.listenForCallParticipants(
           this.callId,
           (participants: any[]) => {
 
+            // Doctors who have left
+            const leftParticipants = participants.filter(
+              p =>
+                p.role === 'DOCTOR' &&
+                p.status === 'LEFT' &&
+                p.participantId !== this.doctorParticipantId
+            );
+
+            this.leftDoctors = leftParticipants;
+
+            // Remove LEFT doctors from video grid
+            leftParticipants.forEach(participant => {
+
+              const remoteId = participant.participantId;
+
+              const pc = this.participantPeerConnections.get(remoteId);
+
+              if (pc) {
+                pc.close();
+                this.participantPeerConnections.delete(remoteId);
+              }
+
+              this.remoteParticipantStreams.delete(remoteId);
+
+              this.remoteDoctors = this.remoteDoctors.filter(
+                doctor => doctor.participantId !== remoteId
+              );
+
+              this.knownParticipants.delete(remoteId);
+            });
+
+            // Connect only JOINED participants
             const otherParticipants = participants.filter(
               p =>
                 p.participantId !== this.doctorParticipantId &&
@@ -365,8 +433,6 @@ export class DoctorConsultationRoomComponent implements OnInit, OnDestroy {
 
               const isInvitedDoctor = !!this.call?.isInvitedDoctor;
 
-              // Main Doctor: connect to other Doctors only.
-              // Invited Doctor: connect to Patient and other Doctors.
               const shouldConnect =
                 participant.role === 'DOCTOR' ||
                 (isInvitedDoctor && participant.role === 'PATIENT');
@@ -376,7 +442,6 @@ export class DoctorConsultationRoomComponent implements OnInit, OnDestroy {
                 !this.knownParticipants.has(participant.participantId)
               ) {
                 this.knownParticipants.add(participant.participantId);
-
                 this.connectToDoctorParticipant(participant);
               }
             });
@@ -488,7 +553,7 @@ export class DoctorConsultationRoomComponent implements OnInit, OnDestroy {
 
           try {
             await videoElement.play();
-            
+
           } catch (error) {
             console.error('Patient video playback error:', error);
           }
@@ -603,7 +668,7 @@ export class DoctorConsultationRoomComponent implements OnInit, OnDestroy {
         });
       }
 
-     
+
     };
 
     this.participantPeerConnections.set(remoteParticipantId, pc);
@@ -636,7 +701,7 @@ export class DoctorConsultationRoomComponent implements OnInit, OnDestroy {
       const isOfferer =
         this.doctorParticipantId < remoteId;
 
-     
+
 
       // Send ICE candidates
       pc.onicecandidate = event => {
@@ -711,7 +776,7 @@ export class DoctorConsultationRoomComponent implements OnInit, OnDestroy {
           offer
         );
 
-       
+
 
       } else {
 
@@ -1040,6 +1105,31 @@ export class DoctorConsultationRoomComponent implements OnInit, OnDestroy {
     }
 
     try {
+
+
+      // Invited Doctor: Leave only their own connection
+      if (this.call?.isInvitedDoctor) {
+        await this.firebaseService.leaveCallParticipant(this.callId, this.doctorParticipantId);
+        this.participantPeerConnections.forEach(pc => {
+          pc.close();
+        });
+
+        this.participantPeerConnections.clear();
+        this.remoteParticipantStreams.clear();
+        this.remoteDoctors = [];
+        this.knownParticipants.clear();
+
+        this.unsubscribeParticipants?.();
+        this.unsubscribeParticipants = undefined;
+        // Stop only this doctor's local media
+        this.stopVideoCall();
+        this.backToIncoming.emit();
+        return;
+
+      }
+
+
+
       await this.firebaseService.updateCallStatus(
         this.callId,
         'COMPLETED'
@@ -1051,7 +1141,7 @@ export class DoctorConsultationRoomComponent implements OnInit, OnDestroy {
       this.stopVideoCall();
 
     } catch (error) {
-
+      console.error('End Call Error:', error);
     }
   }
 
@@ -1418,8 +1508,6 @@ export class DoctorConsultationRoomComponent implements OnInit, OnDestroy {
 
       await this.firebaseService.sendDoctorInvitation(callId, doctor, invitedByDoctorId, invitedByDoctorName);
 
-
-      // SMS phone number from Doctor API
       // const phoneNumber = '6379774618';
 
       // if (phoneNumber) {

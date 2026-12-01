@@ -61,6 +61,18 @@
 
       </div>
 
+
+      <!-- doctor Left Info -->
+
+      <div class="left-doctors" *ngIf="leftDoctors.length > 0">
+
+        <div *ngFor="let doctor of leftDoctors" class="left-doctor-item">
+          <span>{{ doctor.participantName }}</span>
+          <span class="left-status">LEFT</span>
+        </div>
+
+      </div>
+
       <!-- Call Controls -->
       <div class="call-controls">
 
