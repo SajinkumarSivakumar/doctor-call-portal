@@ -5,6 +5,12 @@
     <!-- LEFT: Incoming Consultations -->
     <section class="incoming-panel">
 
+      <!-- <app-incoming-consultations  [doctorId]="doctorId" [activeCallId]="rightPanel === 'video' ? selectedCall?.callId : null"
+        (consultationSelected)="openConsultationRoom($event)" (rescheduleSelected)="openReschedule($event)"
+        (rescheduleRequestsSelected)="openRescheduleRequests($event)">
+      </app-incoming-consultations> -->
+
+
       <app-incoming-consultations [activeCallId]="rightPanel === 'video' ? selectedCall?.callId : null"
         (consultationSelected)="openConsultationRoom($event)" (rescheduleSelected)="openReschedule($event)"
         (rescheduleRequestsSelected)="openRescheduleRequests($event)">
@@ -50,6 +56,14 @@
       </app-doctor-reschedule>
 
     </section> -->
+
+
+    <section class="room-panel" *ngIf="rightPanel === 'reschedule'">
+
+      <app-doctor-reschedule [appointment]="selectedCall" (proposalSent)="closeRightPanel()">
+      </app-doctor-reschedule>
+
+    </section>
 
 
 

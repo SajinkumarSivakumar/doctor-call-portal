@@ -1,4 +1,5 @@
 import { Component, OnInit } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
 type RightPanelType =
   | 'video'
   | 'reschedule'
@@ -12,6 +13,8 @@ type RightPanelType =
 })
 export class ConsultationsComponent implements OnInit {
 
+   //doctorId: string | null = null;
+
   selectedCall: any = null;
   rightPanel: RightPanelType = null;
   isCallCompleted = false;
@@ -20,7 +23,16 @@ export class ConsultationsComponent implements OnInit {
   // Chat visibility
   showChat = false;
 
+  constructor(private route: ActivatedRoute){
+
+  }
+
   ngOnInit(): void {
+
+
+     //this.doctorId = this.route.snapshot.queryParamMap.get('doctorId');
+
+
     const invitedCall = history.state?.invitedCall;
 
     if (invitedCall) {

@@ -112,16 +112,25 @@
 
 .consultation-workspace.call-active-layout {
   display: grid;
-  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: start;
   gap: 20px;
   width: 100%;
+  max-width: 100%;
 }
 
 .call-active-layout .incoming-panel {
   width: 100%;
-  max-width: none;
   min-width: 0;
-  padding: 16px;
+  max-width: 100%;
+  padding: 20px;
+  overflow: hidden;
+}
+
+.call-active-layout .room-panel {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
 }
 
 /* =====================================
@@ -243,7 +252,7 @@
   }
 
   .consultation-workspace.call-active-layout {
-    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
     gap: 14px;
   }
 
@@ -255,14 +264,13 @@
   .call-active-layout .incoming-panel {
     padding: 13px;
   }
-
 }
 
 /* =====================================
    MOBILE RESPONSIVE
 ===================================== */
 
-@media (max-width: 900px) {
+@media (max-width: 1100px) {
 
   .consultation-workspace.call-active-layout {
     grid-template-columns: minmax(0, 1fr);
@@ -469,5 +477,39 @@
 
   .chat-panel {
     min-height: 400px;
+  }
+}
+
+
+/* =====================================
+   DOCTOR RESCHEDULE RIGHT PANEL FIX
+===================================== */
+
+.consultation-workspace.call-active-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: stretch;
+  gap: 20px;
+  width: 100%;
+}
+
+.consultation-workspace.call-active-layout > .incoming-panel,
+.consultation-workspace.call-active-layout > .room-panel {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.room-panel app-doctor-reschedule {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+}
+
+@media (max-width: 1100px) {
+  .consultation-workspace.call-active-layout {
+    grid-template-columns: minmax(0, 1fr);
   }
 }

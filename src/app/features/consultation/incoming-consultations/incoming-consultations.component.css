@@ -2701,3 +2701,322 @@
     padding: 16px;
   }
 }
+
+
+/* =========================================
+   INCOMING CONSULTATIONS - PRODUCTION UI FIX
+   ========================================= */
+
+/* Detect the actual component width, not browser width */
+.consultation-page {
+    container-type: inline-size;
+    container-name: incoming-consultations;
+}
+
+/* Patient profile alignment */
+.patient-profile-card {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    width: 100%;
+    min-width: 0;
+}
+
+.patient-avatar {
+    flex: 0 0 90px;
+}
+
+.patient-profile-info {
+    flex: 1 1 0;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.patient-display-name {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    word-break: normal;
+    line-height: 1.4;
+}
+
+/* Additional details */
+.patient-extra-details {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    width: 100%;
+}
+
+.extra-detail {
+    min-width: 0;
+}
+
+.extra-detail-label,
+.extra-detail strong {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    word-break: normal;
+}
+
+/* Adapt according to actual component width */
+@container incoming-consultations (max-width: 900px) {
+
+    .patient-appointment-layout {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 24px;
+    }
+
+    .patient-extra-details {
+        grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+    }
+
+    .appointment-detail-list {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    }
+
+    .appointment-detail-item {
+        min-width: 0;
+    }
+}
+
+/* Smaller component widths */
+@container incoming-consultations (max-width: 480px) {
+
+    .patient-profile-card {
+        gap: 12px;
+        padding: 12px;
+    }
+
+    .patient-avatar {
+        flex-basis: 65px;
+        width: 65px;
+        height: 65px;
+    }
+
+    .patient-display-name {
+        font-size: 16px;
+    }
+
+    .patient-extra-details {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .appointment-detail-list {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+/* FIX: Patient Profile Alignment */
+
+
+
+.patient-summary,
+.appointment-summary {
+  width: 100%;
+  min-width: 0;
+}
+
+.patient-profile-card {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  min-width: 0;
+}
+
+.patient-avatar {
+  flex: 0 0 90px;
+}
+
+.patient-profile-info {
+  flex: 1 1 0%;
+  width: auto !important;
+  min-width: 0;
+  overflow-wrap: normal;
+  word-break: normal;
+}
+
+.patient-display-name {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: break-word;
+  word-break: normal;
+}
+
+.patient-id {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  width: 100%;
+}
+
+
+.patient-id strong {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.patient-extra-details {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  width: 100%;
+  gap: 10px;
+}
+
+.extra-detail {
+  min-width: 0;
+}
+
+.extra-detail-label,
+.extra-detail strong {
+  writing-mode: horizontal-tb;
+  word-break: normal;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 600px) {
+  .patient-appointment-layout {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+}
+
+/* Fix Incoming Consultation Content Overflow */
+
+:host,
+.consultation-page,
+.consultation-section,
+.consultation-card {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.consultation-page {
+  overflow: hidden;
+}
+
+.patient-appointment-layout {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
+  gap: 16px;
+  width: 100%;
+  min-width: 0;
+}
+
+.patient-summary,
+.appointment-summary {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.appointment-detail-list {
+  width: 100%;
+  min-width: 0;
+}
+
+.appointment-detail-item {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+@media (max-width: 700px) {
+  .patient-appointment-layout {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+}
+
+
+/* FINAL FIX - PATIENT DETAILS ALIGNMENT */
+
+.patient-appointment-layout {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr) !important;
+    gap: 18px;
+}
+
+.patient-profile-card {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px;
+    min-width: 0;
+}
+
+.patient-avatar {
+    flex: 0 0 76px;
+    width: 76px;
+    height: 76px;
+    min-width: 76px;
+}
+
+.patient-profile-info {
+    flex: 1 1 auto;
+    min-width: 0;
+    width: auto !important;
+}
+
+.patient-display-name {
+    display: block;
+    font-size: 17px;
+    line-height: 1.35;
+    white-space: normal;
+    overflow-wrap: normal;
+    word-break: normal;
+}
+
+.patient-id {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 6px;
+}
+
+.patient-id strong {
+    overflow-wrap: anywhere;
+}
+
+.patient-extra-details {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+}
+
+.extra-detail {
+    min-width: 0;
+    padding: 10px 8px;
+}
+
+.extra-detail-label {
+    font-size: 9px;
+    letter-spacing: 0.2px;
+    word-break: keep-all;
+    overflow-wrap: normal;
+}
+
+.extra-detail strong {
+    font-size: 12px;
+    word-break: normal;
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 700px) {
+    .patient-appointment-layout {
+        grid-template-columns: minmax(0, 1fr) !important;
+    }
+
+    .patient-profile-card {
+        gap: 14px;
+    }
+
+    .patient-avatar {
+        flex-basis: 76px;
+    }
+}

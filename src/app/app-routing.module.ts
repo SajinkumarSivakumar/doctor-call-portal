@@ -5,9 +5,10 @@ import { IncomingConsultationsComponent } from './features/consultation/incoming
 import { ConsultationsComponent } from './features/consultation/consultations/consultations.component';
 import { DoctorRescheduleComponent } from './doctor-reschedule/doctor-reschedule.component';
 import { DoctorInvitationComponent } from './doctor-invitation/doctor-invitation.component';
+
 const routes: Routes = [
   {
-    path: '',
+    path:'',
     component: ConsultationsComponent
   },
 
@@ -22,7 +23,10 @@ const routes: Routes = [
   {
     path: 'doctor-invitation/:PK_UserId',
     component: DoctorInvitationComponent
-  }
+  },
+
+  // doctor To Patient Call
+ 
 
 ];
 

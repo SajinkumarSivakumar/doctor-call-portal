@@ -9,6 +9,8 @@ import { FirebaseService } from 'src/core/config/services/firebase.service';
 })
 export class IncomingConsultationsComponent implements OnInit {
 
+  //@Input() doctorId: string | null = null;
+
   @Input() activeCallId: string | null = null;
 
   @Output() consultationSelected = new EventEmitter<any>();
@@ -43,6 +45,14 @@ export class IncomingConsultationsComponent implements OnInit {
 
 
         this.ngZone.run(() => {
+
+          // if (!this.doctorId) {
+          //   return;
+          // }
+
+          // if (String(call.doctorId) !== String(this.doctorId)) {
+          //   return;
+          // }
 
           const existingIndex = this.incomingCalls.findIndex(
             item => item.callId === call.callId
@@ -176,7 +186,7 @@ export class IncomingConsultationsComponent implements OnInit {
 
     } catch (error) {
 
-     
+
 
     }
 
@@ -206,7 +216,7 @@ export class IncomingConsultationsComponent implements OnInit {
     }
 
     if (!this.selectedCall?.callId) {
-     
+
       return;
     }
 

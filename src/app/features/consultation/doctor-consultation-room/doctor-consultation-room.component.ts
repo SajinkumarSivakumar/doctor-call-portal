@@ -1508,7 +1508,7 @@ export class DoctorConsultationRoomComponent implements OnInit, OnDestroy {
 
       await this.firebaseService.sendDoctorInvitation(callId, doctor, invitedByDoctorId, invitedByDoctorName);
 
-      // const phoneNumber = '6379774618';
+      // const phoneNumber = '9996650317';
 
       // if (phoneNumber) {
       //   await this.smsService.sendInvitationSms(

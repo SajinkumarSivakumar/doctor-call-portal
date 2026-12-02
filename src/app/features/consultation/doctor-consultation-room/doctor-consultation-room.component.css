@@ -133,30 +133,7 @@
   min-height: 600px;
 }
 
-/* .video-grid.has-invited-doctor .patient-video {
-  grid-column: 1;
-  grid-row: 1;
-}
 
-.video-grid.has-invited-doctor .invited-doctor-video {
-  position: relative;
-  grid-column: 2;
-  grid-row: 1;
-  width: 100%;
-  height: 100%;
-  min-height: 420px;
-  border: 0;
-  border-radius: 0;
-  box-shadow: none;
-}
-
-/* Keep the main doctor's preview above both large video panels */
-/* .video-grid.has-invited-doctor .main-doctor-video {
-  position: absolute;
-  top: 24px;
-  right: 24px;
-  z-index: 6;
-} */
 
 
 .video-grid.has-invited-doctor .patient-video,
