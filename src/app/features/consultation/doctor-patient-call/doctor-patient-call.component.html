@@ -1,0 +1,97 @@
+<div class="appointment-page">
+
+    <!-- Header -->
+    <div class="page-header">
+        <div class="header-left">
+            <div class="header-icon">
+                <span>🩺</span>
+            </div>
+
+            <div>
+                <h2>Doctor Call Patient Info</h2>
+                <p>Manage patient consultations and initiate calls</p>
+            </div>
+        </div>
+
+        <div class="appointment-count">
+            {{ appointments.length }} Appointments
+        </div>
+    </div>
+
+    <!-- Appointment Table -->
+    <div class="table-card">
+
+        <div class="table-responsive">
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Sr No.</th>
+                        <th>Patient Name</th>
+                        <th>UHID</th>
+                        <th>Doctor</th>
+                        <th>Date</th>
+                        <th>Time</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    <tr *ngFor="let appointment of appointments; let i = index">
+
+                        <td>{{ i + 1 }}</td>
+
+                        <td>
+                            <div class="patient-info">
+                                <div class="patient-avatar">
+                                    {{ appointment.PatientName.charAt(0) }}
+                                </div>
+
+                                <div>
+                                    <strong>{{ appointment.PatientName }}</strong>
+                                    <small>Patient</small>
+                                </div>
+                            </div>
+                        </td>
+
+                        <td>
+                            <strong>{{ appointment.FK_RegId }}</strong>
+                        </td>
+
+                        <td>{{ appointment.DoctorName }}</td>
+
+                        <td>
+                            {{ appointment.ApptDate | date:'dd MMM yyyy' }}
+                        </td>
+
+                        <td>
+                            {{ appointment.ApptTime }}
+                        </td>
+
+                        <td>
+                            <button type="button" class="join-call-btn" (click)="joinCall(appointment)">
+                                <span class="call-icon">📹</span>
+                                <span class="call-icon">📞</span>
+                                <span>Join Call</span>
+                            </button>
+                        </td>
+
+                    </tr>
+
+                    <tr *ngIf="appointments.length === 0">
+                        <td colspan="7" class="empty-state">
+                            <i class="fa fa-calendar"></i>
+                            <h3>No Appointments Found</h3>
+                            <p>Patient appointments will appear here.</p>
+                        </td>
+                    </tr>
+
+                </tbody>
+            </table>
+
+        </div>
+
+    </div>
+
+</div>

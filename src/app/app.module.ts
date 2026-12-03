@@ -13,6 +13,7 @@ import { DoctorRescheduleComponent } from './doctor-reschedule/doctor-reschedule
 import { ConsultationChatComponent } from './features/consultation/doctor-consultation-room/consultation-chat/consultation-chat.component';
 import { HttpClientModule } from '@angular/common/http';
 import { DoctorInvitationComponent } from './doctor-invitation/doctor-invitation.component';
+import { DoctorPatientCallComponent } from './features/consultation/doctor-patient-call/doctor-patient-call.component';
 
 @NgModule({
   declarations: [
@@ -24,6 +25,7 @@ import { DoctorInvitationComponent } from './doctor-invitation/doctor-invitation
     DoctorRescheduleComponent,
     ConsultationChatComponent,
     DoctorInvitationComponent,
+    DoctorPatientCallComponent,
     
    
   ],

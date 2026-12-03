@@ -1,0 +1,243 @@
+:host {
+    display: block;
+    width: 100%;
+    min-height: 100vh;
+    background: #f5f7fb;
+    font-family: Arial, sans-serif;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+.appointment-page {
+    width: 100%;
+    padding: 24px;
+}
+
+/* Header */
+
+.page-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    margin-bottom: 24px;
+    padding: 20px 24px;
+    background: #ffffff;
+    border: 1px solid #e5ebf3;
+    border-radius: 12px;
+}
+
+.header-left {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.header-icon {
+    width: 48px;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #eaf1ff;
+    color: #2864e8;
+    border-radius: 12px;
+    font-size: 23px;
+}
+
+.header-left h2 {
+    margin: 0;
+    color: #1c3154;
+    font-size: 23px;
+    font-weight: 700;
+}
+
+.header-left p {
+    margin: 6px 0 0;
+    color: #8492a8;
+    font-size: 14px;
+}
+
+.appointment-count {
+    padding: 10px 17px;
+    background: #edf3ff;
+    color: #2563eb;
+    border-radius: 25px;
+    font-weight: 600;
+    font-size: 14px;
+}
+
+/* Table */
+
+.table-card {
+    width: 100%;
+    background: #ffffff;
+    border: 1px solid #e5ebf3;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 4px 15px rgba(30, 55, 90, 0.04);
+}
+
+.table-responsive {
+    width: 100%;
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    min-width: 850px;
+    border-collapse: collapse;
+}
+
+thead {
+    background: #e9edf2;
+}
+
+th {
+    padding: 17px 15px;
+    color: #334155;
+    font-size: 15px;
+    font-weight: 700;
+    text-align: left;
+    white-space: nowrap;
+}
+
+td {
+    padding: 16px 15px;
+    color: #25364f;
+    font-size: 14px;
+    border-bottom: 1px solid #e2e8f0;
+    white-space: nowrap;
+}
+
+tbody tr:hover {
+    background: #f8faff;
+}
+
+/* Patient */
+
+.patient-info {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+}
+
+.patient-avatar {
+    width: 38px;
+    height: 38px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    background: #eaf1ff;
+    color: #2563eb;
+    border-radius: 50%;
+    font-weight: 700;
+}
+
+.patient-info strong {
+    display: block;
+    color: #1e3558;
+}
+
+.patient-info small {
+    display: block;
+    margin-top: 4px;
+    color: #94a3b8;
+}
+
+/* Join Call */
+
+.join-call-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 11px 20px;
+    background: #198754;
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.join-call-btn:hover {
+    background: #157347;
+}
+
+.join-call-btn i {
+    font-size: 16px;
+}
+
+.join-call-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* Empty State */
+
+.empty-state {
+    padding: 55px 20px;
+    text-align: center;
+    color: #64748b;
+}
+
+.empty-state i {
+    font-size: 35px;
+    color: #2563eb;
+}
+
+.empty-state h3 {
+    color: #1e3558;
+}
+
+/* Responsive */
+
+@media (max-width: 768px) {
+    .appointment-page {
+        padding: 14px;
+    }
+
+    .page-header {
+        align-items: flex-start;
+        padding: 16px;
+    }
+
+    .header-left h2 {
+        font-size: 19px;
+    }
+
+    .header-left p {
+        font-size: 12px;
+    }
+
+    .appointment-count {
+        font-size: 12px;
+        padding: 8px 12px;
+    }
+}
+
+@media (max-width: 480px) {
+    .appointment-page {
+        padding: 9px;
+    }
+
+    .page-header {
+        flex-direction: column;
+    }
+
+    .header-icon {
+        width: 40px;
+        height: 40px;
+        font-size: 19px;
+    }
+
+    .header-left h2 {
+        font-size: 17px;
+    }
+}
