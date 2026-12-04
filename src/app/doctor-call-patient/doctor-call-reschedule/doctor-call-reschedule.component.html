@@ -1,0 +1,225 @@
+
+<div class="reschedule-container">
+
+  <!-- PAGE HEADER -->
+  <div class="reschedule-header">
+    <div class="header-left">
+      <div class="header-icon">
+        <i class="fa fa-calendar"></i>
+      </div>
+
+      <div>
+        <h2>Reschedule Consultation</h2>
+        <p>Choose a new date and time for your consultation</p>
+      </div>
+    </div>
+
+    <div class="appointment-badge">
+      <span></span>
+      Appointment #{{ appointmentId }}
+    </div>
+  </div>
+
+  <!-- MAIN CONTENT -->
+  <div class="reschedule-grid">
+
+    <!-- LEFT: CURRENT APPOINTMENT -->
+    <section class="current-section">
+
+      <div class="section-heading">
+        <h3>Current Appointment</h3>
+        <p>Review your existing appointment details</p>
+      </div>
+
+      <!-- DOCTOR CARD -->
+      <div class="info-card doctor-card">
+
+        <div class="doctor-avatar">
+          {{ doctorName.charAt(0) | uppercase }}
+        </div>
+
+        <div class="doctor-info">
+          <span class="small-label">CONSULTING DOCTOR</span>
+          <h3>{{ doctorName }}</h3>
+          <p>{{ appointment?.HospitalName || appointment?.BranchName || 'Consultation' }}</p>
+        </div>
+
+      </div>
+
+      <!-- PATIENT INFORMATION -->
+      <div class="info-card patient-card">
+
+        <h4>Patient Information</h4>
+
+        <div class="information-row">
+          <div class="information-icon patient-icon">
+            <i class="fa fa-user"></i>
+          </div>
+
+          <div>
+            <span>Patient Name</span>
+            <strong>{{ patientName }}</strong>
+          </div>
+        </div>
+
+        <div class="information-divider"></div>
+
+        <div class="information-row">
+          <div class="information-icon appointment-icon">
+            <i class="fa fa-hashtag"></i>
+          </div>
+
+          <div>
+            <span>Appointment ID</span>
+            <strong>{{ appointmentId }}</strong>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- EXISTING SCHEDULE -->
+      <div class="info-card schedule-card">
+
+        <h4>Existing Schedule</h4>
+
+        <div class="schedule-grid">
+
+          <div class="schedule-item">
+            <div class="schedule-icon date-icon">
+              <i class="fa fa-calendar"></i>
+            </div>
+
+            <div>
+              <span>Appointment Date</span>
+              <strong>
+                {{ currentDate ? (currentDate | date:'dd MMM yyyy') : '-' }}
+              </strong>
+            </div>
+          </div>
+
+          <div class="schedule-item">
+            <div class="schedule-icon time-icon">
+              <i class="fa fa-clock-o"></i>
+            </div>
+
+            <div>
+              <span>Appointment Time</span>
+              <strong>{{ currentTime }}</strong>
+            </div>
+          </div>
+
+        </div>
+
+        <div class="payment-status">
+          <i class="fa fa-info-circle"></i>
+          <span>Payment Status:</span>
+          <strong>{{ paymentStatus }}</strong>
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- RIGHT: NEW APPOINTMENT -->
+    <section class="new-schedule-section">
+
+      <div class="section-heading">
+        <h3>Select New Schedule</h3>
+        <p>Choose your preferred consultation date and time</p>
+      </div>
+
+      <div class="info-card new-schedule-card">
+
+        <!-- CARD HEADER -->
+        <div class="new-card-header">
+
+          <div class="new-card-icon">
+            <i class="fa fa-calendar"></i>
+          </div>
+
+          <div>
+            <h4>New Appointment Schedule</h4>
+            <p>Select a date and time for your request</p>
+          </div>
+
+        </div>
+
+        <div class="form-divider"></div>
+
+        <!-- DATE -->
+        <div class="form-group">
+
+          <label for="newAppointmentDate">
+            Select New Date <span>*</span>
+          </label>
+
+          <input
+            id="newAppointmentDate"
+            type="date"
+            [min]="minDate"
+            [(ngModel)]="newAppointmentDate">
+
+          <small>Choose your preferred appointment date</small>
+
+        </div>
+
+        <!-- TIME -->
+        <div class="form-group">
+
+          <label for="newAppointmentTime">
+            Select New Time <span>*</span>
+          </label>
+
+          <input
+            id="newAppointmentTime"
+            type="time"
+            [(ngModel)]="newAppointmentTime">
+
+          <small>Choose your preferred consultation time</small>
+
+        </div>
+
+        <!-- INFORMATION MESSAGE -->
+        <div class="request-info">
+          <i class="fa fa-lightbulb-o"></i>
+
+          <p>
+            Your reschedule request will be sent to the patient for approval.
+            The new appointment will be confirmed only after approval.
+          </p>
+        </div>
+
+        <div class="form-divider bottom-divider"></div>
+
+        <!-- ACTION BUTTONS -->
+        <div class="form-actions">
+
+          <button
+            type="button"
+            class="back-btn"
+            (click)="closeReschedule()"
+            [disabled]="isSubmitting">
+            Cancel
+          </button>
+
+          <button
+            type="button"
+            class="submit-btn"
+            (click)="submitRescheduleRequest()"
+            [disabled]="!newAppointmentDate || !newAppointmentTime || isSubmitting">
+
+            {{ isSubmitting ? 'Submitting...' : 'Submit Request' }}
+
+            <i class="fa fa-arrow-right"></i>
+
+          </button>
+
+        </div>
+
+      </div>
+
+    </section>
+
+  </div>
+
+</div>

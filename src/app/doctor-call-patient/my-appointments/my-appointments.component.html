@@ -1,0 +1,204 @@
+<div class="appointment-page">
+
+  <!-- PAGE HEADER -->
+  <div class="page-header">
+
+    <div class="header-left">
+
+      <div class="header-icon">
+        <span>🩺</span>
+      </div>
+
+      <div class="header-content">
+        <h2>Doctor Call Patient Info</h2>
+        <p>Manage patient consultations and initiate calls</p>
+      </div>
+
+    </div>
+
+    <!-- MY APPOINTMENTS BUTTON -->
+    <button (click)="appointmentsData()" type="button" class="appointment-btn">
+
+      <i class="bi bi-calendar-check"></i>
+      MyAppointments
+
+    </button>
+
+  </div>
+
+
+  <div class="appointments-popup-overlay" *ngIf="showAppointmentsPopup">
+
+    <div class="appointments-popup">
+
+      <button type="button" class="popup-close-btn" (click)="closeAppointmentsPopup()">
+        <i class="bi bi-x-lg"></i>
+      </button>
+
+      <app-doctor-patient-sample-data (appointmentAdded)="addAppointmentToMyList($event)">
+      </app-doctor-patient-sample-data>
+
+    </div>
+
+  </div>
+
+
+  <!-- MY APPOINTMENTS TABLE -->
+  <div class="table-card" *ngIf="appointments.length > 0">
+
+    <div class="table-header">
+
+      <h3>Patient Appointments</h3>
+
+      <span>Appointment List</span>
+
+    </div>
+
+
+    <div class="table-responsive">
+
+      <table>
+
+        <thead>
+          <tr>
+            <th>Sr No.</th>
+            <th>Patient Name</th>
+            <th>AppointmentId</th>
+            <th>UHID</th>
+            <th>Doctor</th>
+            <th>Date</th>
+            <th>Time</th>
+            <th class="action-heading">Actions</th>
+          </tr>
+        </thead>
+
+
+        <tbody>
+
+          <!-- APPOINTMENT DATA -->
+          <tr *ngFor="let user of appointments; let i = index">
+
+            <!-- SERIAL NUMBER -->
+            <td>
+              <span class="serial-number">
+                {{ i + 1 }}
+              </span>
+            </td>
+
+
+            <!-- PATIENT NAME -->
+            <td>
+
+              <div class="patient-info">
+
+                <div class="patient-avatar">
+                  {{ user.PatientName.charAt(0) }}
+                </div>
+
+                <div class="patient-details">
+
+                  <strong>{{ user.PatientName }}</strong>
+
+                  <small>Patient</small>
+
+                </div>
+
+              </div>
+
+            </td>
+
+            <td>
+              <strong class="uhid">
+                {{ user.PK_AppointmentId }}
+              </strong>
+            </td>
+
+
+            <!-- UHID -->
+            <td>
+              <strong class="uhid">
+                {{ user.FK_RegId }}
+              </strong>
+            </td>
+
+
+            <!-- DOCTOR -->
+            <td>
+              <span class="doctor-name">
+                {{ user.DoctorName }}
+              </span>
+            </td>
+
+
+            <!-- DATE -->
+            <td>
+
+              <div class="date-info">
+
+                <i class="bi bi-calendar3"></i>
+
+                {{ user.ApptDate | date:'dd MMM yyyy' }}
+
+              </div>
+
+            </td>
+
+
+            <!-- TIME -->
+            <td>
+
+              <div class="time-info">
+
+                <i class="bi bi-clock"></i>
+
+                {{ user.ApptTime }}
+
+              </div>
+
+            </td>
+
+
+            <!-- ACTIONS -->
+            <td class="action-cell">
+
+              <button type="button" class="join-call-btn"
+                [disabled]="isAppointmentCancelled(user.IsCancelled) || isJoining" (click)="joinCall(user)"
+                title="Start Audio / Video Consultation">
+
+                <i class="bi bi-camera-video-fill"></i>
+
+                <span>Join Call</span>
+
+              </button>
+
+
+              <span class="cancelled-label" *ngIf="isAppointmentCancelled(user.IsCancelled)">
+
+                Cancelled
+
+              </span>
+
+            </td>
+
+          </tr>
+
+
+
+
+        </tbody>
+
+      </table>
+
+    </div>
+
+  </div>
+
+</div>
+
+
+<!-- DOCTOR CONSULTATION MANAGEMENT -->
+<app-doctor-call-consultation-management *ngIf="showConsultationManagement" [appointment]="selectedAppointment"
+  [callId]="activeCallId" [showConsultation]="showConsultation" (joinConsultation)="startConsultation($event)"
+  (close)="closeConsultationManagement()">
+
+</app-doctor-call-consultation-management>

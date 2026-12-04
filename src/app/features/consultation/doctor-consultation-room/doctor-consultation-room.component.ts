@@ -49,6 +49,7 @@ export class DoctorConsultationRoomComponent implements OnInit, OnDestroy {
   holdInfo: any = null;
   private unsubscribeHoldStatus?: () => void;
   private unsubscribeOffer?: () => void;
+  private unsubscribeAnswer?: () => void;
   private unsubscribePatientCandidates?: () => void;
   private unsubscribeCallStatus?: () => void;
   private readonly pendingIceCandidates: RTCIceCandidateInit[] = [];
@@ -172,6 +173,10 @@ export class DoctorConsultationRoomComponent implements OnInit, OnDestroy {
 
   ngOnChanges(changes: SimpleChanges): void {
 
+    console.log('DOCTOR ngOnChanges:', changes);
+    console.log('DOCTOR callId:', this.callId);
+    console.log('DOCTOR call:', this.call);
+
     if (changes['callId'] && this.callId) {
 
       this.offerProcessed = false;
@@ -181,7 +186,7 @@ export class DoctorConsultationRoomComponent implements OnInit, OnDestroy {
       this.initializeDoctorCall();
 
       this.unsubscribeHoldStatus?.();
-      this.listenForUnreadMessages();
+      //this.listenForUnreadMessages();
 
       this.unsubscribeHoldStatus =
         this.firebaseService.listenForConsultationHold(
@@ -329,7 +334,26 @@ export class DoctorConsultationRoomComponent implements OnInit, OnDestroy {
   // =====================================
 
   private async initializeDoctorCall(): Promise<void> {
+    console.log('initializeDoctorCall START:', this.callId);
     try {
+
+
+      const firebaseCall =
+        await this.firebaseService.getConsultationCall(this.callId);
+
+      if (firebaseCall) {
+        this.call = {
+          ...this.call,
+          ...firebaseCall
+        };
+      }
+      this.listenForUnreadMessages();
+
+      
+
+
+
+
       // 1. Access Doctor camera and microphone
       this.localStream = await navigator.mediaDevices.getUserMedia({
         video: true,
@@ -587,13 +611,79 @@ export class DoctorConsultationRoomComponent implements OnInit, OnDestroy {
           );
 
         // 7. Listen for Patient Offer
-        this.unsubscribeOffer =
-          this.firebaseService.listenForOffer(
+        // this.unsubscribeOffer =
+        //   this.firebaseService.listenForOffer(
+        //     this.callId,
+        //     async offer => {
+        //       await this.handlePatientOffer(offer);
+        //     }
+        //   );
+
+
+        // 7. Direction-based WebRTC Signaling
+
+        const direction =
+          this.call?.direction || 'PATIENT_TO_DOCTOR';
+
+        if (direction === 'PATIENT_TO_DOCTOR') {
+
+          // Existing Patient -> Doctor flow
+          this.unsubscribeOffer =
+            this.firebaseService.listenForOffer(
+              this.callId,
+              async offer => {
+                await this.handlePatientOffer(offer);
+              }
+            );
+
+        } else if (direction === 'DOCTOR_TO_PATIENT') {
+
+          // New Doctor -> Patient flow
+
+          // Listen for Patient Answer
+          this.unsubscribeAnswer =
+            this.firebaseService.listenForAnswer(
+              this.callId,
+              async answer => {
+                try {
+                  if (
+                    !this.peerConnection ||
+                    this.peerConnection.signalingState !== 'have-local-offer'
+                  ) {
+                    return;
+                  }
+
+                  await this.peerConnection.setRemoteDescription(
+                    new RTCSessionDescription(answer)
+                  );
+
+                  await this.processPendingIceCandidates();
+
+                  this.isVideoCallStarted = true;
+                  this.startCallDuration();
+
+                  console.log('Patient Answer received successfully');
+
+                } catch (error) {
+                  console.error('Patient Answer handling failed:', error);
+                }
+              }
+            );
+
+          // Create Doctor Offer
+          const offer = await this.peerConnection.createOffer();
+
+          await this.peerConnection.setLocalDescription(offer);
+
+          // Send Doctor Offer to Firebase
+          await this.firebaseService.sendOffer(
             this.callId,
-            async offer => {
-              await this.handlePatientOffer(offer);
-            }
+            offer
           );
+
+          console.log('Doctor Offer sent successfully');
+        }
+
 
 
         this.monitorConnectionQuality();
@@ -1041,6 +1131,7 @@ export class DoctorConsultationRoomComponent implements OnInit, OnDestroy {
 
   stopVideoCall(): void {
     this.unsubscribeOffer?.();
+    this.unsubscribeAnswer?.();
     this.unsubscribePatientCandidates?.();
     this.screenStream?.getTracks().forEach(track => track.stop());
     this.screenStream = null;

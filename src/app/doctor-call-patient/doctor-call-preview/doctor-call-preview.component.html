@@ -1,0 +1,57 @@
+<div class="modal-overlay" (click)="closeDialog()">
+
+  <div class="consultation-dialog" (click)="$event.stopPropagation()">
+
+    <div class="dialog-header">
+      <h2>Consultation Details</h2>
+     
+    </div>
+
+    <div class="doctor-profile">
+      <div class="doctor-image">
+        <img src="assets/image/patient-men.png" alt="Patient">
+      </div>
+
+      <div class="doctor-details">
+        <h3>{{ appointment?.PatientName }}</h3>
+        <p>Patient</p>
+      </div>
+    </div>
+
+    <div class="appointment-details">
+
+      <div class="detail-item">
+        <span class="detail-label">Appointment Date</span>
+        <span class="detail-value">{{ appointment?.ApptDate | date }}</span>
+      </div>
+
+      <div class="detail-item">
+        <span class="detail-label">Appointment Time</span>
+        <span class="detail-value">{{ appointment?.ApptTime }}</span>
+      </div>
+
+      <div class="detail-item">
+        <span class="detail-label">Consultation Type</span>
+        <span class="detail-value">Follow-up Consultation</span>
+      </div>
+
+    </div>
+
+    <div class="availability-status">
+      <span class="status-dot"></span>
+      Video Call Available
+    </div>
+
+    <button *ngIf="!hasClickedJoin" class="join-button" (click)="joinConsultation()">
+
+      <i class="fa fa-video"></i>
+      Join Video Consultation
+
+    </button>
+
+    <button *ngIf="!hasClickedJoin" class="cancel-button" (click)="closeDialog()">
+      Cancel
+    </button>
+
+  </div>
+</div>

@@ -1,0 +1,103 @@
+<div class="appointments-container">
+
+  <!-- HEADER -->
+  <div class="page-heading">
+
+    <div>
+      <h2>Patient Appointment</h2>
+      <p>Enter patient appointment details</p>
+    </div>
+
+    <span class="appointment-count">
+      <i class="bi bi-calendar-check"></i>
+      New Appointment
+    </span>
+
+  </div>
+
+  <!-- FORM CARD -->
+  <div class="appointment-card">
+
+    <div class="card-header">
+      <div class="patient-heading">
+        <div class="patient-avatar">
+          <i class="bi bi-person"></i>
+        </div>
+
+        <div>
+          <h3>Appointment Details</h3>
+          <p>Enter the required information below</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- REACTIVE FORM -->
+    <form [formGroup]="appointmentForm" (ngSubmit)="addToList()">
+
+      <div class="appointment-form">
+
+        <div class="form-group">
+          <label>Patient Name</label>
+          <input type="text" formControlName="PatientName" placeholder="Enter patient name">
+        </div>
+
+        <div class="form-group">
+          <label>Appointment ID</label>
+          <input type="number" formControlName="PK_AppointmentId" placeholder="Enter appointment ID">
+        </div>
+
+        <div class="form-group">
+          <label>UHID</label>
+          <input type="number" formControlName="FK_RegId" placeholder="Enter UHID">
+        </div>
+
+        <div class="form-group">
+          <label>Doctor Name</label>
+          <input type="text" formControlName="DoctorName" placeholder="Enter doctor name">
+        </div>
+
+        <div class="form-group">
+          <label>Doctor ID</label>
+
+          <input type="number" formControlName="FK_ConsultantId" placeholder="Enter doctor ID">
+
+          <small class="error-message" *ngIf="appointmentForm.get('FK_ConsultantId')?.touched &&
+           appointmentForm.get('FK_ConsultantId')?.invalid">
+            Doctor ID is required
+          </small>
+        </div>
+
+        <div class="form-group">
+          <label>Appointment Date</label>
+          <input type="date" formControlName="ApptDate">
+        </div>
+
+        <div class="form-group">
+          <label>Appointment Time</label>
+          <input type="time" formControlName="ApptTime">
+        </div>
+
+
+
+      </div>
+
+      <!-- FOOTER -->
+      <div class="card-footer">
+
+        <span class="edit-info">
+          <i class="bi bi-info-circle"></i>
+          Please fill in all required fields
+        </span>
+
+        <button type="submit" class="add-list-btn">
+          <i class="bi bi-plus-circle"></i>
+          Add List
+        </button>
+
+      </div>
+
+    </form>
+
+  </div>
+
+</div>

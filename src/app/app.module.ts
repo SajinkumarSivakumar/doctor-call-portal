@@ -13,8 +13,13 @@ import { DoctorRescheduleComponent } from './doctor-reschedule/doctor-reschedule
 import { ConsultationChatComponent } from './features/consultation/doctor-consultation-room/consultation-chat/consultation-chat.component';
 import { HttpClientModule } from '@angular/common/http';
 import { DoctorInvitationComponent } from './doctor-invitation/doctor-invitation.component';
-import { DoctorPatientCallComponent } from './features/consultation/doctor-patient-call/doctor-patient-call.component';
-
+import { MyAppointmentsComponent } from './doctor-call-patient/my-appointments/my-appointments.component';
+import { DoctorCallConsultationManagementComponent } from './doctor-call-patient/doctor-call-consultation-management/doctor-call-consultation-management.component';
+import { DoctorCallPreviewComponent } from './doctor-call-patient/doctor-call-preview/doctor-call-preview.component';
+import { DoctorPatientConsultationRoomComponent } from './doctor-call-patient/doctor-patient-consultation-room/doctor-patient-consultation-room.component';
+import { DoctorCallRescheduleComponent } from './doctor-call-patient/doctor-call-reschedule/doctor-call-reschedule.component';
+import { DoctorPatientSampleDataComponent } from './doctor-call-patient/doctor-patient-sample-data/doctor-patient-sample-data.component';
+import { ReactiveFormsModule } from '@angular/forms';
 @NgModule({
   declarations: [
     AppComponent,
@@ -25,7 +30,17 @@ import { DoctorPatientCallComponent } from './features/consultation/doctor-patie
     DoctorRescheduleComponent,
     ConsultationChatComponent,
     DoctorInvitationComponent,
-    DoctorPatientCallComponent,
+    MyAppointmentsComponent,
+    DoctorCallConsultationManagementComponent,
+    DoctorCallPreviewComponent,
+    DoctorPatientConsultationRoomComponent,
+    DoctorCallRescheduleComponent,
+    DoctorPatientSampleDataComponent,
+
+   
+   
+   
+    
     
    
   ],
@@ -33,7 +48,8 @@ import { DoctorPatientCallComponent } from './features/consultation/doctor-patie
     BrowserModule,
     AppRoutingModule,
     FormsModule,
-    HttpClientModule
+    HttpClientModule,
+    ReactiveFormsModule
   ],
   providers: [],
   bootstrap: [AppComponent]

@@ -1,0 +1,86 @@
+<div class="consultation-management-overlay">
+    <div class="consultation-management-modal" [class.call-active-modal]="showConsultation">
+
+        <!-- Header -->
+        <header class="management-header">
+
+            <div class="header-content">
+                <div class="header-icon">
+                    <span>✚</span>
+                </div>
+
+                <div class="header-text">
+                    <h2>Consultation Management</h2>
+                    <p>Patient consultation workspace</p>
+                </div>
+            </div>
+
+            <div class="header-actions">
+                <span class="consultation-status" [class.active]="showConsultation">
+                    <span class="status-dot"></span>
+                    {{ showConsultation ? 'In Consultation' : 'Ready' }}
+                </span>
+
+                <button type="button" class="close-btn" aria-label="Close consultation" (click)="closeManagement()">
+                    &times;
+                </button>
+            </div>
+
+        </header>
+
+
+        <!-- work Space -->
+
+
+        <div class="consultation-workspace" [class.preview-only]="!showConsultation"
+            [class.call-active]="showConsultation && !showReschedule" [class.reschedule-active]="showReschedule">
+
+            <!-- LEFT: ALWAYS VISIBLE -->
+            <aside class="consultation-preview-panel">
+
+                <app-doctor-call-preview [appointment]="appointment" [hasClickedJoin]="showConsultation"
+                    (close)="closeManagement()" (join)="onJoinConsultation()">
+                </app-doctor-call-preview>
+
+            </aside>
+
+
+
+
+
+
+
+
+            <!-- RIGHT: CONSULTATION + CHAT -->
+            <main class="consultation-main-panel" *ngIf="showConsultation && !showReschedule"
+                [class.chat-open]="showChat">
+
+                <div class="video-section">
+                    <app-doctor-patient-consultation-room [appointment]="appointment" [callId]="callId"
+                        (reschedule)="openReschedule()" (chatToggle)="toggleChat()">
+                    </app-doctor-patient-consultation-room>
+                </div>
+
+                <div class="chat-section" *ngIf="showChat">
+
+
+
+                </div>
+
+            </main>
+
+            <main class="reschedule-only-container" *ngIf="showReschedule">
+                <app-doctor-call-reschedule [appointment]="appointment" (cancel)="closeReschedule()"
+                    (completed)="onRescheduleCompleted()" (submitRequest)="onDoctorRescheduleRequest($event)">
+                </app-doctor-call-reschedule>
+            </main>
+
+
+
+
+
+
+        </div>
+
+    </div>
+</div>

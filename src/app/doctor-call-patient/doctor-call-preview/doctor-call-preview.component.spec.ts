@@ -1,20 +1,20 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { DoctorPatientCallComponent } from './doctor-patient-call.component';
+import { DoctorCallPreviewComponent } from './doctor-call-preview.component';
 
-describe('DoctorPatientCallComponent', () => {
-  let component: DoctorPatientCallComponent;
-  let fixture: ComponentFixture<DoctorPatientCallComponent>;
+describe('DoctorCallPreviewComponent', () => {
+  let component: DoctorCallPreviewComponent;
+  let fixture: ComponentFixture<DoctorCallPreviewComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ DoctorPatientCallComponent ]
+      declarations: [ DoctorCallPreviewComponent ]
     })
     .compileComponents();
   });
 
   beforeEach(() => {
-    fixture = TestBed.createComponent(DoctorPatientCallComponent);
+    fixture = TestBed.createComponent(DoctorCallPreviewComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });

@@ -12,6 +12,7 @@ import {
   onValue,
   onChildChanged,
   get,
+  runTransaction,
 
 } from 'firebase/database';
 
@@ -68,7 +69,14 @@ export class FirebaseService {
           'REJECTED'
         ];
 
-        if (visibleStatuses.includes(call.status)) {
+        // if (visibleStatuses.includes(call.status)) {
+        //   callback(incomingCall);
+        // }
+
+        if (
+          call.direction === 'PATIENT_TO_DOCTOR' &&
+          visibleStatuses.includes(call.status)
+        ) {
           callback(incomingCall);
         }
 
@@ -1013,5 +1021,138 @@ export class FirebaseService {
     });
   }
 
+
+
+
+
+  // =====================================
+  // DOCTOR TO PATIENT CALL REQUEST
+  // =====================================
+
+  async createDoctorCallRequest(appointment: any): Promise<string> {
+
+    if (!appointment) {
+      throw new Error('Appointment details are missing');
+    }
+
+    const callsRef = ref(this.database, 'consultation-calls');
+    const callRef = push(callsRef);
+
+    const callId = callRef.key;
+
+    if (!callId) {
+      throw new Error('Unable to generate consultation call ID');
+    }
+
+    await set(callRef, {
+      callId,
+
+      appointmentId: appointment.PK_AppointmentId,
+      doctorId: appointment.FK_ConsultantId,
+      patientId: appointment.FK_RegId,
+
+      patientName: appointment.PatientName,
+      doctorName: appointment.DoctorName,
+
+      appointmentDate: appointment.ApptDate,
+      appointmentTime: appointment.ApptTime,
+
+      contactNumber: appointment.ContactNo,
+      branch: appointment.BranchName,
+
+      direction: 'DOCTOR_TO_PATIENT',
+      initiatedBy: 'DOCTOR',
+
+      status: 'WAITING',
+      createdAt: Date.now()
+    });
+
+    return callId;
+  }
+
+
+ 
+
+
+  listenForDoctorPatientCallDetails(
+    callId: string,
+    callback: (call: any) => void
+  ): () => void {
+
+    const callRef = ref(
+      this.database,
+      `consultation-calls/${callId}`
+    );
+
+    return onValue(callRef, snapshot => {
+      if (snapshot.exists()) {
+        callback({
+          ...snapshot.val(),
+          callId
+        });
+      }
+    });
+  }
+
+
+  async updateCloseCallStatus(
+    callId: string,
+    status: 'COMPLETED' | 'CANCELLED_BY_DOCTOR',
+    reason?: string
+  ): Promise<void> {
+
+    if (!callId) {
+      throw new Error('Consultation Call ID is missing');
+    }
+
+    const callRef = ref(
+      this.database,
+      `consultation-calls/${callId}`
+    );
+
+    if (status === 'CANCELLED_BY_DOCTOR') {
+
+      const cancellationReason = reason?.trim();
+
+      if (!cancellationReason) {
+        throw new Error('Cancellation reason is required');
+      }
+
+      const result = await runTransaction(callRef, currentData => {
+
+        if (!currentData) {
+          return;
+        }
+
+        // Cancel only active requests
+        if (
+          currentData.status !== 'WAITING' &&
+          currentData.status !== 'ACCEPTED'
+        ) {
+          return;
+        }
+
+        currentData.status = 'CANCELLED_BY_DOCTOR';
+        currentData.cancelledBy = 'DOCTOR';
+        currentData.cancellationReason = cancellationReason;
+        currentData.cancelledAt = Date.now();
+        currentData.updatedAt = Date.now();
+
+        return currentData;
+      });
+
+      if (!result.committed) {
+        throw new Error('This call can no longer be cancelled');
+      }
+
+    } else {
+
+      await update(callRef, {
+        status: 'COMPLETED',
+        updatedAt: Date.now()
+      });
+
+    }
+  }
 
 }
