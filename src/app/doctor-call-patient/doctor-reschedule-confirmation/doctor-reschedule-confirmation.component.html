@@ -1,0 +1,154 @@
+
+<div class="confirmation-container">
+
+  <!-- HEADER -->
+  <div class="confirmation-header">
+    <div>
+      <span class="section-label">APPOINTMENT MANAGEMENT</span>
+      <h2>Doctor Reschedule Confirmation</h2>
+      <p>Review the patient's reschedule request and respond.</p>
+    </div>
+
+    <button type="button" class="close-btn" (click)="close.emit()">
+      &times;
+    </button>
+  </div>
+
+  <!-- REQUEST DETAILS -->
+  <div class="request-card" *ngIf="request">
+
+    <div class="request-title">
+      <i class="fa fa-calendar-check-o"></i>
+      <h3>Patient Reschedule Details</h3>
+      <span class="pending-badge">{{ request.status || 'PENDING' }}</span>
+    </div>
+
+    <table>
+      <tbody>
+        <tr>
+          <th>Patient Name</th>
+          <td>{{ request.patientName || request.PatientName || '-' }}</td>
+        </tr>
+
+        <tr>
+          <th>Appointment ID</th>
+          <td>{{ request.appointmentId || '-' }}</td>
+        </tr>
+
+      
+
+       
+        <tr>
+          <th>Requested Date</th>
+          <td>{{ request.requestedDate | date:'dd MMM yyyy' }}</td>
+        </tr>
+
+        <tr>
+          <th>Requested Time</th>
+          <td>{{ request.requestedTime || '-' }}</td>
+        </tr>
+
+        <tr>
+          <th>Reschedule Reason</th>
+          <td>{{ request.reason || request.rescheduleReason || '-' }}</td>
+        </tr>
+
+        <tr>
+          <th>Request Status</th>
+          <td>
+            <span class="pending-badge">{{ request.status || 'PENDING' }}</span>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+
+    <!-- ACTION BUTTONS -->
+    <div class="confirmation-actions" *ngIf="request.status === 'PENDING'">
+
+      <button
+        type="button"
+        class="reject-btn"
+        (click)="openRejectModal()">
+        <i class="fa fa-times"></i>
+        Reject
+      </button>
+
+      <button
+        type="button"
+        class="confirm-btn"
+        (click)="confirmReschedule()">
+        <i class="fa fa-check"></i>
+        Confirm
+      </button>
+
+    </div>
+
+    <!-- ALREADY RESPONDED -->
+    <div class="response-message" *ngIf="request.status === 'ACCEPTED'">
+      <i class="fa fa-check-circle"></i>
+      You have accepted this reschedule request.
+    </div>
+
+    <div class="response-message rejected" *ngIf="request.status === 'REJECTED'">
+      <i class="fa fa-times-circle"></i>
+      You have rejected this reschedule request.
+    </div>
+
+  </div>
+
+  <!-- EMPTY STATE -->
+  <div class="empty-request" *ngIf="!request">
+    <i class="fa fa-calendar"></i>
+    <h3>No Reschedule Request Found</h3>
+    <p>There is no patient reschedule request available.</p>
+  </div>
+
+</div>
+
+<!-- REJECT REASON POPUP -->
+<div class="reject-overlay" *ngIf="showRejectModal">
+
+  <div class="reject-modal">
+
+    <div class="reject-modal-header">
+      <div class="reject-icon">
+        <i class="fa fa-exclamation-circle"></i>
+      </div>
+
+      <h3>Reject Reschedule Request</h3>
+      <p>Please provide a reason for rejecting this request.</p>
+    </div>
+
+    <div class="reject-modal-body">
+      <label>Rejection Reason</label>
+
+      <textarea
+        rows="4"
+        [value]="rejectionReason"
+        (input)="rejectionReason = $any($event.target).value"
+        placeholder="Enter rejection reason...">
+      </textarea>
+    </div>
+
+    <div class="modal-actions">
+
+      <button
+        type="button"
+        class="cancel-btn"
+        (click)="closeRejectModal()">
+        Cancel
+      </button>
+
+      <button
+        type="button"
+        class="submit-reject-btn"
+        [disabled]="!rejectionReason.trim()"
+        (click)="submitReject()">
+        Submit
+      </button>
+
+    </div>
+
+  </div>
+
+</div>

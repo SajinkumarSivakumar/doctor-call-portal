@@ -20,6 +20,7 @@ import { DoctorPatientConsultationRoomComponent } from './doctor-call-patient/do
 import { DoctorCallRescheduleComponent } from './doctor-call-patient/doctor-call-reschedule/doctor-call-reschedule.component';
 import { DoctorPatientSampleDataComponent } from './doctor-call-patient/doctor-patient-sample-data/doctor-patient-sample-data.component';
 import { ReactiveFormsModule } from '@angular/forms';
+import { DoctorRescheduleConfirmationComponent } from './doctor-call-patient/doctor-reschedule-confirmation/doctor-reschedule-confirmation.component';
 @NgModule({
   declarations: [
     AppComponent,
@@ -36,6 +37,7 @@ import { ReactiveFormsModule } from '@angular/forms';
     DoctorPatientConsultationRoomComponent,
     DoctorCallRescheduleComponent,
     DoctorPatientSampleDataComponent,
+    DoctorRescheduleConfirmationComponent,
 
    
    

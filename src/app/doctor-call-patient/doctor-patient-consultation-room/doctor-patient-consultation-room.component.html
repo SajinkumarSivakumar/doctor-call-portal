@@ -14,7 +14,7 @@
   </header>
 
   <!-- Appointment Details -->
-  <section class="consultation-card" *ngIf="callStatus !== 'ACCEPTED'">
+  <section class="consultation-card" *ngIf="callStatus !== 'ACCEPTED' && !showPatientRescheduleConfirmation">
 
     <div class="card-heading">
       <div>
@@ -57,9 +57,90 @@
         </strong>
       </div>
 
+
+      <div class="detail-item" *ngIf="callStatus === 'COMPLETED'">
+        <span class="detail-label">Consultation Duration</span>
+        <strong>{{ formattedCallDuration }}</strong>
+      </div>
+
     </div>
 
     <div class="consultation-status">
+
+      <!-- PATIENT RESCHEDULE REQUEST -->
+      <div *ngIf="patientRescheduleRequest?.status === 'PENDING'" class="patient-reschedule-notification">
+
+        <span class="notification-dot"></span>
+
+        <div>
+          <strong>Patient Reschedule Request</strong>
+
+          <p>
+            {{ patientRescheduleRequest.patientName || appointment?.PatientName || appointment?.patientName }}
+            has requested to reschedule the appointment.
+          </p>
+        </div>
+
+      </div>
+
+      <!-- DOCTOR RESCHEDULE CONFIRMATION BUTTON -->
+      <div class="patient-reschedule-action" *ngIf="patientRescheduleRequest?.status === 'PENDING'">
+
+        <button type="button" class="doctor-reschedule-confirmation-btn" (click)="openPatientRescheduleConfirmation()">
+
+          <i class="fa fa-calendar-check-o"></i>
+          Doctor Reschedule Confirmation
+
+        </button>
+
+      </div>
+
+      <!-- DOCTOR RESCHEDULE ACCEPTED -->
+      <div *ngIf="patientRescheduleRequest?.status === 'ACCEPTED'" class="status-content waiting">
+
+        <span class="status-indicator"></span>
+
+        <div>
+          <strong>Reschedule Accepted</strong>
+
+          <p>
+            You have confirmed the patient's reschedule request.
+          </p>
+
+          <p>
+            <b>Requested Date:</b>
+            {{ patientRescheduleRequest.requestedDate | date:'dd MMM yyyy' }}
+          </p>
+
+          <p>
+            <b>Requested Time:</b>
+            {{ patientRescheduleRequest.requestedTime || '-' }}
+          </p>
+
+        </div>
+
+      </div>
+
+      <!-- DOCTOR RESCHEDULE REJECTED -->
+      <div *ngIf="patientRescheduleRequest?.status === 'REJECTED'" class="status-content rejected">
+
+        <span class="status-indicator"></span>
+
+        <div>
+          <strong>Reschedule Rejected</strong>
+
+          <p>
+            Doctor rejected the patient's reschedule request.
+          </p>
+
+          <p>
+            <b>Rejection Reason:</b>
+            {{ patientRescheduleRequest.rejectionReason || 'No reason provided' }}
+          </p>
+
+        </div>
+
+      </div>
 
       <!-- WAITING -->
       <div *ngIf="callStatus === 'WAITING'" class="status-content waiting">
@@ -68,6 +149,7 @@
 
         <div>
           <strong>Waiting for Patient</strong>
+
           <p>
             Your call request has been sent.
             The consultation will start when the patient accepts.
@@ -76,23 +158,32 @@
 
       </div>
 
-      <!-- PATIENT REJECTED -->
-      <div *ngIf="isPatientRejected" class="status-content rejected">
+      <!-- PATIENT REJECTED CALL -->
+      <div *ngIf="
+          isPatientRejected &&
+          patientRescheduleRequest?.status !== 'PENDING' &&
+          patientRescheduleRequest?.status !== 'ACCEPTED' &&
+          patientRescheduleRequest?.status !== 'REJECTED'
+        " class="status-content rejected">
 
         <span class="status-indicator"></span>
 
         <div>
           <strong>Patient Rejected Your Call</strong>
+
           <p>
-            <b>Rejection Reason:</b> {{ rejectionReason }}
+            <b>Rejection Reason:</b>
+            {{ rejectionReason }}
           </p>
         </div>
 
       </div>
 
       <!-- DOCTOR RESCHEDULE REQUEST SENT -->
-      <div *ngIf="callStatus === 'CANCELLED_BY_DOCTOR' && doctorRescheduleProposal?.status === 'PENDING'"
-        class="status-content waiting">
+      <div *ngIf="
+          callStatus === 'CANCELLED_BY_DOCTOR' &&
+          doctorRescheduleProposal?.status === 'PENDING'
+        " class="status-content waiting">
 
         <span class="status-indicator"></span>
 
@@ -121,16 +212,20 @@
 
       </div>
 
-      <!-- PATIENT ACCEPTED RESCHEDULE -->
-      <div *ngIf="callStatus === 'CANCELLED_BY_DOCTOR' && doctorRescheduleProposal?.status === 'ACCEPTED'"
-        class="status-content waiting">
+      <!-- PATIENT ACCEPTED DOCTOR RESCHEDULE -->
+      <div *ngIf="
+          callStatus === 'CANCELLED_BY_DOCTOR' &&
+          doctorRescheduleProposal?.status === 'ACCEPTED'
+        " class="status-content waiting">
 
         <span class="status-indicator"></span>
 
         <div>
           <strong>Reschedule Request Accepted</strong>
 
-          <p>Patient has accepted your reschedule request.</p>
+          <p>
+            Patient has accepted your reschedule request.
+          </p>
 
           <p>
             <b>Confirmed Date:</b>
@@ -141,14 +236,15 @@
             <b>Confirmed Time:</b>
             {{ doctorRescheduleProposal.requestedTime }}
           </p>
-
         </div>
 
       </div>
 
-      <!-- PATIENT REJECTED RESCHEDULE -->
-      <div *ngIf="callStatus === 'CANCELLED_BY_DOCTOR' && doctorRescheduleProposal?.status === 'REJECTED'"
-        class="status-content rejected">
+      <!-- PATIENT REJECTED DOCTOR RESCHEDULE -->
+      <div *ngIf="
+          callStatus === 'CANCELLED_BY_DOCTOR' &&
+          doctorRescheduleProposal?.status === 'REJECTED'
+        " class="status-content rejected">
 
         <span class="status-indicator"></span>
 
@@ -172,13 +268,15 @@
           <p>
             <b>Status:</b> REJECTED
           </p>
-
         </div>
 
       </div>
 
       <!-- DOCTOR CANCELLED - NO RESCHEDULE REQUEST -->
-      <div *ngIf="callStatus === 'CANCELLED_BY_DOCTOR' && !doctorRescheduleProposal" class="status-content rejected">
+      <div *ngIf="
+          callStatus === 'CANCELLED_BY_DOCTOR' &&
+          !doctorRescheduleProposal
+        " class="status-content rejected">
 
         <span class="status-indicator"></span>
 
@@ -186,7 +284,8 @@
           <strong>You Cancelled This Call</strong>
 
           <p>
-            <b>Cancellation Reason:</b> {{ cancellationReason }}
+            <b>Cancellation Reason:</b>
+            {{ cancellationReason }}
           </p>
         </div>
 
@@ -283,8 +382,16 @@
 
   </section>
 
+  <!-- DOCTOR RESCHEDULE CONFIRMATION COMPONENT -->
+  <app-doctor-reschedule-confirmation *ngIf="showPatientRescheduleConfirmation" [request]="patientRescheduleRequest"
+    (close)="closePatientRescheduleConfirmation()" (confirmRequest)="onConfirmPatientReschedule($event)"
+    (rejectRequest)="onRejectPatientReschedule($event)">
+
+  </app-doctor-reschedule-confirmation>
+
 </div>
 
-<!-- Existing Doctor Consultation Room -->
-<app-doctor-consultation-room *ngIf="callStatus === 'ACCEPTED'" [call]="consultationCall" [callId]="callId">
+<!-- EXISTING DOCTOR CONSULTATION ROOM -->
+<app-doctor-consultation-room *ngIf="callStatus === 'ACCEPTED'" [call]="consultationCall" [callId]="callId"
+  [finalCallDuration]="formattedCallDuration">
 </app-doctor-consultation-room>

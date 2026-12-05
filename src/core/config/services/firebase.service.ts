@@ -1071,7 +1071,7 @@ export class FirebaseService {
   }
 
 
- 
+
 
 
   listenForDoctorPatientCallDetails(
@@ -1155,4 +1155,104 @@ export class FirebaseService {
     }
   }
 
+
+
+  listenForPatientRescheduleRequests(
+    appointmentId: number,
+    callback: (request: any) => void
+  ): () => void {
+
+    const requestsRef = ref(this.database, 'reschedule-requests');
+
+    return onValue(requestsRef, snapshot => {
+
+      if (!snapshot.exists()) {
+        callback(null);
+        return;
+      }
+
+      let matchedRequest: any = null;
+
+      snapshot.forEach(childSnapshot => {
+        const request = childSnapshot.val();
+
+        if (
+          String(request.appointmentId) === String(appointmentId) &&
+          request.requestedBy === 'PATIENT'
+        ) {
+          matchedRequest = {
+            ...request,
+            requestId: childSnapshot.key
+          };
+        }
+      });
+
+      callback(matchedRequest);
+    });
+  }
+
+
+
+  // Listen for Patient response to Doctor Reschedule Proposal
+
+  async updateDoctorRescheduleResponse(
+    proposalId: string,
+    status: 'ACCEPTED' | 'REJECTED',
+    rejectionReason?: string
+  ): Promise<void> {
+
+    if (!proposalId) {
+      throw new Error('Proposal ID is missing');
+    }
+
+    const proposalRef = ref(
+      this.database,
+      `doctor-reschedule-proposals/${proposalId}`
+    );
+
+    const updateData: any = {
+      status,
+      respondedBy: 'PATIENT',
+      respondedAt: Date.now(),
+      updatedAt: Date.now()
+    };
+
+    if (status === 'REJECTED') {
+      updateData.rejectionReason = rejectionReason?.trim() || '';
+    }
+
+    await update(proposalRef, updateData);
+  }
+
+
+  async updatePatientRescheduleRequest(
+    requestId: string,
+    status: 'ACCEPTED' | 'REJECTED',
+    rejectionReason: string = ''
+  ): Promise<void> {
+
+    if (!requestId) {
+      throw new Error('Reschedule Request ID is missing');
+    }
+
+    const requestRef = ref(
+      this.database,
+      `reschedule-requests/${requestId}`
+    );
+
+    const updateData: any = {
+      status,
+      respondedBy: 'DOCTOR',
+      respondedAt: Date.now(),
+      updatedAt: Date.now()
+    };
+
+    if (status === 'REJECTED') {
+      updateData.rejectionReason = rejectionReason.trim();
+    }
+
+    await update(requestRef, updateData);
+
+    console.log('Patient Reschedule Response Updated:', status);
+  }
 }

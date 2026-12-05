@@ -30,6 +30,7 @@ export class DoctorPatientConsultationRoomComponent
   @Output() reschedule = new EventEmitter<void>();
   @Output() chatToggle = new EventEmitter<void>();
 
+
   callStatus = 'WAITING';
   isVideoCallStarted = false;
   isCallCompleted = false;
@@ -76,6 +77,13 @@ export class DoctorPatientConsultationRoomComponent
   doctorRescheduleProposal: any = null;
   private unsubscribeDoctorReschedule?: () => void;
 
+  // Patient Reschedule Request
+  patientRescheduleRequest: any = null;
+  private unsubscribePatientReschedule?: () => void;
+
+  showPatientRescheduleConfirmation = false;
+
+
   constructor(private firebaseService: FirebaseService, private cdr: ChangeDetectorRef) { }
 
   ngOnInit(): void {
@@ -86,6 +94,9 @@ export class DoctorPatientConsultationRoomComponent
     };
     this.initializeCallListener();
   }
+
+
+
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['callId'] && !changes['callId'].firstChange) {
@@ -107,6 +118,7 @@ export class DoctorPatientConsultationRoomComponent
         this.cdr.detectChanges();
 
         if (status === 'ACCEPTED' && !this.offerCreated) {
+          this.startDurationTimer();
           this.cdr.detectChanges();
           this.startDoctorCall().catch(error => {
             this.offerCreated = false;
@@ -160,7 +172,7 @@ export class DoctorPatientConsultationRoomComponent
 
 
     // Listen for Doctor Reschedule Proposal
-   
+
     this.unsubscribeDoctorReschedule =
       this.firebaseService.listenForDoctorRescheduleResponses(proposal => {
 
@@ -182,6 +194,40 @@ export class DoctorPatientConsultationRoomComponent
           }
         }
       });;
+
+
+
+    // 
+
+    // Listen for Patient Reschedule Request
+
+    const currentAppointmentId = Number(
+      this.appointment?.PK_AppointmentId ||
+      this.appointment?.appointmentId
+    );
+
+    if (currentAppointmentId) {
+
+      this.unsubscribePatientReschedule?.();
+
+      this.unsubscribePatientReschedule =
+        this.firebaseService.listenForPatientRescheduleRequests(
+          currentAppointmentId,
+          (request: any) => {
+
+            if (request?.requestedBy === 'PATIENT') {
+              this.patientRescheduleRequest = request;
+
+              console.log('FULL PATIENT RESCHEDULE REQUEST:', request);
+              console.log('CURRENT APPOINTMENT DATE:', request.currentAppointmentDate);
+              console.log('CURRENT APPOINTMENT TIME:', request.currentAppointmentTime);
+
+              this.cdr.detectChanges();
+            }
+
+          }
+        );
+    }
   }
 
   private async startDoctorCall(): Promise<void> {
@@ -387,12 +433,26 @@ export class DoctorPatientConsultationRoomComponent
 
   private startDurationTimer(): void {
     if (this.durationInterval) return;
+
     this.callStartedAt = Date.now();
+
     this.durationInterval = setInterval(() => {
-      const seconds = Math.floor((Date.now() - this.callStartedAt) / 1000);
-      const minutesPart = Math.floor(seconds / 60).toString().padStart(2, '0');
-      const secondsPart = (seconds % 60).toString().padStart(2, '0');
-      this.formattedCallDuration = `${minutesPart}:${secondsPart}`;
+      const seconds = Math.floor(
+        (Date.now() - this.callStartedAt) / 1000
+      );
+
+      const minutesPart = Math.floor(seconds / 60)
+        .toString()
+        .padStart(2, '0');
+
+      const secondsPart = (seconds % 60)
+        .toString()
+        .padStart(2, '0');
+
+      this.formattedCallDuration =
+        `${minutesPart}:${secondsPart}`;
+
+      this.cdr.detectChanges();
     }, 1000);
   }
 
@@ -469,6 +529,80 @@ export class DoctorPatientConsultationRoomComponent
     }
   }
 
+  openPatientRescheduleConfirmation(): void {
+    this.showPatientRescheduleConfirmation = true;
+  }
+
+  closePatientRescheduleConfirmation(): void {
+    this.showPatientRescheduleConfirmation = false;
+  }
+
+  async onConfirmPatientReschedule(request: any): Promise<void> {
+    try {
+      if (!request?.requestId) {
+        alert('Reschedule Request ID is missing');
+        return;
+      }
+
+      await this.firebaseService.updatePatientRescheduleRequest(
+        request.requestId,
+        'ACCEPTED'
+      );
+
+      this.patientRescheduleRequest = {
+        ...request,
+        status: 'ACCEPTED'
+      };
+
+      this.showPatientRescheduleConfirmation = false;
+
+      this.cdr.detectChanges();
+
+      console.log('Patient Reschedule Confirmed');
+      alert('Reschedule request confirmed successfully');
+
+    } catch (error) {
+      console.error('Error confirming reschedule:', error);
+      alert('Unable to confirm reschedule request');
+    }
+  }
+
+
+  async onRejectPatientReschedule(event: any): Promise<void> {
+    try {
+      const request = event?.request;
+      const reason = event?.reason?.trim();
+
+      if (!request?.requestId || !reason) {
+        alert('Request ID and rejection reason are required');
+        return;
+      }
+
+      await this.firebaseService.updatePatientRescheduleRequest(
+        request.requestId,
+        'REJECTED',
+        reason
+      );
+
+      this.patientRescheduleRequest = {
+        ...request,
+        status: 'REJECTED',
+        rejectionReason: reason
+      };
+
+      this.showPatientRescheduleConfirmation = false;
+
+      this.cdr.detectChanges();
+
+      console.log('Patient Reschedule Rejected');
+      alert('Reschedule request rejected');
+
+    } catch (error) {
+      console.error('Error rejecting reschedule:', error);
+      alert('Unable to reject reschedule request');
+    }
+  }
+
   private cleanupCall(): void {
     this.unsubscribeStatus?.();
     this.unsubscribeAnswer?.();
@@ -500,6 +634,9 @@ export class DoctorPatientConsultationRoomComponent
     this.unsubscribeDoctorReschedule?.();
     this.unsubscribeDoctorReschedule = undefined;
     this.doctorRescheduleProposal = null;
+    this.unsubscribePatientReschedule?.();
+    this.unsubscribePatientReschedule = undefined;
+    this.patientRescheduleRequest = null;
   }
 
   ngOnDestroy(): void {

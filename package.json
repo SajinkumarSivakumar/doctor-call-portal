@@ -21,6 +21,7 @@
     "@angular/router": "~12.2.0",
     "@microsoft/signalr": "^11.0.0",
     "firebase": "^9.23.0",
+    "font-awesome": "^4.7.0",
     "livekit-client": "^0.18.1",
     "rxjs": "~6.6.0",
     "tslib": "^2.3.0",

@@ -123,6 +123,7 @@ export class DoctorConsultationRoomComponent implements OnInit, OnDestroy {
 
   // left particular doctor 
   leftDoctors: any[] = [];
+   @Input() finalCallDuration = '00:00';
 
   constructor(
     private readonly firebaseService: FirebaseService,
@@ -349,7 +350,7 @@ export class DoctorConsultationRoomComponent implements OnInit, OnDestroy {
       }
       this.listenForUnreadMessages();
 
-      
+
 
 
 
@@ -693,7 +694,7 @@ export class DoctorConsultationRoomComponent implements OnInit, OnDestroy {
 
 
     } catch (error) {
-
+      console.error('Doctor WebRTC initialization failed:', error);
       this.stopVideoCall();
     }
   }

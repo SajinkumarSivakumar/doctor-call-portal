@@ -33,6 +33,7 @@
   width: 96vw;
 }
 
+
 /* Header */
 .management-header {
   height: 65px;
@@ -44,12 +45,13 @@
   justify-content: space-between;
   border-bottom: 1px solid #e5e7eb;
   background: #fff;
+}
 
-  h2 {
-    margin: 0;
-    font-size: 20px;
-    font-weight: 600;
-  }
+/* Header Title */
+.management-header h2 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 600;
 }
 
 /* Close Button */
@@ -62,12 +64,14 @@
   font-size: 30px;
   cursor: pointer;
   color: #555;
-
-  &:hover {
-    background: #f1f5f9;
-    color: #dc2626;
-  }
 }
+
+/* Close Button Hover */
+.close-btn:hover {
+  background: #f1f5f9;
+  color: #dc2626;
+}
+
 
 /* Main Workspace */
 .consultation-workspace {

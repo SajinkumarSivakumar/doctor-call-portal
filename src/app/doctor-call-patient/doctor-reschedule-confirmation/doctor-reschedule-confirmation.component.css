@@ -1,0 +1,336 @@
+
+:host {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  background: #ffffff;
+}
+
+.confirmation-container {
+  width: 100%;
+  min-height: 500px;
+  padding: 28px;
+  box-sizing: border-box;
+  background: #ffffff;
+  color: #1e293b;
+  border-radius: 14px;
+}
+
+.confirmation-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 15px;
+  margin-bottom: 28px;
+}
+
+.section-label {
+  display: block;
+  margin-bottom: 8px;
+  color: #5476a8;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.3px;
+}
+
+.confirmation-header h2 {
+  margin: 0 0 8px;
+  color: #17365d;
+  font-size: 23px;
+  font-weight: 700;
+}
+
+.confirmation-header p {
+  margin: 0;
+  color: #8290a6;
+  font-size: 13px;
+}
+
+.close-btn {
+  width: 36px;
+  height: 36px;
+  border: none;
+  border-radius: 8px;
+  background: #f1f5f9;
+  color: #475569;
+  font-size: 23px;
+  cursor: pointer;
+}
+
+.request-card {
+  padding: 24px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 13px;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.04);
+}
+
+.request-title {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.request-title i {
+  color: #2563eb;
+  font-size: 21px;
+}
+
+.request-title h3 {
+  flex: 1;
+  margin: 0;
+  color: #17365d;
+  font-size: 17px;
+}
+
+.pending-badge {
+  display: inline-block;
+  padding: 6px 13px;
+  border-radius: 20px;
+  background: #fff3cd;
+  color: #946200;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.request-card table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.request-card th,
+.request-card td {
+  padding: 15px 12px;
+  border-bottom: 1px solid #e8edf5;
+  text-align: left;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.request-card th {
+  width: 38%;
+  background: #f8fafc;
+  color: #64748b;
+  font-weight: 600;
+}
+
+.request-card td {
+  color: #334155;
+  font-weight: 500;
+}
+
+.confirmation-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 25px;
+}
+
+.confirmation-actions button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 115px;
+  padding: 12px 20px;
+  border: none;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.confirm-btn {
+  background: #2563eb;
+  color: #ffffff;
+}
+
+.confirm-btn:hover {
+  background: #1d4ed8;
+}
+
+.reject-btn {
+  background: #fee2e2;
+  color: #dc2626;
+}
+
+.reject-btn:hover {
+  background: #fecaca;
+}
+
+.response-message {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 22px;
+  padding: 14px;
+  border-radius: 9px;
+  background: #ecfdf5;
+  color: #047857;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.response-message.rejected {
+  background: #fff1f2;
+  color: #be123c;
+}
+
+.empty-request {
+  padding: 45px 20px;
+  text-align: center;
+  background: #f8fafc;
+  border: 1px dashed #cbd5e1;
+  border-radius: 12px;
+}
+
+.empty-request i {
+  color: #94a3b8;
+  font-size: 32px;
+}
+
+.empty-request h3 {
+  color: #334155;
+}
+
+.empty-request p {
+  color: #64748b;
+  font-size: 13px;
+}
+
+.reject-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 15px;
+  background: rgba(15, 23, 42, 0.55);
+}
+
+.reject-modal {
+  width: 100%;
+  max-width: 430px;
+  padding: 25px;
+  box-sizing: border-box;
+  background: #ffffff;
+  border-radius: 14px;
+  box-shadow: 0 15px 40px rgba(0, 0, 0, 0.2);
+}
+
+.reject-modal-header {
+  text-align: center;
+}
+
+.reject-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  margin: 0 auto 13px;
+  border-radius: 50%;
+  background: #fff0f0;
+  color: #dc3545;
+  font-size: 22px;
+}
+
+.reject-modal-header h3 {
+  margin: 0 0 8px;
+  color: #1e293b;
+}
+
+.reject-modal-header p {
+  color: #64748b;
+  font-size: 13px;
+}
+
+.reject-modal-body {
+  margin-top: 22px;
+}
+
+.reject-modal-body label {
+  display: block;
+  margin-bottom: 8px;
+  color: #334155;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.reject-modal-body textarea {
+  width: 100%;
+  padding: 12px;
+  box-sizing: border-box;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  outline: none;
+  resize: vertical;
+  font-family: inherit;
+  font-size: 13px;
+}
+
+.reject-modal-body textarea:focus {
+  border-color: #2563eb;
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.modal-actions button {
+  padding: 10px 18px;
+  border: none;
+  border-radius: 7px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.cancel-btn {
+  background: #f1f5f9;
+  color: #475569;
+}
+
+.submit-reject-btn {
+  background: #dc3545;
+  color: #ffffff;
+}
+
+.submit-reject-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+@media (max-width: 600px) {
+  .confirmation-container {
+    padding: 15px;
+  }
+
+  .request-card {
+    padding: 12px;
+  }
+
+  .request-card th,
+  .request-card td {
+    padding: 11px 7px;
+    font-size: 12px;
+  }
+
+  .confirmation-header h2 {
+    font-size: 19px;
+  }
+
+  .confirmation-actions {
+    flex-direction: column-reverse;
+  }
+
+  .confirmation-actions button {
+    width: 100%;
+  }
+}

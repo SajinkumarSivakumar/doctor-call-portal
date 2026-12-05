@@ -3851,3 +3851,59 @@ Main Consultation Page
   }
 }
 
+
+.patient-reschedule-notification {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 20px;
+  margin: 15px 0;
+  background: #fff8e8;
+  border: 1px solid #f5dfad;
+  border-left: 4px solid #e5a000;
+  border-radius: 10px;
+
+  .notification-dot {
+    width: 10px;
+    height: 10px;
+    min-width: 10px;
+    border-radius: 50%;
+    background: #e5a000;
+  }
+
+  strong {
+    display: block;
+    color: #805600;
+    font-size: 15px;
+    margin-bottom: 5px;
+  }
+
+  p {
+    margin: 0;
+    color: #64748b;
+    font-size: 13px;
+  }
+}
+
+.patient-reschedule-action {
+  margin-top: 15px;
+}
+
+.doctor-reschedule-confirmation-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 12px 20px;
+  background: #eaf1ff;
+  color: #2563eb;
+  border: 1px solid #cbdcff;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.doctor-reschedule-confirmation-btn:hover {
+  background: #dce8ff;
+}
+
