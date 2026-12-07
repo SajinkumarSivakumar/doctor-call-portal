@@ -1186,3 +1186,215 @@
   font-weight: 700;
   letter-spacing: 0.5px;
 }
+
+
+/* =====================================
+   CONSULTATION LAYOUT FIX
+===================================== */
+
+.consultation-room {
+  height: 100vh;
+  min-height: 0;
+  padding: 16px;
+  overflow: hidden;
+}
+
+.consultation-layout {
+  display: flex;
+  align-items: stretch;
+  gap: 16px;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+}
+
+.video-section {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.video-grid {
+  flex: 1;
+  min-height: 0;
+  height: auto;
+}
+
+/* Chat panel */
+.chat-section {
+  flex: 0 0 350px;
+  width: 350px;
+  min-width: 320px;
+  height: 100%;
+  min-height: 0;
+  max-height: 100%;
+  overflow: hidden;
+}
+
+/* =====================================
+   CALL BUTTONS UI
+===================================== */
+
+.call-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 14px 8px 8px;
+  flex-shrink: 0;
+}
+
+.call-controls button {
+  min-width: 125px;
+  padding: 12px 14px;
+  border-radius: 9px;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+/* Recording controls */
+.recording-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+}
+
+/* Duration */
+.call-duration {
+  align-self: center;
+  flex-shrink: 0;
+}
+
+/* =====================================
+   RESPONSIVE
+===================================== */
+
+@media (max-width: 1000px) {
+  .consultation-layout {
+    flex-direction: column;
+    overflow-y: auto;
+  }
+
+  .video-section {
+    min-height: 550px;
+  }
+
+  .chat-section {
+    flex: none;
+    width: 100%;
+    min-width: 0;
+    height: 500px;
+  }
+}
+
+
+/* =========================================
+   FINAL CHAT OPEN / CLOSE LAYOUT FIX
+========================================= */
+
+/* Chat closed: video section takes full width */
+.consultation-room .consultation-layout:not(:has(.chat-section)) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* Chat open: video left, chat right */
+.consultation-room .consultation-layout:has(.chat-section) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 360px;
+  gap: 16px;
+}
+
+/* Video section */
+.consultation-room .video-section {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+/* Video sizing when chat is open */
+.consultation-room .consultation-layout:has(.chat-section) .video-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  min-height: 280px;
+}
+
+/* Call buttons: clean two-column alignment */
+.consultation-room .call-controls {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  width: 100%;
+  padding: 14px 8px;
+  box-sizing: border-box;
+}
+
+.consultation-room .call-controls > button {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  margin: 0;
+}
+
+/* Recording button row */
+.consultation-room .recording-controls {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+}
+
+.consultation-room .recording-controls > button {
+  width: 100%;
+  min-width: 0;
+}
+
+/* Chat panel */
+.consultation-room .chat-section {
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+  min-height: 450px;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+/* Chat component fills panel */
+.consultation-room .chat-section app-consultation-chat {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+}
+
+/* Duration */
+.consultation-room .call-duration {
+  align-self: center;
+  margin: 4px auto 0;
+}
+
+/* Smaller screens */
+@media (max-width: 1100px) {
+  .consultation-room .consultation-layout:has(.chat-section) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .consultation-room .chat-section {
+    height: 550px;
+  }
+}
+
+@media (max-width: 600px) {
+  .consultation-room .call-controls {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .consultation-room .video-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

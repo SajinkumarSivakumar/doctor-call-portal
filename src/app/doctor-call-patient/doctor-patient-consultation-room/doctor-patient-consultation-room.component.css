@@ -3862,27 +3862,27 @@ Main Consultation Page
   border: 1px solid #f5dfad;
   border-left: 4px solid #e5a000;
   border-radius: 10px;
+}
 
-  .notification-dot {
-    width: 10px;
-    height: 10px;
-    min-width: 10px;
-    border-radius: 50%;
-    background: #e5a000;
-  }
+.patient-reschedule-notification .notification-dot {
+  width: 10px;
+  height: 10px;
+  min-width: 10px;
+  border-radius: 50%;
+  background: #e5a000;
+}
 
-  strong {
-    display: block;
-    color: #805600;
-    font-size: 15px;
-    margin-bottom: 5px;
-  }
+.patient-reschedule-notification strong {
+  display: block;
+  color: #805600;
+  font-size: 15px;
+  margin-bottom: 5px;
+}
 
-  p {
-    margin: 0;
-    color: #64748b;
-    font-size: 13px;
-  }
+.patient-reschedule-notification p {
+  margin: 0;
+  color: #64748b;
+  font-size: 13px;
 }
 
 .patient-reschedule-action {
