@@ -1,16 +1,16 @@
 
-import { Component, OnInit, Input,Output,EventEmitter } from '@angular/core';
+import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
 import { Location } from '@angular/common';
 import { FirebaseService } from 'src/core/config/services/firebase.service';
 
 interface AppointmentDetails {
-  appointmentId: number | string;
-  patientId: number | string;
+  RegID: number;
+  VisitId: number;
+  visitKey: string;
   patientName: string;
   doctorId: number | string;
   doctorName: string;
-  appointmentDate: string;
-  appointmentTime: string;
+  visitDate: string;
   branch?: string;
   callId?: string;
 }
@@ -22,8 +22,8 @@ interface AppointmentDetails {
 })
 export class DoctorRescheduleComponent implements OnInit {
 
- @Input() appointment: AppointmentDetails | null = null;
- @Output() proposalSent = new EventEmitter<void>();
+  @Input() appointment: AppointmentDetails | null = null;
+  @Output() proposalSent = new EventEmitter<void>();
 
   newAppointmentDate = '';
   newAppointmentTime = '';
@@ -91,42 +91,72 @@ export class DoctorRescheduleComponent implements OnInit {
   // }
 
 
+
+  // old
+
+  // private loadAppointmentDetails(): void {
+
+  //   const navigationState = this.location.getState() as {
+  //     appointment?: any;
+  //   };
+
+  //   // Parent component Input first, navigation state fallback
+  //   const data = this.appointment || navigationState?.appointment;
+
+
+
+  //   if (!data) {
+
+  //     this.appointment = null;
+  //     return;
+  //   }
+
+  //   this.appointment = {
+  //     appointmentId: data.appointmentId ?? data.PK_AppointmentId,
+  //     patientId: data.patientId ?? data.FK_RegId,
+  //     patientName: data.patientName ?? data.PatientName ?? 'Patient',
+  //     doctorId: data.doctorId ?? data.FK_ConsultantId,
+  //     doctorName: data.doctorName ?? data.DoctorName ?? 'Doctor',
+  //     appointmentDate: data.appointmentDate ?? data.ApptDate ?? '',
+  //     appointmentTime: data.appointmentTime ?? data.ApptTime ?? '',
+  //     branch: data.branch ?? data.BranchName ?? '',
+  //     callId: data.callId ?? ''
+  //   };
+
+
+  // }
+
+  //new 
+
   private loadAppointmentDetails(): void {
-
-    const navigationState = this.location.getState() as {
-      appointment?: any;
-    };
-
-    // Parent component Input first, navigation state fallback
-    const data = this.appointment || navigationState?.appointment;
-
-   
+    const navigationState = this.location.getState() as { appointment?: any };
+    const data: any = this.appointment || navigationState?.appointment;
 
     if (!data) {
-     
       this.appointment = null;
       return;
     }
 
+    const regId = Number(data.RegID ?? data.PK_RegID ?? data.patientId);
+    const visitId = Number(data.VisitId);
+
     this.appointment = {
-      appointmentId: data.appointmentId ?? data.PK_AppointmentId,
-      patientId: data.patientId ?? data.FK_RegId,
+      RegID: regId,
+      VisitId: visitId,
+      visitKey: data.visitKey || this.firebaseService.buildVisitKey(regId, visitId),
       patientName: data.patientName ?? data.PatientName ?? 'Patient',
-      doctorId: data.doctorId ?? data.FK_ConsultantId,
+      doctorId: data.doctorId ?? data.FK_ConsultantId ?? '',
       doctorName: data.doctorName ?? data.DoctorName ?? 'Doctor',
-      appointmentDate: data.appointmentDate ?? data.ApptDate ?? '',
-      appointmentTime: data.appointmentTime ?? data.ApptTime ?? '',
+      visitDate: data.visitDate ?? data.VisitDate ?? '',
       branch: data.branch ?? data.BranchName ?? '',
       callId: data.callId ?? ''
     };
-
-    
   }
 
   async submitReschedule(): Promise<void> {
 
-    if (!this.appointment?.appointmentId) {
-      alert('Appointment details are missing.');
+    if (!this.appointment?.RegID || !this.appointment?.VisitId) {
+      alert('Reg ID / Visit ID is missing.');
       return;
     }
 
@@ -145,9 +175,7 @@ export class DoctorRescheduleComponent implements OnInit {
       return;
     }
 
-    const currentSchedule = new Date(
-      this.appointment.appointmentDate
-    );
+    const currentSchedule = new Date(this.appointment.visitDate);
 
     const proposedSchedule = new Date(
       `${this.newAppointmentDate}T${this.newAppointmentTime}:00`
@@ -163,18 +191,19 @@ export class DoctorRescheduleComponent implements OnInit {
     }
 
     const proposal = {
-      appointmentId: this.appointment.appointmentId,
-      patientId: this.appointment.patientId,
+      RegID: this.appointment.RegID,
+      VisitId: this.appointment.VisitId,
+      visitKey: this.appointment.visitKey,
+
+      patientId: this.appointment.RegID,
       patientName: this.appointment.patientName,
       doctorId: this.appointment.doctorId,
       doctorName: this.appointment.doctorName,
+      callId: this.appointment.callId || '',
 
-      currentDate: this.appointment.appointmentDate,
-      currentTime: this.appointment.appointmentTime,
-
+      currentDate: this.appointment.visitDate,
       proposedDate: this.newAppointmentDate,
       proposedTime: this.newAppointmentTime,
-
       reason: this.rescheduleReason.trim(),
 
       status: 'PATIENT_CONFIRMATION_PENDING',
@@ -182,14 +211,14 @@ export class DoctorRescheduleComponent implements OnInit {
       proposedAt: Date.now()
     };
 
-   
+
 
     try {
       this.isSubmitting = true;
       const proposalId = await this.firebaseService.sendDoctorRescheduleProposal(proposal);
       alert('Reschedule proposal sent successfully to the patient!');
-       this.proposalSent.emit();
-      
+      this.proposalSent.emit();
+
 
     } catch (error) {
       alert('Unable to send the reschedule proposal. Please try again.');

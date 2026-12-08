@@ -1,4 +1,3 @@
-
 <div class="confirmation-container">
 
   <!-- HEADER -->
@@ -31,13 +30,13 @@
         </tr>
 
         <tr>
-          <th>Appointment ID</th>
-          <td>{{ request.appointmentId || '-' }}</td>
+          <th>Reg ID / Visit ID</th>
+          <td>{{ request.RegID || '-' }} / {{ request.VisitId || '-' }}</td>
         </tr>
 
-      
 
-       
+
+
         <tr>
           <th>Requested Date</th>
           <td>{{ request.requestedDate | date:'dd MMM yyyy' }}</td>
@@ -65,18 +64,12 @@
     <!-- ACTION BUTTONS -->
     <div class="confirmation-actions" *ngIf="request.status === 'PENDING'">
 
-      <button
-        type="button"
-        class="reject-btn"
-        (click)="openRejectModal()">
+      <button type="button" class="reject-btn" (click)="openRejectModal()">
         <i class="fa fa-times"></i>
         Reject
       </button>
 
-      <button
-        type="button"
-        class="confirm-btn"
-        (click)="confirmReschedule()">
+      <button type="button" class="confirm-btn" (click)="confirmReschedule()">
         <i class="fa fa-check"></i>
         Confirm
       </button>
@@ -122,28 +115,18 @@
     <div class="reject-modal-body">
       <label>Rejection Reason</label>
 
-      <textarea
-        rows="4"
-        [value]="rejectionReason"
-        (input)="rejectionReason = $any($event.target).value"
+      <textarea rows="4" [value]="rejectionReason" (input)="rejectionReason = $any($event.target).value"
         placeholder="Enter rejection reason...">
       </textarea>
     </div>
 
     <div class="modal-actions">
 
-      <button
-        type="button"
-        class="cancel-btn"
-        (click)="closeRejectModal()">
+      <button type="button" class="cancel-btn" (click)="closeRejectModal()">
         Cancel
       </button>
 
-      <button
-        type="button"
-        class="submit-reject-btn"
-        [disabled]="!rejectionReason.trim()"
-        (click)="submitReject()">
+      <button type="button" class="submit-reject-btn" [disabled]="!rejectionReason.trim()" (click)="submitReject()">
         Submit
       </button>
 

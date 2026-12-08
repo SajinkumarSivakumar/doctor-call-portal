@@ -147,30 +147,35 @@ export class IncomingConsultationsComponent implements OnInit {
 
   }
 
+  //old
+
+  // isRescheduleApproved(call: any): boolean {
+  //   return this.rescheduleRequests.some(request =>
+  //     String(request.appointmentId) === String(call.appointmentId) &&
+  //     request.status === 'RESCHEDULE_APPROVED'
+  //   );
+  // }
+
+  //new 
+
   isRescheduleApproved(call: any): boolean {
+    const visitKey = this.firebaseService.resolveVisitKey(call);
+
     return this.rescheduleRequests.some(request =>
-      String(request.appointmentId) === String(call.appointmentId) &&
+      this.firebaseService.resolveVisitKey(request) === visitKey &&
       request.status === 'RESCHEDULE_APPROVED'
     );
   }
 
-  // async acceptCall(call: any): Promise<void> {
+  getResponsesForCall(call: any): any[] {
+    const visitKey = this.firebaseService.resolveVisitKey(call);
 
-  //   await this.firebaseService.updateCallStatus(
-  //     call.callId,
-  //     'ACCEPTED'
-  //   );
+    return this.rescheduleResponses.filter(proposal =>
+      proposal.proposedBy === 'DOCTOR' &&
+      this.firebaseService.resolveVisitKey(proposal) === visitKey
+    );
+  }
 
-  //   this.router.navigate(
-  //     ['/doctor-consultation-room'],
-  //     {
-  //       state: {
-  //         call: call,
-  //         callId: call.callId
-  //       }
-  //     }
-  //   );
-  // }
 
 
   async acceptCall(call: any): Promise<void> {

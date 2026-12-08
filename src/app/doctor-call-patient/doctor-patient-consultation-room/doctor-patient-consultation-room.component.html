@@ -23,7 +23,7 @@
       </div>
 
       <span class="appointment-id">
-        ID: {{ appointment?.PK_AppointmentId || appointment?.appointmentId || '-' }}
+        Reg ID: {{ appointment?.RegID || '-' }} | Visit ID: {{ appointment?.VisitId || '-' }}
       </span>
     </div>
 
@@ -44,17 +44,13 @@
       </div>
 
       <div class="detail-item">
-        <span class="detail-label">Appointment Date</span>
-        <strong>
-          {{ (appointment?.ApptDate || appointment?.appointmentDate) | date:'dd MMM yyyy' }}
-        </strong>
+        <span class="detail-label">Visit Date</span>
+        <strong>{{ appointment?.VisitDate | date:'dd MMM yyyy' }}</strong>
       </div>
 
       <div class="detail-item">
-        <span class="detail-label">Appointment Time</span>
-        <strong>
-          {{ appointment?.ApptTime || appointment?.appointmentTime || '-' }}
-        </strong>
+        <span class="detail-label">Visit ID</span>
+        <strong>{{ appointment?.VisitId || '-' }}</strong>
       </div>
 
 

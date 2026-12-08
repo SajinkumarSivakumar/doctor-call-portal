@@ -28,7 +28,7 @@
                 </div>
 
                 <span class="appointment-id-badge">
-                    #{{ call.appointmentId }}
+                    Visit #{{ call.VisitId }}
                 </span>
             </div>
 
@@ -55,8 +55,8 @@
                             </strong>
 
                             <div class="patient-id">
-                                <span>Patient ID</span>
-                                <strong>{{ call.patientId }}</strong>
+                                <span>Reg ID</span>
+                                <strong>{{ call.RegID }}</strong>
                             </div>
                         </div>
 
@@ -66,8 +66,8 @@
                     <div class="patient-extra-details">
 
                         <div class="extra-detail">
-                            <span class="extra-detail-label">AppID</span>
-                            <strong>{{ call.appointmentId }}</strong>
+                            <span class="extra-detail-label">Visit ID</span>
+                            <strong>{{ call.VisitId }}</strong>
                         </div>
 
                         <div class="extra-detail">
@@ -96,18 +96,16 @@
                         <div class="appointment-detail-item">
                             <div class="appointment-detail-icon date-icon">📅</div>
                             <div>
-                                <span>Date</span>
-                                <strong>
-                                    {{ call.appointmentDate | date:'dd MMM yyyy' }}
-                                </strong>
+                               <span>Visit Date</span>
+                                <strong>{{ call.visitDate | date:'dd MMM yyyy' }}</strong>
                             </div>
                         </div>
 
                         <div class="appointment-detail-item">
                             <div class="appointment-detail-icon time-icon">🕒</div>
                             <div>
-                                <span>Appointment Time</span>
-                                <strong>{{ call.appointmentTime }}</strong>
+                                 <span>Reg ID / Visit ID</span>
+                                <strong>{{ call.RegID }} / {{ call.VisitId }}</strong>
                             </div>
                         </div>
 
@@ -212,7 +210,7 @@
 
 
             <!-- Patient Reschedule Response Section -->
-            <section class="reschedule-response-section" *ngIf="rescheduleResponses.length > 0">
+           <section class="reschedule-response-section" *ngIf="getResponsesForCall(call).length > 0">
 
                 <div class="section-heading response-section-heading">
                     <div>
@@ -220,17 +218,15 @@
                         <p>Track patient confirmation and rejection responses.</p>
                     </div>
 
-                    <span class="request-count">
-                        {{ rescheduleResponses.length }} Responses
-                    </span>
+                    <span class="request-count">{{ getResponsesForCall(call).length }} Responses</span>
                 </div>
 
-                <div class="response-card" *ngFor="let proposal of rescheduleResponses">
+               <div class="response-card" *ngFor="let proposal of getResponsesForCall(call)">
 
                     <div class="response-header">
                         <div>
-                            <span class="detail-label">Appointment ID</span>
-                            <strong>#{{ proposal.appointmentId }}</strong>
+                           <span class="detail-label">Visit ID</span>
+                            <strong>#{{ proposal.VisitId }}</strong>
                         </div>
 
                         <span class="response-status" [ngClass]="{

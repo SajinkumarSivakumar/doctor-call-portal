@@ -89,12 +89,16 @@ export class DoctorPatientConsultationRoomComponent
   ngOnInit(): void {
     this.consultationCall = {
       ...this.appointment,
+      visitKey: this.visitKey,
       callId: this.callId,
       direction: 'DOCTOR_TO_PATIENT'
     };
     this.initializeCallListener();
   }
 
+  private get visitKey(): string {
+    return this.firebaseService.resolveVisitKey(this.appointment);
+  }
 
 
 
@@ -105,64 +109,239 @@ export class DoctorPatientConsultationRoomComponent
     }
   }
 
-  private initializeCallListener(): void {
+
+//old
+  // private initializeCallListener(): void {
+  //   if (!this.callId) {
+  //     console.warn('Doctor consultation: callId is missing.');
+  //     return;
+  //   }
+
+  //   //old
+  //   // this.unsubscribeStatus = this.firebaseService.listenForCallStatus(
+  //   //   this.callId,
+  //   //   status => {
+  //   //     this.callStatus = status;
+  //   //     this.cdr.detectChanges();
+
+  //   //     if (status === 'ACCEPTED' && !this.offerCreated) {
+  //   //       this.startDurationTimer();
+  //   //       this.cdr.detectChanges();
+  //   //       this.startDoctorCall().catch(error => {
+  //   //         this.offerCreated = false;
+  //   //         this.connectionStatus = 'RECONNECTING';
+  //   //         console.error('Unable to start Doctor video call:', error);
+  //   //       });
+  //   //     } else if (status === 'REJECTED' || status === 'CANCELLED_BY_PATIENT' ||
+  //   //       status === 'CANCELLED_BY_DOCTOR' || status === 'COMPLETED') {
+  //   //       this.isCallCompleted = status === 'COMPLETED';
+  //   //       this.stopMedia();
+  //   //     }
+  //   //   }
+  //   // );
+
+  //   //new 
+
+  //   this.unsubscribeStatus = this.firebaseService.listenForCallStatus(
+  //     this.callId,
+  //     status => {
+  //       this.callStatus = status;
+
+  //       if (status === 'ACCEPTED') {
+
+  //         this.startDurationTimer();
+  //       } else if (
+  //         ['REJECTED', 'CANCELLED_BY_PATIENT', 'CANCELLED_BY_DOCTOR', 'COMPLETED'].includes(status)
+  //       ) {
+  //         this.isCallCompleted = status === 'COMPLETED';
+  //         this.stopMedia();
+  //       }
+
+  //       this.cdr.detectChanges();
+  //     }
+  //   );
+
+
+  //   this.unsubscribeCallDetails =
+  //     this.firebaseService.listenForDoctorPatientCallDetails(
+  //       this.callId,
+  //       call => {
+
+  //         if (
+  //           call.direction === 'DOCTOR_TO_PATIENT' &&
+  //           call.status === 'REJECTED' &&
+  //           call.rejectedBy === 'PATIENT'
+  //         ) {
+  //           this.isPatientRejected = true;
+  //           this.rejectionReason =
+  //             call.rejectionReason || 'No reason provided';
+  //         }
+
+  //         // Doctor cancelled call
+  //         if (
+  //           call.direction === 'DOCTOR_TO_PATIENT' &&
+  //           call.status === 'CANCELLED_BY_DOCTOR' &&
+  //           call.cancelledBy === 'DOCTOR'
+  //         ) {
+  //           this.cancellationReason =
+  //             call.cancellationReason || 'No reason provided';
+  //         }
+
+  //         this.cdr.detectChanges();
+  //       }
+  //     );
+
+  //   this.unsubscribeHold = this.firebaseService.listenForConsultationHold(
+  //     this.callId,
+  //     hold => {
+  //       this.isPatientOnHold = !!hold?.isOnHold && hold?.heldBy === 'PATIENT';
+  //     }
+  //   );
+
+
+  //   // Listen for Doctor Reschedule Proposal
+
+  //   //old
+  //   // this.unsubscribeDoctorReschedule =
+  //   //   this.firebaseService.listenForDoctorRescheduleResponses(proposal => {
+
+  //   //     const currentAppointmentId =
+  //   //       this.appointment?.PK_AppointmentId ||
+  //   //       this.appointment?.appointmentId;
+
+  //   //     if (
+  //   //       String(proposal.appointmentId) === String(currentAppointmentId) &&
+  //   //       proposal.requestedBy === 'DOCTOR'
+  //   //     ) {
+  //   //       if (
+  //   //         !this.doctorRescheduleProposal ||
+  //   //         Number(proposal.createdAt || 0) >=
+  //   //         Number(this.doctorRescheduleProposal.createdAt || 0)
+  //   //       ) {
+  //   //         this.doctorRescheduleProposal = proposal;
+  //   //         this.cdr.detectChanges();
+  //   //       }
+  //   //     }
+  //   //   });;
+
+  //   //new 
+
+  //   // Reschedule listeners - visitKey based
+  //   const visitKey = this.visitKey;
+
+  //   if (visitKey) {
+  //     this.unsubscribeDoctorReschedule?.();
+  //     this.unsubscribeDoctorReschedule =
+  //       this.firebaseService.listenForDoctorRescheduleProposalsByVisit(
+  //         visitKey,
+  //         proposal => {
+  //           this.doctorRescheduleProposal = proposal;
+  //           this.cdr.detectChanges();
+  //         }
+  //       );
+
+  //     this.unsubscribePatientReschedule?.();
+  //     this.unsubscribePatientReschedule =
+  //       this.firebaseService.listenForPatientRescheduleRequests(
+  //         visitKey,
+  //         request => {
+  //           this.patientRescheduleRequest = request;
+  //           this.cdr.detectChanges();
+  //         }
+  //       );
+  //   }
+
+
+
+  //   // 
+
+  //   // Listen for Patient Reschedule Request
+
+  //   const currentAppointmentId = Number(
+  //     this.appointment?.PK_AppointmentId ||
+  //     this.appointment?.appointmentId
+  //   );
+
+  //   if (currentAppointmentId) {
+
+  //     this.unsubscribePatientReschedule?.();
+
+  //     this.unsubscribePatientReschedule =
+  //       this.firebaseService.listenForPatientRescheduleRequests(
+  //         currentAppointmentId,
+  //         (request: any) => {
+
+  //           if (request?.requestedBy === 'PATIENT') {
+  //             this.patientRescheduleRequest = request;
+
+  //             console.log('FULL PATIENT RESCHEDULE REQUEST:', request);
+  //             console.log('CURRENT APPOINTMENT DATE:', request.currentAppointmentDate);
+  //             console.log('CURRENT APPOINTMENT TIME:', request.currentAppointmentTime);
+
+  //             this.cdr.detectChanges();
+  //           }
+
+  //         }
+  //       );
+  //   }
+  // }
+
+
+  //new 
+
+    private initializeCallListener(): void {
     if (!this.callId) {
       console.warn('Doctor consultation: callId is missing.');
       return;
     }
 
+    // 1. Call status
     this.unsubscribeStatus = this.firebaseService.listenForCallStatus(
       this.callId,
       status => {
         this.callStatus = status;
-        this.cdr.detectChanges();
 
-        if (status === 'ACCEPTED' && !this.offerCreated) {
+        if (status === 'ACCEPTED') {
+          // Video + offer ellam <app-doctor-consultation-room> handle pannum
           this.startDurationTimer();
-          this.cdr.detectChanges();
-          this.startDoctorCall().catch(error => {
-            this.offerCreated = false;
-            this.connectionStatus = 'RECONNECTING';
-            console.error('Unable to start Doctor video call:', error);
-          });
-        } else if (status === 'REJECTED' || status === 'CANCELLED_BY_PATIENT' ||
-          status === 'CANCELLED_BY_DOCTOR' || status === 'COMPLETED') {
+        } else if (
+          ['REJECTED', 'CANCELLED_BY_PATIENT', 'CANCELLED_BY_DOCTOR', 'COMPLETED'].includes(status)
+        ) {
           this.isCallCompleted = status === 'COMPLETED';
           this.stopMedia();
         }
+
+        this.cdr.detectChanges();
       }
     );
 
-
+    // 2. Call details (patient reject / doctor cancel reason)
     this.unsubscribeCallDetails =
       this.firebaseService.listenForDoctorPatientCallDetails(
         this.callId,
         call => {
-
           if (
             call.direction === 'DOCTOR_TO_PATIENT' &&
             call.status === 'REJECTED' &&
             call.rejectedBy === 'PATIENT'
           ) {
             this.isPatientRejected = true;
-            this.rejectionReason =
-              call.rejectionReason || 'No reason provided';
+            this.rejectionReason = call.rejectionReason || 'No reason provided';
           }
 
-          // Doctor cancelled call
           if (
             call.direction === 'DOCTOR_TO_PATIENT' &&
             call.status === 'CANCELLED_BY_DOCTOR' &&
             call.cancelledBy === 'DOCTOR'
           ) {
-            this.cancellationReason =
-              call.cancellationReason || 'No reason provided';
+            this.cancellationReason = call.cancellationReason || 'No reason provided';
           }
 
           this.cdr.detectChanges();
         }
       );
 
+    // 3. Hold
     this.unsubscribeHold = this.firebaseService.listenForConsultationHold(
       this.callId,
       hold => {
@@ -170,65 +349,34 @@ export class DoctorPatientConsultationRoomComponent
       }
     );
 
+    // 4. Reschedule listeners - visitKey based
+    const visitKey = this.visitKey;
 
-    // Listen for Doctor Reschedule Proposal
-
-    this.unsubscribeDoctorReschedule =
-      this.firebaseService.listenForDoctorRescheduleResponses(proposal => {
-
-        const currentAppointmentId =
-          this.appointment?.PK_AppointmentId ||
-          this.appointment?.appointmentId;
-
-        if (
-          String(proposal.appointmentId) === String(currentAppointmentId) &&
-          proposal.requestedBy === 'DOCTOR'
-        ) {
-          if (
-            !this.doctorRescheduleProposal ||
-            Number(proposal.createdAt || 0) >=
-            Number(this.doctorRescheduleProposal.createdAt || 0)
-          ) {
+    if (visitKey) {
+      this.unsubscribeDoctorReschedule?.();
+      this.unsubscribeDoctorReschedule =
+        this.firebaseService.listenForDoctorRescheduleProposalsByVisit(
+          visitKey,
+          proposal => {
             this.doctorRescheduleProposal = proposal;
             this.cdr.detectChanges();
           }
-        }
-      });;
-
-
-
-    // 
-
-    // Listen for Patient Reschedule Request
-
-    const currentAppointmentId = Number(
-      this.appointment?.PK_AppointmentId ||
-      this.appointment?.appointmentId
-    );
-
-    if (currentAppointmentId) {
+        );
 
       this.unsubscribePatientReschedule?.();
-
       this.unsubscribePatientReschedule =
         this.firebaseService.listenForPatientRescheduleRequests(
-          currentAppointmentId,
-          (request: any) => {
-
-            if (request?.requestedBy === 'PATIENT') {
-              this.patientRescheduleRequest = request;
-
-              console.log('FULL PATIENT RESCHEDULE REQUEST:', request);
-              console.log('CURRENT APPOINTMENT DATE:', request.currentAppointmentDate);
-              console.log('CURRENT APPOINTMENT TIME:', request.currentAppointmentTime);
-
-              this.cdr.detectChanges();
-            }
-
+          visitKey,
+          request => {
+            this.patientRescheduleRequest = request;
+            this.cdr.detectChanges();
           }
         );
     }
   }
+
+
+
 
   private async startDoctorCall(): Promise<void> {
     if (this.offerCreated || !this.callId) return;

@@ -42,13 +42,19 @@
         </div>
 
         <div class="form-group">
-          <label>Appointment ID</label>
-          <input type="number" formControlName="PK_AppointmentId" placeholder="Enter appointment ID">
+          <label>Reg ID</label>
+          <input type="number" formControlName="RegID" placeholder="Enter Reg ID">
+        </div>
+
+
+        <div class="form-group">
+          <label>Visit ID</label>
+          <input type="number" formControlName="VisitId" placeholder="Enter Visit ID">
         </div>
 
         <div class="form-group">
-          <label>UHID</label>
-          <input type="number" formControlName="FK_RegId" placeholder="Enter UHID">
+          <label>Mobile No</label>
+          <input type="text" formControlName="MobileNo" placeholder="Enter mobile number">
         </div>
 
         <div class="form-group">
@@ -58,23 +64,16 @@
 
         <div class="form-group">
           <label>Doctor ID</label>
-
           <input type="number" formControlName="FK_ConsultantId" placeholder="Enter doctor ID">
-
           <small class="error-message" *ngIf="appointmentForm.get('FK_ConsultantId')?.touched &&
            appointmentForm.get('FK_ConsultantId')?.invalid">
             Doctor ID is required
           </small>
         </div>
 
-        <div class="form-group">
-          <label>Appointment Date</label>
-          <input type="date" formControlName="ApptDate">
-        </div>
-
-        <div class="form-group">
-          <label>Appointment Time</label>
-          <input type="time" formControlName="ApptTime">
+       <div class="form-group">
+          <label>Visit Date</label>
+          <input type="date" formControlName="VisitDate">
         </div>
 
 

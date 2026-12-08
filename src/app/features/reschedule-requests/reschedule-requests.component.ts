@@ -1,10 +1,13 @@
 
-import { Component, OnDestroy, OnInit,Output,EventEmitter } from '@angular/core';
+import { Component, OnDestroy, OnInit, Output, EventEmitter } from '@angular/core';
 import { FirebaseService } from 'src/core/config/services/firebase.service';
 
 interface RescheduleRequest {
   requestId: string;
-  appointmentId: number;
+
+  RegID: number;
+  VisitId: number;
+  visitKey: string;
 
   patientId?: number;
   patientName: string;
@@ -15,12 +18,13 @@ interface RescheduleRequest {
   branchName?: string;
 
   currentDate: string;
-  currentTime: string;
+  currentTime?: string;
 
   requestedDate: string;
   requestedTime: string;
 
   status: string;
+  requestedBy?: string;
   requestedAt: number;
 
   patientReason?: string;
@@ -63,6 +67,11 @@ export class RescheduleRequestsComponent implements OnInit, OnDestroy {
     this.unsubscribeRequests =
       this.firebaseService.listenForRescheduleRequests(
         (request: RescheduleRequest) => {
+
+          if (!['RESCHEDULE_REQUESTED', 'RESCHEDULE_APPROVED', 'RESCHEDULE_REJECTED']
+            .includes(request?.status)) {
+            return;
+          }
 
           const existingIndex = this.rescheduleRequests.findIndex(
             item => item.requestId === request.requestId

@@ -13,6 +13,7 @@ import {
   onChildChanged,
   get,
   runTransaction,
+  query, orderByChild, equalTo
 
 } from 'firebase/database';
 
@@ -33,6 +34,18 @@ export class FirebaseService {
     this.app = initializeApp(firebaseConfig);
     this.database = getDatabase(this.app);
 
+  }
+
+  buildVisitKey(regId: any, visitId: any): string {
+    return `${Number(regId)}_${Number(visitId)}`;
+  }
+
+  resolveVisitKey(data: any): string {
+    if (!data) return '';
+    if (data.visitKey) return String(data.visitKey);
+    const regId = data.RegID ?? data.PK_RegID ?? data.patientId;
+    const visitId = data.VisitId ?? data.visitId;
+    return regId && visitId ? this.buildVisitKey(regId, visitId) : '';
   }
 
 
@@ -331,40 +344,44 @@ export class FirebaseService {
   // that appointmentId they have Already chat or Not
   //if Not means Create New Chat Othewise exisiting chat will open
 
-  async createOrGetChat(appointmentId: string): Promise<string> {
-    const chatRef = ref(this.database, `consultation-chats/${appointmentId}`);
+  //old
+  // async createOrGetChat(appointmentId: string): Promise<string> {
+  //   const chatRef = ref(this.database, `consultation-chats/${appointmentId}`);
 
+  //   const snapshot = await get(chatRef);
+  //   if (snapshot.exists()) {
+  //     return appointmentId;
+  //   }
+
+  //   await set(chatRef, {
+  //     chatId: appointmentId,
+  //     appointmentId: appointmentId,
+  //     status: 'ACTIVE',
+  //     createdAt: Date.now()
+  //   });
+  //   return appointmentId;
+
+  // }
+
+  //new
+
+  async createOrGetChat(visitKey: string): Promise<string> {
+    const chatRef = ref(this.database, `consultation-chats/${visitKey}`);
     const snapshot = await get(chatRef);
+
     if (snapshot.exists()) {
-      return appointmentId;
+      return visitKey;
     }
 
     await set(chatRef, {
-      chatId: appointmentId,
-      appointmentId: appointmentId,
+      chatId: visitKey,
+      visitKey,
       status: 'ACTIVE',
       createdAt: Date.now()
     });
-    return appointmentId;
 
+    return visitKey;
   }
-
-  // when doctor or Patient will sent the message means that message will save on Firebase
-  // sendChatMessage(appointmentId: string, senderId: string, senderRole: 'PATIENT' | 'DOCTOR', message: string): Promise<void> {
-  //   const messagesRef = ref(this.database, `consultation-chats/${appointmentId}/messages`);
-
-  //   const newMessageRef = push(messagesRef);
-
-  //   return set(newMessageRef, {
-  //     senderId,
-  //     senderRole,
-  //     message: message.trim(),
-  //     timestamp: Date.now()
-
-  //       // Patient messages are initially unread by Doctor
-  //       readByDoctor: senderRole === 'DOCTOR' ? false : true
-  //   });
-  // }
 
 
 
@@ -1029,15 +1046,60 @@ export class FirebaseService {
   // DOCTOR TO PATIENT CALL REQUEST
   // =====================================
 
-  async createDoctorCallRequest(appointment: any): Promise<string> {
+  //old
+  // async createDoctorCallRequest(appointment: any): Promise<string> {
 
-    if (!appointment) {
-      throw new Error('Appointment details are missing');
+  //   if (!appointment) {
+  //     throw new Error('Appointment details are missing');
+  //   }
+
+  //   const callsRef = ref(this.database, 'consultation-calls');
+  //   const callRef = push(callsRef);
+
+  //   const callId = callRef.key;
+
+  //   if (!callId) {
+  //     throw new Error('Unable to generate consultation call ID');
+  //   }
+
+  //   await set(callRef, {
+  //     callId,
+
+  //     appointmentId: appointment.PK_AppointmentId,
+  //     doctorId: appointment.FK_ConsultantId,
+  //     patientId: appointment.FK_RegId,
+
+  //     patientName: appointment.PatientName,
+  //     doctorName: appointment.DoctorName,
+
+  //     appointmentDate: appointment.ApptDate,
+  //     appointmentTime: appointment.ApptTime,
+
+  //     contactNumber: appointment.ContactNo,
+  //     branch: appointment.BranchName,
+
+  //     direction: 'DOCTOR_TO_PATIENT',
+  //     initiatedBy: 'DOCTOR',
+
+  //     status: 'WAITING',
+  //     createdAt: Date.now()
+  //   });
+
+  //   return callId;
+  // }
+
+
+  //new 
+
+  async createDoctorCallRequest(visit: any): Promise<string> {
+    const regId = Number(visit?.RegID ?? visit?.PK_RegID);
+    const visitId = Number(visit?.VisitId);
+
+    if (!regId || !visitId) {
+      throw new Error('RegID or VisitId is missing');
     }
 
-    const callsRef = ref(this.database, 'consultation-calls');
-    const callRef = push(callsRef);
-
+    const callRef = push(ref(this.database, 'consultation-calls'));
     const callId = callRef.key;
 
     if (!callId) {
@@ -1046,30 +1108,26 @@ export class FirebaseService {
 
     await set(callRef, {
       callId,
+      RegID: regId,                       // number (Patient badge query ku)
+      VisitId: visitId,                   // number
+      visitKey: this.buildVisitKey(regId, visitId),
 
-      appointmentId: appointment.PK_AppointmentId,
-      doctorId: appointment.FK_ConsultantId,
-      patientId: appointment.FK_RegId,
+      patientId: regId,
+      patientName: visit.PatientName || '',
+      contactNumber: visit.MobileNo || '',
 
-      patientName: appointment.PatientName,
-      doctorName: appointment.DoctorName,
-
-      appointmentDate: appointment.ApptDate,
-      appointmentTime: appointment.ApptTime,
-
-      contactNumber: appointment.ContactNo,
-      branch: appointment.BranchName,
+      doctorId: Number(visit.FK_ConsultantId) || null,
+      doctorName: visit.DoctorName || '',
+      visitDate: visit.VisitDate || '',
 
       direction: 'DOCTOR_TO_PATIENT',
       initiatedBy: 'DOCTOR',
-
       status: 'WAITING',
       createdAt: Date.now()
     });
 
     return callId;
   }
-
 
 
 
@@ -1156,44 +1214,96 @@ export class FirebaseService {
   }
 
 
+  //old
+  // listenForPatientRescheduleRequests(
+  //   appointmentId: number,
+  //   callback: (request: any) => void
+  // ): () => void {
+
+  //   const requestsRef = ref(this.database, 'reschedule-requests');
+
+  //   return onValue(requestsRef, snapshot => {
+
+  //     if (!snapshot.exists()) {
+  //       callback(null);
+  //       return;
+  //     }
+
+  //     let matchedRequest: any = null;
+
+  //     snapshot.forEach(childSnapshot => {
+  //       const request = childSnapshot.val();
+
+  //       if (
+  //         String(request.appointmentId) === String(appointmentId) &&
+  //         request.requestedBy === 'PATIENT'
+  //       ) {
+  //         matchedRequest = {
+  //           ...request,
+  //           requestId: childSnapshot.key
+  //         };
+  //       }
+  //     });
+
+  //     callback(matchedRequest);
+  //   });
+  // }
+
+
+
+  // Listen for Patient response to Doctor Reschedule Proposal
+
+
+  //new 
 
   listenForPatientRescheduleRequests(
-    appointmentId: number,
+    visitKey: string,
     callback: (request: any) => void
   ): () => void {
 
-    const requestsRef = ref(this.database, 'reschedule-requests');
+    if (!visitKey) {
+      callback(null);
+      return () => { };
+    }
 
-    return onValue(requestsRef, snapshot => {
+    const requestsQuery = query(
+      ref(this.database, 'reschedule-requests'),
+      orderByChild('visitKey'),
+      equalTo(visitKey)
+    );
 
-      if (!snapshot.exists()) {
-        callback(null);
-        return;
-      }
+    return onValue(requestsQuery, snapshot => {
+      let latest: any = null;
 
-      let matchedRequest: any = null;
+      snapshot.forEach(child => {
+        const request = child.val();
 
-      snapshot.forEach(childSnapshot => {
-        const request = childSnapshot.val();
-
+        // Video call screen la patient anuppuna request mattum
         if (
-          String(request.appointmentId) === String(appointmentId) &&
-          request.requestedBy === 'PATIENT'
+          request?.requestedBy !== 'PATIENT' ||
+          !['PENDING', 'ACCEPTED', 'REJECTED'].includes(request.status)
         ) {
-          matchedRequest = {
-            ...request,
-            requestId: childSnapshot.key
-          };
+          return;
+        }
+
+        const time = Number(request.requestedAt || request.createdAt || 0);
+        const latestTime = Number(latest?.requestedAt || latest?.createdAt || 0);
+
+        if (!latest || time >= latestTime) {
+          latest = { ...request, requestId: child.key };
         }
       });
 
-      callback(matchedRequest);
+      callback(latest);
     });
   }
 
 
 
-  // Listen for Patient response to Doctor Reschedule Proposal
+
+
+
+
 
   async updateDoctorRescheduleResponse(
     proposalId: string,
@@ -1254,5 +1364,46 @@ export class FirebaseService {
     await update(requestRef, updateData);
 
     console.log('Patient Reschedule Response Updated:', status);
+  }
+
+
+
+
+
+
+  //new Method
+  listenForDoctorRescheduleProposalsByVisit(
+    visitKey: string,
+    callback: (proposal: any) => void
+  ): () => void {
+
+    if (!visitKey) {
+      callback(null);
+      return () => { };
+    }
+
+    const proposalsQuery = query(
+      ref(this.database, 'doctor-reschedule-proposals'),
+      orderByChild('visitKey'),
+      equalTo(visitKey)
+    );
+
+    return onValue(proposalsQuery, snapshot => {
+      let latest: any = null;
+
+      snapshot.forEach(child => {
+        const proposal = child.val();
+
+        if (proposal?.requestedBy !== 'DOCTOR') {
+          return;
+        }
+
+        if (!latest || Number(proposal.createdAt || 0) >= Number(latest.createdAt || 0)) {
+          latest = { ...proposal, proposalId: child.key };
+        }
+      });
+
+      callback(latest);
+    });
   }
 }

@@ -1,4 +1,3 @@
-
 <div class="reschedule-page">
 
   <!-- Page Header -->
@@ -27,11 +26,7 @@
       Please return to Incoming Consultations and try again.
     </p>
 
-    <button
-      type="button"
-      class="btn-cancel"
-      (click)="goBack()"
-    >
+    <button type="button" class="btn-cancel" (click)="goBack()">
       Go Back
     </button>
 
@@ -54,8 +49,8 @@
       </div>
 
       <div class="appointment-badge">
-        <span>APPOINTMENT ID</span>
-        <strong>#{{ data.appointmentId }}</strong>
+        <span>VISIT ID</span>
+        <strong>#{{ data.VisitId }}</strong>
       </div>
 
     </div>
@@ -72,7 +67,7 @@
         <div class="person-info">
           <span class="field-label">PATIENT NAME</span>
           <strong>{{ data.patientName }}</strong>
-          <small>ID: {{ data.patientId || 'N/A' }}</small>
+          <small>Reg ID: {{ data.RegID || 'N/A' }}</small>
         </div>
 
       </div>
@@ -113,7 +108,7 @@
 
         <div>
           <h4>Original Appointment Schedule</h4>
-        
+
         </div>
 
         <span class="schedule-badge original-badge">
@@ -129,15 +124,9 @@
           <div class="schedule-icon">📅</div>
 
           <div>
-            <span class="field-label">APPOINTMENT DATE</span>
+            <span class="field-label">VISIT DATE</span>
 
-            <strong>
-              {{
-                data.appointmentDate
-                  ? (data.appointmentDate | date:'dd MMM yyyy')
-                  : 'N/A'
-              }}
-            </strong>
+            <strong>{{ data.visitDate ? (data.visitDate | date:'dd MMM yyyy') : 'N/A' }}</strong>
           </div>
 
         </div>
@@ -147,9 +136,9 @@
           <div class="schedule-icon">🕒</div>
 
           <div>
-            <span class="field-label">APPOINTMENT TIME</span>
+             <span class="field-label">REG ID / VISIT ID</span>
 
-            <strong>{{ data.appointmentTime || 'N/A' }}</strong>
+           <strong>{{ data.RegID }} / {{ data.VisitId }}</strong>
           </div>
 
         </div>
@@ -166,7 +155,7 @@
         <div>
           <h4>Propose New Schedule</h4>
 
-         
+
         </div>
 
         <span class="schedule-badge proposal-badge">
@@ -188,14 +177,8 @@
 
             <span class="input-icon">📅</span>
 
-            <input
-              type="date"
-              id="newDate"
-              name="newAppointmentDate"
-              [(ngModel)]="newAppointmentDate"
-              [min]="minDate"
-              required
-            />
+            <input type="date" id="newDate" name="newAppointmentDate" [(ngModel)]="newAppointmentDate" [min]="minDate"
+              required />
 
           </div>
 
@@ -216,13 +199,7 @@
 
             <span class="input-icon">🕒</span>
 
-            <input
-              type="time"
-              id="newTime"
-              name="newAppointmentTime"
-              [(ngModel)]="newAppointmentTime"
-              required
-            />
+            <input type="time" id="newTime" name="newAppointmentTime" [(ngModel)]="newAppointmentTime" required />
 
           </div>
 
@@ -249,15 +226,8 @@
 
         </div>
 
-        <textarea
-          id="reason"
-          name="rescheduleReason"
-          [(ngModel)]="rescheduleReason"
-          rows="4"
-          maxlength="300"
-          placeholder="Enter the reason for rescheduling this appointment..."
-          required
-        ></textarea>
+        <textarea id="reason" name="rescheduleReason" [(ngModel)]="rescheduleReason" rows="4" maxlength="300"
+          placeholder="Enter the reason for rescheduling this appointment..." required></textarea>
 
         <small>
           Please provide a reason that will be visible to the patient.
@@ -268,30 +238,21 @@
     </section>
 
     <!-- Patient Confirmation Notice -->
-   
+
 
     <!-- Footer Actions -->
     <footer class="form-actions">
 
-      <button
-        type="button"
-        class="btn-cancel"
-        (click)="goBack()"
-      >
+      <button type="button" class="btn-cancel" (click)="goBack()">
         Cancel
       </button>
 
-      <button
-        type="button"
-        class="btn-submit"
-        (click)="submitReschedule()"
-        [disabled]="
+      <button type="button" class="btn-submit" (click)="submitReschedule()" [disabled]="
           !newAppointmentDate ||
           !newAppointmentTime ||
           !rescheduleReason.trim() ||
           isSubmitting
-        "
-      >
+        ">
         <span>➤</span>
         Send Proposal to Patient
       </button>

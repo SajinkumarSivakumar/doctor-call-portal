@@ -4,7 +4,7 @@
 
     <div class="dialog-header">
       <h2>Consultation Details</h2>
-     
+
     </div>
 
     <div class="doctor-profile">
@@ -21,16 +21,16 @@
     <div class="appointment-details">
 
       <div class="detail-item">
-        <span class="detail-label">Appointment Date</span>
-        <span class="detail-value">{{ appointment?.ApptDate | date }}</span>
+        <span class="detail-label">Reg ID / Visit ID</span>
+        <span class="detail-value">{{ appointment?.RegID }} / {{ appointment?.VisitId }}</span>
       </div>
 
-      <div class="detail-item">
-        <span class="detail-label">Appointment Time</span>
-        <span class="detail-value">{{ appointment?.ApptTime }}</span>
+     <div class="detail-item">
+        <span class="detail-label">Visit Date</span>
+        <span class="detail-value">{{ appointment?.VisitDate | date:'dd MMM yyyy' }}</span>
       </div>
 
-      <div class="detail-item">
+     <div class="detail-item">
         <span class="detail-label">Consultation Type</span>
         <span class="detail-value">Follow-up Consultation</span>
       </div>

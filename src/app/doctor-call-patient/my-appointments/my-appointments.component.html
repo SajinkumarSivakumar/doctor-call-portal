@@ -63,128 +63,55 @@
           <tr>
             <th>Sr No.</th>
             <th>Patient Name</th>
-            <th>AppointmentId</th>
-            <th>UHID</th>
+            <th>Reg ID</th>
+            <th>Visit ID</th>
             <th>Doctor</th>
-            <th>Date</th>
-            <th>Time</th>
+            <th>Visit Date</th>
             <th class="action-heading">Actions</th>
           </tr>
         </thead>
 
 
         <tbody>
-
-          <!-- APPOINTMENT DATA -->
           <tr *ngFor="let user of appointments; let i = index">
 
-            <!-- SERIAL NUMBER -->
+            <td><span class="serial-number">{{ i + 1 }}</span></td>
+
             <td>
-              <span class="serial-number">
-                {{ i + 1 }}
-              </span>
-            </td>
-
-
-            <!-- PATIENT NAME -->
-            <td>
-
               <div class="patient-info">
-
-                <div class="patient-avatar">
-                  {{ user.PatientName.charAt(0) }}
-                </div>
-
+                <div class="patient-avatar">{{ user.PatientName?.charAt(0) }}</div>
                 <div class="patient-details">
-
                   <strong>{{ user.PatientName }}</strong>
-
                   <small>Patient</small>
-
                 </div>
-
               </div>
-
             </td>
 
+            <td><strong class="uhid">{{ user.RegID }}</strong></td>
+
+            <td><strong class="uhid">{{ user.VisitId }}</strong></td>
+
+            <td><span class="doctor-name">{{ user.DoctorName }}</span></td>
+
             <td>
-              <strong class="uhid">
-                {{ user.PK_AppointmentId }}
-              </strong>
-            </td>
-
-
-            <!-- UHID -->
-            <td>
-              <strong class="uhid">
-                {{ user.FK_RegId }}
-              </strong>
-            </td>
-
-
-            <!-- DOCTOR -->
-            <td>
-              <span class="doctor-name">
-                {{ user.DoctorName }}
-              </span>
-            </td>
-
-
-            <!-- DATE -->
-            <td>
-
               <div class="date-info">
-
                 <i class="bi bi-calendar3"></i>
-
-                {{ user.ApptDate | date:'dd MMM yyyy' }}
-
+                {{ user.VisitDate | date:'dd MMM yyyy' }}
               </div>
-
             </td>
 
-
-            <!-- TIME -->
-            <td>
-
-              <div class="time-info">
-
-                <i class="bi bi-clock"></i>
-
-                {{ user.ApptTime }}
-
-              </div>
-
-            </td>
-
-
-            <!-- ACTIONS -->
             <td class="action-cell">
-
               <button type="button" class="join-call-btn"
                 [disabled]="isAppointmentCancelled(user.IsCancelled) || isJoining" (click)="joinCall(user)"
                 title="Start Audio / Video Consultation">
-
                 <i class="bi bi-camera-video-fill"></i>
-
                 <span>Join Call</span>
-
               </button>
 
-
-              <span class="cancelled-label" *ngIf="isAppointmentCancelled(user.IsCancelled)">
-
-                Cancelled
-
-              </span>
-
+              <span class="cancelled-label" *ngIf="isAppointmentCancelled(user.IsCancelled)">Cancelled</span>
             </td>
 
           </tr>
-
-
-
-
         </tbody>
 
       </table>

@@ -123,7 +123,7 @@ export class DoctorConsultationRoomComponent implements OnInit, OnDestroy {
 
   // left particular doctor 
   leftDoctors: any[] = [];
-   @Input() finalCallDuration = '00:00';
+  @Input() finalCallDuration = '00:00';
 
   constructor(
     private readonly firebaseService: FirebaseService,
@@ -241,26 +241,43 @@ export class DoctorConsultationRoomComponent implements OnInit, OnDestroy {
 
   // doctor listen Unread Message 
 
+  //old
+  // private listenForUnreadMessages(): void {
+
+  //   const appointmentId = String(
+  //     this.call?.appointmentId || ''
+  //   );
+
+  //   if (!appointmentId) {
+  //     return;
+  //   }
+
+  //   // Previous listener cleanup
+  //   this.unsubscribeUnreadMessages?.();
+
+  //   this.unsubscribeUnreadMessages =
+  //     this.firebaseService.listenForUnreadPatientMessages(
+  //       appointmentId,
+  //       (count: number) => {
+  //         this.unreadMessageCount = count;
+  //       }
+  //     );
+  // }
+
+  //new 
+
   private listenForUnreadMessages(): void {
+    const visitKey = this.firebaseService.resolveVisitKey(this.call);
 
-    const appointmentId = String(
-      this.call?.appointmentId || ''
-    );
-
-    if (!appointmentId) {
+    if (!visitKey) {
       return;
     }
 
-    // Previous listener cleanup
     this.unsubscribeUnreadMessages?.();
-
     this.unsubscribeUnreadMessages =
-      this.firebaseService.listenForUnreadPatientMessages(
-        appointmentId,
-        (count: number) => {
-          this.unreadMessageCount = count;
-        }
-      );
+      this.firebaseService.listenForUnreadPatientMessages(visitKey, (count: number) => {
+        this.unreadMessageCount = count;
+      });
   }
 
 
@@ -569,7 +586,7 @@ export class DoctorConsultationRoomComponent implements OnInit, OnDestroy {
 
           // Store Patient stream
           this.remoteParticipantStreams.set(
-            `patient_${this.call?.patientId}`,
+            `patient_${this.call?.RegID || this.call?.patientId}`,
             stream
           );
 

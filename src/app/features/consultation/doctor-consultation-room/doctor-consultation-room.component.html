@@ -236,8 +236,8 @@
     </div>
 
     <div class="detail-row">
-      <span>Patient ID</span>
-      <strong>{{ call?.patientId || '-' }}</strong>
+      <span>Reg ID</span>
+      <strong>{{ call?.RegID || call?.patientId || '-' }}</strong>
     </div>
 
     <div class="detail-row">
@@ -251,19 +251,16 @@
     </div>
 
     <div class="detail-row">
-      <span>Appointment ID</span>
-      <strong>{{ call?.appointmentId || '-' }}</strong>
+      <span>Visit ID</span>
+      <strong>{{ call?.VisitId || '-' }}</strong>
     </div>
 
     <div class="detail-row">
-      <span>Appointment Date</span>
-      <strong>{{ call?.appointmentDate | date:'dd MMM yyyy' }}</strong>
+      <span>Visit Date</span>
+      <strong>{{ call?.visitDate | date:'dd MMM yyyy' }}</strong>
     </div>
 
-    <div class="detail-row">
-      <span>Appointment Time</span>
-      <strong>{{ call?.appointmentTime || '-' }}</strong>
-    </div>
+    
 
     <div class="detail-row">
       <span>Consultation Duration</span>

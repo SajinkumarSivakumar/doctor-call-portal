@@ -1,23 +1,20 @@
 import { Component, OnInit } from '@angular/core';
 import { FirebaseService } from 'src/core/config/services/firebase.service';
 
-interface Appointment {
-  ApptDate: string;
-  ApptTime: string;
-  BookingDate: string;
-  BranchName: string;
-  ContactNo: string;
-  DoctorName: string;
-  EmailAddress: string;
-  FK_BranchId: number;
-  FK_ConsultantId: number;
-  FK_RegId: number;
-  IsCancelled: string;
-  IsPaid: string;
-  NationalID: string;
-  PK_AppointmentId: number;
+export interface PatientVisit {
+  PK_RegID: number;
+  RegID: number;
+  VisitId: number;
   PatientName: string;
-  Remarks: string;
+  MobileNo?: string;
+  DoctorName: string;
+  FK_ConsultantId: number;
+  VisitDate: string;
+  AgeYear?: number;
+  Sex?: string;
+  CityName?: string;
+  IsCancelled?: string;
+  visitKey?: string;
 }
 
 @Component({
@@ -27,10 +24,8 @@ interface Appointment {
 })
 export class MyAppointmentsComponent implements OnInit {
 
-  appointments: Appointment[] = [];
-
-  selectedAppointment: Appointment | null = null;
-
+  appointments: PatientVisit[] = [];
+  selectedAppointment: PatientVisit | null = null;
   activeCallId = '';
 
   showConsultationManagement = false;
@@ -44,102 +39,75 @@ export class MyAppointmentsComponent implements OnInit {
     this.appointments = [];
   }
 
-  addAppointmentToMyList(appointment: Appointment): void {
+  addAppointmentToMyList(visit: PatientVisit): void {
+    const visitKey = this.firebaseService.buildVisitKey(visit.RegID, visit.VisitId);
 
-    const alreadyExists = this.appointments.some(
-      item => item.PK_AppointmentId === appointment.PK_AppointmentId
-    );
-
-    if (alreadyExists) {
-      alert('This appointment is already added.');
+    if (this.appointments.some(item => item.visitKey === visitKey)) {
+      alert('This visit is already added.');
       return;
     }
 
-    this.appointments = [
-      ...this.appointments,
-      appointment
-    ];
-
+    this.appointments = [...this.appointments, { ...visit, visitKey }];
     this.showAppointmentsPopup = false;
-
-    
   }
 
-  // Check appointment cancellation correctly
   isAppointmentCancelled(status: any): boolean {
     return String(status || '').trim().toLowerCase() === 'yes';
   }
 
-  // Open consultation management
-  joinCall(appointment: Appointment): void {
-
-    if (this.isAppointmentCancelled(appointment.IsCancelled)) {
+  joinCall(visit: PatientVisit): void {
+    if (this.isAppointmentCancelled(visit.IsCancelled)) {
       return;
     }
 
-    this.selectedAppointment = appointment;
+    this.selectedAppointment = {
+      ...visit,
+      visitKey: this.firebaseService.buildVisitKey(visit.RegID, visit.VisitId)
+    };
     this.activeCallId = '';
-
     this.showConsultation = false;
     this.showConsultationManagement = true;
   }
 
-  // Doctor initiates call request
-  async startConsultation(appointment: Appointment): Promise<void> {
-
+  // Doctor -> Patient call request
+  async startConsultation(visit: PatientVisit): Promise<void> {
     if (this.isJoining) {
       return;
     }
 
-    const appointmentId = appointment?.PK_AppointmentId;
-    const doctorId = appointment?.FK_ConsultantId;
-    const patientId = appointment?.FK_RegId;
-
-    if (!appointmentId || !doctorId || !patientId) {
-      console.error('Required appointment details are missing:', appointment);
+    if (!visit?.RegID || !visit?.VisitId || !visit?.FK_ConsultantId) {
+      console.error('RegID / VisitId / Doctor ID missing:', visit);
+      alert('Reg ID, Visit ID or Doctor ID is missing.');
       return;
     }
 
     this.isJoining = true;
 
     try {
-
-      const callId =
-        await this.firebaseService.createDoctorCallRequest(appointment);
+      const callId = await this.firebaseService.createDoctorCallRequest(visit);
 
       this.activeCallId = callId;
-
-      sessionStorage.setItem(
-        'activeConsultationCallId',
-        callId
-      );
-
+      sessionStorage.setItem('activeConsultationCallId', callId);
       this.showConsultation = true;
 
     } catch (error) {
-
       console.error('Unable to send consultation request:', error);
       alert('Unable to send call request. Please try again.');
-
     } finally {
-
       this.isJoining = false;
     }
   }
-
-  // Close consultation management
 
   closeConsultationManagement(): void {
     this.showConsultationManagement = false;
     this.showConsultation = false;
   }
 
-
-  appointmentsData() {
+  appointmentsData(): void {
     this.showAppointmentsPopup = true;
   }
+
   closeAppointmentsPopup(): void {
     this.showAppointmentsPopup = false;
   }
-
 }

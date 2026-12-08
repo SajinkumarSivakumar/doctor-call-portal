@@ -18,56 +18,41 @@ export class DoctorPatientSampleDataComponent implements OnInit {
   ngOnInit(): void {
 
     this.appointmentForm = this.fb.group({
-
       PatientName: ['', Validators.required],
-      PK_AppointmentId: ['', Validators.required],
-      FK_RegId: ['', Validators.required],
+      RegID: ['', Validators.required],
+      VisitId: ['', Validators.required],
+      MobileNo: [''],
       DoctorName: ['', Validators.required],
       FK_ConsultantId: ['', Validators.required],
-      ApptDate: ['', Validators.required],
-      ApptTime: ['', Validators.required]
-
+      VisitDate: ['', Validators.required]
     });
 
   }
 
   addToList(): void {
-
     if (this.appointmentForm.invalid) {
       this.appointmentForm.markAllAsTouched();
       return;
     }
 
-    const formValue = this.appointmentForm.getRawValue();
+    const f = this.appointmentForm.getRawValue();
+    const regId = Number(f.RegID);
 
-    // Complete appointment object for MyAppointments and Join Call
-    const appointment = {
-
-      PatientName: formValue.PatientName,
-      PK_AppointmentId: Number(formValue.PK_AppointmentId),
-      FK_RegId: Number(formValue.FK_RegId),
-      DoctorName: formValue.DoctorName,
-      FK_ConsultantId: Number(formValue.FK_ConsultantId),
-
-      ApptDate: formValue.ApptDate + 'T00:00:00',
-      ApptTime: formValue.ApptTime + ':00',
-
-      BookingDate: new Date().toISOString(),
-      BranchName: '',
-      ContactNo: '',
-      EmailAddress: '',
-      FK_BranchId: 0,
-      IsCancelled: 'no',
-      IsPaid: 'no',
-      NationalID: '',
-      Remarks: ''
-
+    
+    const visit = {
+      PK_RegID: regId,
+      RegID: regId,
+      VisitId: Number(f.VisitId),
+      PatientName: f.PatientName,
+      MobileNo: f.MobileNo || '',
+      DoctorName: f.DoctorName,
+      FK_ConsultantId: Number(f.FK_ConsultantId),
+      VisitDate: f.VisitDate + 'T00:00:00',
+      IsCancelled: 'no'
     };
 
-    this.appointmentAdded.emit(appointment);
-
+    this.appointmentAdded.emit(visit);
     this.appointmentForm.reset();
-
   }
 
 }

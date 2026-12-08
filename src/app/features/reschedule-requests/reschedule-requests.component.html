@@ -1,4 +1,3 @@
-
 <div class="reschedule-requests-page">
 
   <!-- Page Header -->
@@ -13,7 +12,7 @@
       </div>
     </div>
 
-   
+
 
   </div>
 
@@ -73,9 +72,8 @@
 
             <!-- Appointment ID -->
             <td>
-              <span class="appointment-id">
-                #{{ request.appointmentId }}
-              </span>
+              <span class="appointment-id">#{{ request.VisitId }}</span>
+              <small style="display:block">Reg: {{ request.RegID }}</small>
             </td>
 
 
@@ -84,7 +82,7 @@
 
               <div class="person-cell">
 
-              
+
 
                 <div class="person-details">
 
@@ -92,7 +90,7 @@
                     {{ request.patientName || 'N/A' }}
                   </strong>
 
-                
+
 
                 </div>
 
@@ -110,7 +108,7 @@
                   {{ request.doctorName || 'N/A' }}
                 </strong>
 
-                
+
 
               </div>
 
@@ -156,9 +154,7 @@
             <!-- Request Status -->
             <td>
 
-              <span
-                class="status-badge"
-                [ngClass]="{
+              <span class="status-badge" [ngClass]="{
                   'pending': request.status === 'RESCHEDULE_REQUESTED',
                   'approved': request.status === 'RESCHEDULE_APPROVED',
                   'rejected': request.status === 'RESCHEDULE_REJECTED'
@@ -167,9 +163,9 @@
                 <span class="status-dot"></span>
 
                 {{ request.status === 'RESCHEDULE_REQUESTED' ? 'Pending' :
-                   request.status === 'RESCHEDULE_APPROVED' ? 'Approved' :
-                   request.status === 'RESCHEDULE_REJECTED' ? 'Rejected' :
-                   request.status }}
+                request.status === 'RESCHEDULE_APPROVED' ? 'Approved' :
+                request.status === 'RESCHEDULE_REJECTED' ? 'Rejected' :
+                request.status }}
 
               </span>
 
@@ -179,10 +175,7 @@
             <!-- Action -->
             <td>
 
-              <button
-                type="button"
-                class="view-button"
-                (click)="viewRequest(request)">
+              <button type="button" class="view-button" (click)="viewRequest(request)">
 
                 View Details
                 <span>→</span>
@@ -218,14 +211,9 @@
 <!-- RESCHEDULE REQUEST DETAILS MODAL       -->
 <!-- ====================================== -->
 
-<div
-  class="modal-overlay"
-  *ngIf="showDetailsModal && selectedRequest"
-  (click)="closeDetailsModal()">
+<div class="modal-overlay" *ngIf="showDetailsModal && selectedRequest" (click)="closeDetailsModal()">
 
-  <div
-    class="modal-container"
-    (click)="$event.stopPropagation()">
+  <div class="modal-container" (click)="$event.stopPropagation()">
 
 
     <!-- Modal Header -->
@@ -242,11 +230,7 @@
 
       </div>
 
-      <button
-        type="button"
-        class="modal-close"
-        [disabled]="isProcessing"
-        (click)="closeDetailsModal()">
+      <button type="button" class="modal-close" [disabled]="isProcessing" (click)="closeDetailsModal()">
 
         ✕
 
@@ -287,10 +271,8 @@
 
 
           <div class="information-item">
-            <span>Appointment ID</span>
-            <strong>
-              #{{ selectedRequest.appointmentId }}
-            </strong>
+            <span>Reg ID / Visit ID</span>
+            <strong>{{ selectedRequest.RegID }} / {{ selectedRequest.VisitId }}</strong>
           </div>
 
 
@@ -380,9 +362,7 @@
 
 
       <!-- Patient Reason -->
-      <section
-        class="reason-card patient-reason"
-        *ngIf="selectedRequest.patientReason">
+      <section class="reason-card patient-reason" *ngIf="selectedRequest.patientReason">
 
         <h3>Patient Reason</h3>
 
@@ -394,9 +374,7 @@
 
 
       <!-- Rejection Reason -->
-      <section
-        class="reason-card rejection-reason"
-        *ngIf="selectedRequest.rejectionReason">
+      <section class="reason-card rejection-reason" *ngIf="selectedRequest.rejectionReason">
 
         <h3>Rejection Reason</h3>
 
@@ -408,9 +386,7 @@
 
 
       <!-- Approved Information -->
-      <section
-        class="approval-card"
-        *ngIf="selectedRequest.status === 'RESCHEDULE_APPROVED'">
+      <section class="approval-card" *ngIf="selectedRequest.status === 'RESCHEDULE_APPROVED'">
 
         <span>✓</span>
 
@@ -431,37 +407,24 @@
     <!-- Modal Footer -->
     <div class="modal-footer">
 
-      <button
-        type="button"
-        class="btn-secondary"
-        [disabled]="isProcessing"
-        (click)="closeDetailsModal()">
+      <button type="button" class="btn-secondary" [disabled]="isProcessing" (click)="closeDetailsModal()">
 
         Close
 
       </button>
 
 
-      <ng-container
-        *ngIf="selectedRequest.status === 'RESCHEDULE_REQUESTED'">
+      <ng-container *ngIf="selectedRequest.status === 'RESCHEDULE_REQUESTED'">
 
 
-        <button
-          type="button"
-          class="btn-reject"
-          [disabled]="isProcessing"
-          (click)="openRejectDialog()">
+        <button type="button" class="btn-reject" [disabled]="isProcessing" (click)="openRejectDialog()">
 
           Reject
 
         </button>
 
 
-        <button
-          type="button"
-          class="btn-confirm"
-          [disabled]="isProcessing"
-          (click)="confirmReschedule()">
+        <button type="button" class="btn-confirm" [disabled]="isProcessing" (click)="confirmReschedule()">
 
           {{ isProcessing ? 'Processing...' : '✓ Confirm Reschedule' }}
 
@@ -481,9 +444,7 @@
 <!-- REJECTION REASON MODAL                 -->
 <!-- ====================================== -->
 
-<div
-  class="modal-overlay rejection-overlay"
-  *ngIf="showRejectDialog">
+<div class="modal-overlay rejection-overlay" *ngIf="showRejectDialog">
 
   <div class="rejection-modal">
 
@@ -501,11 +462,7 @@
 
       </div>
 
-      <button
-        type="button"
-        class="modal-close"
-        [disabled]="isProcessing"
-        (click)="closeRejectDialog()">
+      <button type="button" class="modal-close" [disabled]="isProcessing" (click)="closeRejectDialog()">
 
         ✕
 
@@ -522,12 +479,7 @@
         <span>*</span>
       </label>
 
-      <textarea
-        id="rejectionReason"
-        name="rejectionReason"
-        [(ngModel)]="rejectionReason"
-        rows="5"
-        maxlength="500"
+      <textarea id="rejectionReason" name="rejectionReason" [(ngModel)]="rejectionReason" rows="5" maxlength="500"
         placeholder="Enter the reason for rejecting this reschedule request...">
       </textarea>
 
@@ -541,21 +493,14 @@
     <!-- Footer -->
     <div class="modal-footer">
 
-      <button
-        type="button"
-        class="btn-secondary"
-        [disabled]="isProcessing"
-        (click)="closeRejectDialog()">
+      <button type="button" class="btn-secondary" [disabled]="isProcessing" (click)="closeRejectDialog()">
 
         Cancel
 
       </button>
 
 
-      <button
-        type="button"
-        class="btn-reject"
-        [disabled]="isProcessing || !rejectionReason.trim()"
+      <button type="button" class="btn-reject" [disabled]="isProcessing || !rejectionReason.trim()"
         (click)="confirmReject()">
 
         {{ isProcessing ? 'Processing...' : 'Confirm Reject' }}

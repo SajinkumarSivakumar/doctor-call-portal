@@ -1,4 +1,3 @@
-
 <div class="reschedule-container">
 
   <!-- PAGE HEADER -->
@@ -16,7 +15,7 @@
 
     <div class="appointment-badge">
       <span></span>
-      Appointment #{{ appointmentId }}
+      Visit #{{ visitId }}
     </div>
   </div>
 
@@ -53,7 +52,7 @@
 
         <div class="information-row">
           <div class="information-icon patient-icon">
-          👤
+            👤
           </div>
 
           <div>
@@ -66,12 +65,12 @@
 
         <div class="information-row">
           <div class="information-icon appointment-icon">
-           #
+            #
           </div>
 
           <div>
-            <span>Appointment ID</span>
-            <strong>{{ appointmentId }}</strong>
+            <span>Reg ID / Visit ID</span>
+            <strong>{{ regId }} / {{ visitId }}</strong>
           </div>
         </div>
 
@@ -86,14 +85,12 @@
 
           <div class="schedule-item">
             <div class="schedule-icon date-icon">
-             📅
+              📅
             </div>
 
             <div>
-              <span>Appointment Date</span>
-              <strong>
-                {{ currentDate ? (currentDate | date:'dd MMM yyyy') : '-' }}
-              </strong>
+              <span>Visit Date</span>
+              <strong>{{ currentDate ? (currentDate | date:'dd MMM yyyy') : '-' }}</strong>
             </div>
           </div>
 
@@ -103,8 +100,8 @@
             </div>
 
             <div>
-              <span>Appointment Time</span>
-              <strong>{{ currentTime }}</strong>
+             <span>Reg ID</span>
+             <strong>{{ regId || '-' }}</strong>
             </div>
           </div>
 
@@ -134,7 +131,7 @@
         <div class="new-card-header">
 
           <div class="new-card-icon">
-           📅
+            📅
           </div>
 
           <div>
@@ -153,11 +150,7 @@
             Select New Date <span>*</span>
           </label>
 
-          <input
-            id="newAppointmentDate"
-            type="date"
-            [min]="minDate"
-            [(ngModel)]="newAppointmentDate">
+          <input id="newAppointmentDate" type="date" [min]="minDate" [(ngModel)]="newAppointmentDate">
 
           <small>Choose your preferred appointment date</small>
 
@@ -170,10 +163,7 @@
             Select New Time <span>*</span>
           </label>
 
-          <input
-            id="newAppointmentTime"
-            type="time"
-            [(ngModel)]="newAppointmentTime">
+          <input id="newAppointmentTime" type="time" [(ngModel)]="newAppointmentTime">
 
           <small>Choose your preferred consultation time</small>
 
@@ -194,18 +184,11 @@
         <!-- ACTION BUTTONS -->
         <div class="form-actions">
 
-          <button
-            type="button"
-            class="back-btn"
-            (click)="closeReschedule()"
-            [disabled]="isSubmitting">
+          <button type="button" class="back-btn" (click)="closeReschedule()" [disabled]="isSubmitting">
             Cancel
           </button>
 
-          <button
-            type="button"
-            class="submit-btn"
-            (click)="submitRescheduleRequest()"
+          <button type="button" class="submit-btn" (click)="submitRescheduleRequest()"
             [disabled]="!newAppointmentDate || !newAppointmentTime || isSubmitting">
 
             {{ isSubmitting ? 'Submitting...' : 'Submit Request' }}
