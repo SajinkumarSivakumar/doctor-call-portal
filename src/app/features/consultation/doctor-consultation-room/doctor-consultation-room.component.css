@@ -4,26 +4,26 @@
 
 :host {
   display: block;
-  min-height: 100vh;
-  font-family: Arial, Helvetica, sans-serif;
+  --bg: #0b1220;
+  --surface: #121a2b;
+  --surface-2: #1a2438;
+  --surface-3: #243049;
+  --border: rgba(148, 163, 184, 0.14);
+  --text: #f1f5f9;
+  --muted: #94a3b8;
+  --primary: #3b82f6;
+  --primary-dark: #2563eb;
+  --danger: #ef4444;
+  --danger-dark: #dc2626;
+  --warning: #f59e0b;
+  --success: #22c55e;
+  font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, Roboto, Arial, sans-serif;
 }
 
-* {
+*,
+*::before,
+*::after {
   box-sizing: border-box;
-}
-
-/* =====================================
-   ACTIVE CONSULTATION ROOM
-===================================== */
-
-.consultation-room {
-  width: 100%;
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
-  background: #101318;
-  color: #ffffff;
-  padding: 24px;
 }
 
 .hidden-room {
@@ -31,54 +31,215 @@
 }
 
 /* =====================================
-   CONSULTATION LAYOUT
+   ROOM + LAYOUT
 ===================================== */
 
+.consultation-room {
+  width: 100%;
+  height: 100vh;
+  padding: 16px;
+  background: var(--bg);
+  color: var(--text);
+  overflow: hidden;
+}
+
 .consultation-layout {
-  display: flex;
-  align-items: stretch;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 16px;
   width: 100%;
-  min-height: calc(100vh - 48px);
+  height: 100%;
+  min-height: 0;
+}
+
+.consultation-layout.chat-open {
+  grid-template-columns: minmax(0, 1fr) 360px;
 }
 
 .video-section {
   display: flex;
-  flex: 1;
   flex-direction: column;
+  gap: 12px;
   min-width: 0;
   min-height: 0;
+  height: 100%;
 }
 
 /* =====================================
-   RESPONSIVE VIDEO LAYOUT
+   HEADER
 ===================================== */
 
+.room-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 10px 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+}
+
+.room-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.room-avatar {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #3b82f6, #6366f1);
+  color: #fff;
+  font-size: 17px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.room-title-text {
+  min-width: 0;
+}
+
+.room-title-text h3 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.room-title-text p {
+  margin: 2px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.dot-sep {
+  margin: 0 6px;
+  opacity: 0.6;
+}
+
+.room-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.status-pill,
+.rec-pill,
+.duration-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+  flex-shrink: 0;
+}
+
+.status-pill.connected {
+  background: rgba(34, 197, 94, 0.12);
+  color: #4ade80;
+}
+
+.status-pill.poor {
+  background: rgba(245, 158, 11, 0.14);
+  color: #fbbf24;
+}
+
+.status-pill.reconnecting {
+  background: rgba(239, 68, 68, 0.12);
+  color: #f87171;
+}
+
+.status-pill.reconnecting .status-dot,
+.status-pill.poor .status-dot {
+  animation: pulse 1.2s infinite;
+}
+
+.rec-pill {
+  background: rgba(239, 68, 68, 0.14);
+  color: #fca5a5;
+  font-variant-numeric: tabular-nums;
+}
+
+.rec-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--danger);
+  animation: pulse 1s infinite;
+}
+
+.duration-pill {
+  background: var(--surface-2);
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.duration-pill i {
+  color: var(--primary);
+}
+
+.icon-btn {
+  width: 34px;
+  height: 34px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface-2);
+  color: var(--text);
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.icon-btn:hover {
+  background: var(--surface-3);
+}
+
+/* =====================================
+   VIDEO STAGE
+===================================== */
 
 .video-grid {
   position: relative;
-  display: block;
   flex: 1;
-  width: 100%;
-  min-height: 600px;
-  padding: 12px;
+  min-height: 0;
+  padding: 10px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 18px;
   overflow: hidden;
-  background: #1c222b;
-  border: 1px solid #303946;
-  border-radius: 16px;
 }
 
-/* Common video container */
 .video-container {
   position: relative;
   width: 100%;
   height: 100%;
-  min-width: 0;
-  min-height: 0;
   overflow: hidden;
-  background: #252c37;
-  border: 1px solid #475569;
-  border-radius: 12px;
+  background: #0f1626;
+  border-radius: 14px;
 }
 
 .video-container video {
@@ -86,178 +247,342 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  background: #252c37;
+  background: #0f1626;
 }
 
-.video-container span {
+.tile-label {
   position: absolute;
   left: 12px;
   bottom: 12px;
-  z-index: 2;
-  padding: 8px 12px;
-  border-radius: 6px;
-  background: rgba(0, 0, 0, 0.75);
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: calc(100% - 24px);
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.7);
+  backdrop-filter: blur(6px);
   color: #fff;
   font-size: 13px;
   font-weight: 600;
-  max-width: calc(100% - 24px);
-  overflow-wrap: anywhere;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-/* No invited doctor: Patient fills the video area */
+.tile-label.small {
+  left: 8px;
+  bottom: 8px;
+  padding: 4px 10px;
+  font-size: 11px;
+}
+
+.tile-label .fa-microphone-slash {
+  color: #f87171;
+}
+
+/* Patient fills the stage */
 .patient-video {
-  width: 100%;
   height: 100%;
-  min-height: 500px;
-  position: relative;
 }
 
-/* Main doctor stays in a floating preview */
+/* Doctor self preview floats */
 .main-doctor-video {
   position: absolute;
-  top: 24px;
-  right: 24px;
+  top: 22px;
+  right: 22px;
   z-index: 5;
-  width: 260px;
-  height: 170px;
-  border: 2px solid #64748b;
-  border-radius: 12px;
+  width: 220px;
+  height: 140px;
+  border: 2px solid rgba(255, 255, 255, 0.18);
+  border-radius: 14px;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
 }
 
-/* When an invited doctor joins: Patient left, invited doctor right */
-.video-grid.has-invited-doctor {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  grid-template-rows: repeat(2, minmax(0, 1fr));
-  gap: 10px;
-  min-height: 600px;
+.main-doctor-video video {
+  transform: scaleX(-1);
 }
 
-
-
-
-.video-grid.has-invited-doctor .patient-video,
-.video-grid.has-invited-doctor .main-doctor-video,
-.video-grid.has-invited-doctor .invited-doctor-video {
-  position: relative;
-  inset: auto;
-  width: 100%;
-  height: 100%;
-  min-height: 0;
-  grid-column: auto;
-  grid-row: auto;
-  border: 1px solid #475569;
-  border-radius: 12px;
-}
-
-.video-container video {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-/* =====================================
-   VIDEO LAYOUT RESPONSIVE
-===================================== */
-
-@media (max-width: 1000px) {
-  .main-doctor-video {
-    width: 210px;
-    height: 145px;
-  }
-}
-
-@media (max-width: 768px) {
-  .main-doctor-video {
-    width: 140px;
-    height: 100px;
-    top: 15px;
-    right: 15px;
-  }
-
-  .video-grid.has-invited-doctor {
-    min-height: 450px;
-    gap: 6px;
-  }
-}
-
-@media (max-width: 420px) {
-  .main-doctor-video {
-    width: 115px;
-    height: 85px;
-  }
-}
-
-/* =====================================
-   CALL CONTROLS
-===================================== */
-
-.call-controls {
+/* Camera off avatar */
+.camera-off {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
   display: flex;
   align-items: center;
   justify-content: center;
+  background: var(--surface-2);
+}
+
+.camera-off span {
+  width: 52px;
+  height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #3b82f6, #6366f1);
+  color: #fff;
+  font-size: 22px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+/* Waiting overlay */
+.video-waiting {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
   gap: 14px;
-  padding: 24px 12px 8px;
+  background: rgba(11, 18, 32, 0.72);
+  color: var(--muted);
+  font-size: 14px;
+  text-align: center;
+  padding: 20px;
+}
+
+.video-waiting p {
+  margin: 0;
+}
+
+.spinner {
+  width: 36px;
+  height: 36px;
+  border: 3px solid rgba(148, 163, 184, 0.25);
+  border-top-color: var(--primary);
+  border-radius: 50%;
+  animation: spin 0.9s linear infinite;
+}
+
+.spinner.dark {
+  width: 22px;
+  height: 22px;
+  border-width: 2px;
+  border-color: #e2e8f0;
+  border-top-color: var(--primary-dark);
+}
+
+/* Hold banner */
+.hold-banner {
+  position: absolute;
+  top: 22px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 6;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: calc(100% - 40px);
+  padding: 9px 16px;
+  border-radius: 999px;
+  background: rgba(245, 158, 11, 0.95);
+  color: #1c1917;
+  font-size: 13px;
+  font-weight: 600;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+}
+
+/* Invited doctors: grid layout */
+.video-grid.has-invited-doctor {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: minmax(0, 1fr);
+  gap: 10px;
+}
+
+.video-grid.has-invited-doctor .main-doctor-video {
+  position: relative;
+  top: auto;
+  right: auto;
+  width: 100%;
+  height: 100%;
+  border: none;
+  box-shadow: none;
+}
+
+/* Doctors left */
+.left-doctors {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.left-doctor-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(239, 68, 68, 0.12);
+  color: #fca5a5;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* =====================================
+   CONTROL BAR
+===================================== */
+
+.control-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 12px 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+}
+
+.control-group {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 6px;
   flex-wrap: wrap;
 }
 
-.call-controls button {
-  min-width: 125px;
-  padding: 13px 20px;
+.ctrl-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  min-width: 64px;
+  padding: 2px 4px;
   border: none;
-  border-radius: 9px;
-  background: #303946;
-  color: #ffffff;
-  font-size: 14px;
-  font-weight: 600;
+  background: transparent;
+  color: var(--text);
   cursor: pointer;
-  transition: background 0.2s ease, transform 0.2s ease;
 }
 
-.call-controls button:hover {
-  background: #465365;
+.ctrl-icon {
+  position: relative;
+  width: 48px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--surface-3);
+  color: #e2e8f0;
+  font-size: 18px;
+  transition: background 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease;
+}
+
+.ctrl-label {
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.ctrl-btn:hover:not(:disabled) .ctrl-icon {
+  background: #2f3d5c;
   transform: translateY(-2px);
 }
 
-.call-controls button:focus-visible {
-  outline: 2px solid #60a5fa;
+.ctrl-btn:focus-visible .ctrl-icon {
+  outline: 2px solid var(--primary);
   outline-offset: 3px;
 }
 
-/* =====================================
-   END CALL BUTTON
-===================================== */
-
-.call-controls button.end-call,
-.call-controls .end-call-button {
-  background: #dc3545;
+.ctrl-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.4;
 }
 
-.call-controls button.end-call:hover,
-.call-controls .end-call-button:hover {
-  background: #b91c1c;
+/* States */
+.ctrl-btn.is-off .ctrl-icon {
+  background: rgba(239, 68, 68, 0.18);
+  color: #f87171;
 }
 
-/* =====================================
-   CHAT TOGGLE BUTTON
-===================================== */
+.ctrl-btn.is-off .ctrl-label {
+  color: #f87171;
+}
 
-.call-controls button.chat-toggle-btn {
-  display: inline-flex;
+.ctrl-btn.is-active .ctrl-icon {
+  background: var(--primary);
+  color: #fff;
+  box-shadow: 0 6px 18px rgba(59, 130, 246, 0.4);
+}
+
+.ctrl-btn.is-active .ctrl-label {
+  color: #93c5fd;
+}
+
+.ctrl-btn.is-warning .ctrl-icon {
+  background: var(--warning);
+  color: #1c1917;
+  box-shadow: 0 6px 18px rgba(245, 158, 11, 0.35);
+}
+
+.ctrl-btn.is-warning .ctrl-label {
+  color: #fbbf24;
+}
+
+
+
+.ctrl-btn.is-recording .ctrl-icon {
+  background: var(--danger);
+  color: #fff;
+  animation: recGlow 1.6s infinite;
+}
+
+.ctrl-btn.is-recording .ctrl-label {
+  color: #fca5a5;
+}
+
+
+
+/* Chat unread badge */
+.ctrl-badge {
+  position: absolute;
+  top: -3px;
+  right: -3px;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  display: flex;
   align-items: center;
   justify-content: center;
-  gap: 9px;
-  min-width: 125px;
-  background: #2563eb;
-  color: #ffffff;
+  border: 2px solid var(--surface);
+  border-radius: 999px;
+  background: var(--danger);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 700;
 }
 
-.call-controls button.chat-toggle-btn:hover {
-  background: #1d4ed8;
+/* End call */
+.end-call-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  height: 48px;
+  padding: 0 22px;
+  border: none;
+  border-radius: 999px;
+  background: var(--danger);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 8px 20px rgba(239, 68, 68, 0.35);
+  transition: background 0.2s ease, transform 0.15s ease;
 }
 
-.call-controls button.chat-toggle-btn i {
-  font-size: 16px;
+
+
+.end-call-btn:hover {
+  background: var(--danger-dark);
+  transform: translateY(-2px);
 }
 
 /* =====================================
@@ -266,17 +591,14 @@
 
 .chat-section {
   display: flex;
-  flex-shrink: 0;
-  width: 350px;
-  min-width: 320px;
-  height: min(680px, calc(100vh - 48px));
-  max-height: 100%;
+  min-width: 0;
+  height: 100%;
+  min-height: 0;
   overflow: hidden;
-  border: 1px solid #303f56;
-  border-radius: 15px;
-  background: #172438;
-  box-shadow: 0 10px 35px rgba(0, 0, 0, 0.3);
-  animation: chatSlideIn 0.25s ease;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  animation: slideIn 0.25s ease;
 }
 
 .chat-section app-consultation-chat {
@@ -286,831 +608,125 @@
   min-height: 0;
 }
 
-@keyframes chatSlideIn {
-  from {
-    opacity: 0;
-    transform: translateX(15px);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateX(0);
-  }
-}
-
 /* =====================================
-   CONSULTATION COMPLETED SCREEN
+   FULL SCREEN
 ===================================== */
 
-.consultation-completed {
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 30px 20px;
-  background: #101318;
-  color: #ffffff;
-  text-align: center;
-}
-
-/* Success Icon */
-
-.success-icon {
-  width: 76px;
-  height: 76px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: rgba(34, 197, 94, 0.15);
-  border: 2px solid #22c55e;
-  border-radius: 50%;
-  color: #4ade80;
-  font-size: 42px;
-  font-weight: 600;
-  margin-bottom: 24px;
-}
-
-/* Completed Heading */
-
-.consultation-completed h2 {
-  font-size: 28px;
-  font-weight: 700;
-  margin: 0 0 12px;
-  color: #ffffff;
-}
-
-.completed-message {
-  color: #9ca3af;
-  font-size: 15px;
-  line-height: 1.6;
-  margin: 0;
-}
-
-/* Consultation Details Card */
-
-.consultation-details {
-  width: 100%;
-  max-width: 440px;
-  padding: 22px 24px;
-  margin-top: 28px;
-  background: #1c222b;
-  border: 1px solid #303946;
-  border-radius: 14px;
-  text-align: left;
-  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.2);
-}
-
-/* Details Rows */
-
-.detail-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 20px;
-  padding: 16px 0;
-  border-bottom: 1px solid #303946;
-  font-size: 14px;
-}
-
-.detail-row:first-child {
-  padding-top: 0;
-}
-
-.detail-row:last-child {
-  padding-bottom: 0;
-  border-bottom: none;
-}
-
-.detail-row span {
-  color: #9ca3af;
-}
-
-.detail-row strong {
-  color: #ffffff;
-  font-weight: 600;
-  text-align: right;
-  overflow-wrap: anywhere;
-}
-
-/* Completed Status */
-
-.detail-row .completed-status {
-  color: #4ade80;
-}
-
-/* Thank You Message */
-
-.thank-you {
-  margin-top: 26px;
-  color: #9ca3af;
-  font-size: 14px;
-}
-
-/* =====================================
-   TABLET RESPONSIVE
-===================================== */
-
-@media (max-width: 1000px) {
-
-  .consultation-layout {
-    gap: 12px;
-  }
-
-  .chat-section {
-    width: 310px;
-    min-width: 290px;
-  }
-}
-
-/* =====================================
-   MOBILE RESPONSIVE
-===================================== */
-
-@media (max-width: 768px) {
-
-  .consultation-room {
-    padding: 12px;
-  }
-
-  .consultation-layout {
-    flex-direction: column;
-    min-height: calc(100vh - 24px);
-  }
-
-  .video-section {
-    width: 100%;
-  }
-
-  .video-grid {
-    min-height: 400px;
-  }
-
-  .video-container {
-    min-height: 400px;
-  }
-
-  .video-container span {
-    left: 8px;
-    bottom: 8px;
-    padding: 6px 9px;
-    font-size: 11px;
-  }
-
-  .call-controls {
-    gap: 8px;
-    padding-top: 16px;
-    flex-wrap: wrap;
-  }
-
-  .call-controls button {
-    min-width: 95px;
-    padding: 12px 10px;
-    font-size: 12px;
-  }
-
-  .chat-section {
-    width: 100%;
-    min-width: 0;
-    height: 450px;
-    max-height: none;
-  }
-
-  .consultation-completed {
-    padding: 24px 16px;
-  }
-
-  .consultation-completed h2 {
-    font-size: 24px;
-  }
-
-  .consultation-details {
-    padding: 18px;
-  }
-
-}
-
-/* =====================================
-   SMALL MOBILE
-===================================== */
-
-@media (max-width: 420px) {
-  .call-controls button {
-    min-width: 85px;
-    padding: 11px 8px;
-  }
-
-  .call-controls button.chat-toggle-btn {
-    min-width: 85px;
-  }
-
-  .detail-row {
-    gap: 12px;
-    font-size: 13px;
-  }
-
-  .success-icon {
-    width: 64px;
-    height: 64px;
-    font-size: 34px;
-  }
-
-  .consultation-completed h2 {
-    font-size: 21px;
-  }
-
-}
-
-/* Back to Incoming Button */
-
-.back-to-incoming {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-
-  padding: 11px 18px;
-  margin-bottom: 24px;
-
-  background: #2563eb;
-  color: #ffffff;
-
-  border: 1px solid #2563eb;
-  border-radius: 10px;
-
-  font-size: 14px;
-  font-weight: 600;
-
-  cursor: pointer;
-
-  transition: all 0.25s ease;
-  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.18);
-}
-
-.back-to-incoming:hover {
-  background: #1d4ed8;
-  border-color: #1d4ed8;
-  transform: translateY(-2px);
-  box-shadow: 0 6px 16px rgba(37, 99, 235, 0.25);
-}
-
-.back-to-incoming:active {
-  transform: scale(0.97);
-}
-
-.back-icon {
-  width: 24px;
-  height: 24px;
-
-  display: flex;
-  align-items: center;
-  justify-content: center;
-
-  background: rgba(255, 255, 255, 0.18);
-  border-radius: 7px;
-
-  font-size: 19px;
-  line-height: 1;
-}
-
-.back-text {
-  white-space: nowrap;
-}
-
-@media (max-width: 480px) {
-  .back-to-incoming {
-    width: 100%;
-    padding: 12px;
-    font-size: 13px;
-  }
-}
-
-.hold-btn {
-  background: #d97706 !important;
-  color: #fff;
-}
-
-.hold-btn:hover {
-  background: #b45309 !important;
-}
-
-.hold-btn:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-.hold-notification {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  padding: 12px;
-  margin-bottom: 12px;
-  background: #78350f;
-  color: #fef3c7;
-  border-radius: 8px;
-}
-
-/* Screen Share Button */
-.screen-share-btn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  padding: 11px 18px;
-  border: none;
-  border-radius: 8px;
-  background: #2563eb;
-  color: #ffffff;
-  font-size: 14px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.3s ease;
-}
-
-.screen-share-btn:hover:not(:disabled) {
-  background: #1d4ed8;
-  transform: translateY(-1px);
-}
-
-.screen-share-btn:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-.screen-share-btn.sharing-active {
-  background: #dc2626;
-}
-
-.screen-share-btn.sharing-active:hover:not(:disabled) {
-  background: #b91c1c;
-}
-
-.screen-share-btn .share-icon {
-  font-size: 17px;
-}
-
-/* Mobile Responsive */
-@media (max-width: 600px) {
-  .screen-share-btn {
-    padding: 9px 12px;
-    font-size: 12px;
-  }
-}
-
-
-.recording-controls {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  flex-wrap: wrap;
-  margin: 12px 0;
-}
-
-.btn-record,
-.btn-stop-record {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  padding: 10px 18px;
-  border: none;
-  border-radius: 8px;
-  color: #fff;
-  font-size: 14px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background 0.2s ease;
-}
-
-.btn-record {
-  background: #dc3545;
-}
-
-.btn-record:hover:not(:disabled) {
-  background: #b02a37;
-}
-
-.btn-stop-record {
-  background: #343a40;
-}
-
-.btn-stop-record:hover {
-  background: #212529;
-}
-
-.btn-record:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-.record-dot,
-.live-dot {
-  width: 9px;
-  height: 9px;
-  background: #fff;
-  border-radius: 50%;
-}
-
-.live-dot {
-  background: #dc3545;
-  animation: recordingPulse 1s infinite;
-}
-
-.stop-square {
-  width: 10px;
-  height: 10px;
-  background: #fff;
-  border-radius: 2px;
-}
-
-.recording-status {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  color: #dc3545;
-  font-size: 13px;
-  font-weight: 600;
-}
-
-@keyframes recordingPulse {
-  50% {
-    opacity: 0.3;
-  }
-}
-
-@media (max-width: 576px) {
-  .recording-controls {
-    gap: 8px;
-  }
-
-  .btn-record,
-  .btn-stop-record {
-    padding: 9px 12px;
-    font-size: 12px;
-  }
-}
-
-.chat-toggle-btn {
-  position: relative;
-}
-
-.chat-unread-badge {
-  position: absolute;
-  top: -8px;
-  right: -8px;
-  min-width: 20px;
-  height: 20px;
-  padding: 0 5px;
-  border-radius: 50%;
-  background: #e53935;
-  color: #fff;
-  font-size: 11px;
-  font-weight: 600;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-
-/* Call Duration */
-.call-duration {
-  display: inline-flex;
-  align-items: center;
-  gap: 9px;
-  padding: 10px 18px;
-  background: #eaf2ff;
-  border: 1px solid #c7dcff;
-  border-radius: 10px;
-  color: #2563eb;
-  font-size: 14px;
-  font-weight: 500;
-  margin: 8px;
-}
-
-.call-duration i {
-  font-size: 17px;
-}
-
-.call-duration strong {
-  color: #1e40af;
-  font-size: 16px;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-}
-
-/* Completed Duration */
-.duration-value {
-  color: #2563eb;
-  font-size: 16px;
-  font-variant-numeric: tabular-nums;
-}
-
-/* Mobile Responsive */
-@media (max-width: 600px) {
-  .call-duration {
-    padding: 8px 12px;
-    font-size: 12px;
-    margin: 5px;
-  }
-
-  .call-duration strong {
-    font-size: 14px;
-  }
-}
-
-
-.connection-status {
-  position: absolute;
-  top: 15px;
-  left: 15px;
-  z-index: 20;
-
-  display: inline-flex !important;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-
-  width: fit-content !important;
-  height: auto !important;
-  padding: 7px 12px;
-
-  border-radius: 20px;
-  font-size: 12px;
-  font-weight: 600;
-  white-space: nowrap;
-  box-sizing: border-box;
-}
-
-.connection-status.connected {
-  background: #e8f8ee !important;
-  color: #16803c !important;
-  border: 1px solid #a9e5bd;
-}
-
-.connection-status.connected .connection-dot {
-  width: 8px;
-  height: 8px;
-  background: #22c55e;
-  border-radius: 50%;
-  display: inline-block;
-  flex-shrink: 0;
-}
-
-.connection-status.reconnecting {
-  display: inline-flex !important;
-  align-items: center;
-  gap: 8px;
-
-  padding: 8px 13px;
-  border-radius: 20px;
-
-  background: rgba(254, 236, 236, 0.96) !important;
-  color: #dc2626 !important;
-  border: 1px solid #f5b5b5;
-
-  font-size: 12px;
-  font-weight: 600;
-
-  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.18);
-}
-
-.connection-status.reconnecting .connection-dot {
-  width: 8px;
-  height: 8px;
-  background: #ef4444;
-  border-radius: 50%;
-  flex-shrink: 0;
-  animation: reconnectPulse 1s infinite;
-}
-
-@keyframes reconnectPulse {
-
-  0%,
-  100% {
-    opacity: 1;
-    transform: scale(1);
-  }
-
-  50% {
-    opacity: 0.4;
-    transform: scale(0.75);
-  }
-}
-
-.video-section {
-  position: relative;
-}
-
-.fullscreen-btn {
-  position: absolute;
-  top: 12px;
-  right: 12px;
-  z-index: 50;
-  width: 40px;
-  height: 40px;
-  border: none;
-  border-radius: 8px;
-  background: #2563eb;
-  color: #fff;
-  font-size: 26px;
-  cursor: pointer;
-}
-
-.fullscreen-btn:hover {
-  background: #1d4ed8;
-}
-
-/* Full Screen Consultation */
 .consultation-room.fullscreen-room {
-  position: fixed !important;
+  position: fixed;
   inset: 0;
+  z-index: 99999;
   width: 100vw;
   height: 100vh;
-  max-width: none;
-  margin: 0;
-  padding: 15px;
-  background: #101318;
-  z-index: 99999;
-  overflow: auto;
-  box-sizing: border-box;
+  padding: 14px;
 }
 
-.fullscreen-room .consultation-layout {
-  display: flex;
-  flex-direction: column;
-  width: 100%;
-  height: 100%;
-  gap: 10px;
-}
-
-.fullscreen-room .video-section {
-  width: 100%;
-  height: 100%;
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-}
-
-.fullscreen-room .video-grid {
-  flex: 1;
-  min-height: 0;
-}
-
-.fullscreen-room .video-container {
-  min-height: 0;
-}
-
-.fullscreen-room .call-controls {
-  flex-shrink: 0;
-}
-
-.back-fullscreen-btn {
-  position: absolute;
-  top: 12px;
-  right: 60px;
-  z-index: 100;
-  padding: 10px 18px;
-  border: none;
-  border-radius: 8px;
-  background: #334155;
-  color: white;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.back-fullscreen-btn:hover {
-  background: #475569;
-}
-
-.video-section {
-  position: relative;
-}
-
-.fullscreen-btn {
-  position: absolute;
-  top: 12px;
-  right: 12px;
-  z-index: 1000;
-  width: 40px;
-  height: 40px;
-  border: none;
-  border-radius: 8px;
-  background: #2563eb;
-  color: #fff;
-  font-size: 26px;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.fullscreen-btn:hover {
-  background: #1d4ed8;
-}
-
-.back-fullscreen-btn {
-  position: absolute;
-  top: 12px;
-  right: 12px;
-  z-index: 1000;
-  padding: 10px 18px;
-  border: none;
-  border-radius: 8px;
-  background: #334155;
-  color: white;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.add-doctor-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  padding: 12px 20px;
-  border: 1px solid #475569;
-  border-radius: 9px;
-  background: #334155;
-  color: #ffffff;
-  font-size: 14px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.2s ease;
-}
-
-.add-doctor-btn:hover:not(:disabled) {
-  background: #2563eb;
-  border-color: #2563eb;
-  transform: translateY(-1px);
-}
-
-.add-doctor-btn:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
+/* =====================================
+   ADD DOCTOR MODAL
+===================================== */
 
 .add-doctor-overlay {
   position: fixed;
   inset: 0;
   z-index: 100000;
-  background: rgba(0, 0, 0, 0.65);
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 15px;
+  padding: 16px;
+  background: rgba(2, 6, 23, 0.65);
+  backdrop-filter: blur(4px);
+  animation: fadeIn 0.2s ease;
 }
 
 .add-doctor-modal {
   width: 100%;
-  max-width: 600px;
+  max-width: 560px;
   max-height: 85vh;
-  background: #fff;
-  border-radius: 16px;
+  display: flex;
+  flex-direction: column;
   overflow: hidden;
-  box-shadow: 0 15px 50px rgba(0, 0, 0, 0.25);
+  background: #fff;
+  border-radius: 20px;
+  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.35);
+  animation: popIn 0.22s ease;
 }
 
 .add-doctor-header {
   display: flex;
+  align-items: flex-start;
   justify-content: space-between;
-  align-items: center;
-  padding: 18px 22px;
-  border-bottom: 1px solid #e5e7eb;
+  gap: 12px;
+  padding: 20px 22px 16px;
+  border-bottom: 1px solid #eef2f7;
 }
 
 .add-doctor-header h3 {
   margin: 0;
+  color: #0f172a;
   font-size: 18px;
-  color: #172554;
+  font-weight: 700;
 }
 
-.add-doctor-header button {
+.add-doctor-header p {
+  margin: 4px 0 0;
+  color: #64748b;
+  font-size: 13px;
+}
+
+.modal-close {
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
   border: none;
+  border-radius: 10px;
   background: #f1f5f9;
-  border-radius: 8px;
-  padding: 9px 12px;
+  color: #475569;
   cursor: pointer;
 }
 
+.modal-close:hover {
+  background: #e2e8f0;
+}
+
 .add-doctor-body {
-  padding: 18px;
-  max-height: 65vh;
+  padding: 10px 22px 20px;
   overflow-y: auto;
+}
+
+.doctor-state {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 28px 10px;
+  color: #64748b;
+  font-size: 14px;
+}
+
+.doctor-state.error {
+  color: var(--danger-dark);
 }
 
 .doctor-item {
   display: flex;
   align-items: center;
   gap: 14px;
-  padding: 13px 0;
-  border-bottom: 1px solid #e5e7eb;
+  padding: 12px;
+  margin-top: 8px;
+  border: 1px solid #eef2f7;
+  border-radius: 14px;
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.doctor-item:hover {
+  border-color: #c7d7fe;
+  background: #f8faff;
 }
 
 .doctor-image {
-  width: 55px;
-  height: 55px;
+  width: 50px;
+  height: 50px;
+  flex-shrink: 0;
   border-radius: 50%;
   object-fit: cover;
   background: #f1f5f9;
@@ -1120,281 +736,376 @@
   flex: 1;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 3px;
   min-width: 0;
 }
 
 .doctor-info strong {
-  color: #1e293b;
-}
-
-.doctor-info span,
-.doctor-info small {
-  color: #64748b;
-  font-size: 12px;
-}
-
-.invite-doctor-btn {
-  padding: 8px 15px;
-  background: #2563eb;
-  color: white;
-  border: none;
-  border-radius: 7px;
-  cursor: pointer;
-}
-
-.doctor-loading,
-.doctor-error {
-  padding: 20px;
-  text-align: center;
-}
-
-/* Doctors who left the consultation */
-.left-doctors {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  margin: 12px 0;
-  padding: 12px 16px;
-  background: #fff5f5;
-  border: 1px solid #fecaca;
-  border-radius: 10px;
-}
-
-.left-doctor-item {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 10px 14px;
-  background: #ffffff;
-  border: 1px solid #fee2e2;
-  border-radius: 8px;
-  color: #334155;
+  color: #0f172a;
   font-size: 14px;
+}
+
+.doctor-info span {
+  color: var(--primary-dark);
+  font-size: 12px;
   font-weight: 600;
 }
 
-.left-status {
+.doctor-info small {
+  color: #64748b;
+  font-size: 12px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.invite-doctor-btn {
   display: inline-flex;
   align-items: center;
-  padding: 5px 12px;
-  background: #fee2e2;
-  color: #dc2626;
-  border-radius: 20px;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.5px;
+  gap: 7px;
+  flex-shrink: 0;
+  padding: 9px 16px;
+  border: none;
+  border-radius: 999px;
+  background: var(--primary-dark);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease;
 }
 
-
-/* =====================================
-   CONSULTATION LAYOUT FIX
-===================================== */
-
-.consultation-room {
-  height: 100vh;
-  min-height: 0;
-  padding: 16px;
-  overflow: hidden;
+.invite-doctor-btn:hover:not(:disabled) {
+  background: #1d4ed8;
 }
 
-.consultation-layout {
-  display: flex;
-  align-items: stretch;
-  gap: 16px;
-  width: 100%;
-  height: 100%;
-  min-height: 0;
-}
-
-.video-section {
-  flex: 1;
-  min-width: 0;
-  min-height: 0;
-  height: 100%;
-  display: flex;
-  flex-direction: column;
-}
-
-.video-grid {
-  flex: 1;
-  min-height: 0;
-  height: auto;
-}
-
-/* Chat panel */
-.chat-section {
-  flex: 0 0 350px;
-  width: 350px;
-  min-width: 320px;
-  height: 100%;
-  min-height: 0;
-  max-height: 100%;
-  overflow: hidden;
+.invite-doctor-btn.invited,
+.invite-doctor-btn:disabled {
+  background: #dcfce7;
+  color: #15803d;
+  cursor: default;
 }
 
 /* =====================================
-   CALL BUTTONS UI
+   CONSULTATION COMPLETED
 ===================================== */
 
-.call-controls {
+.consultation-completed {
+  min-height: 100vh;
   display: flex;
   align-items: center;
   justify-content: center;
-  flex-wrap: wrap;
-  gap: 10px;
-  padding: 14px 8px 8px;
-  flex-shrink: 0;
+  padding: 30px 16px;
+  background: radial-gradient(circle at top, #15213a 0%, var(--bg) 60%);
+  color: var(--text);
 }
 
-.call-controls button {
-  min-width: 125px;
-  padding: 12px 14px;
-  border-radius: 9px;
-  font-size: 13px;
-  white-space: nowrap;
+.completed-card {
+  width: 100%;
+  max-width: 460px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 32px 28px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 22px;
+  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.35);
+  text-align: center;
+  animation: popIn 0.3s ease;
 }
 
-/* Recording controls */
-.recording-controls {
+.success-icon {
+  width: 72px;
+  height: 72px;
   display: flex;
   align-items: center;
-  gap: 8px;
-  margin: 0;
+  justify-content: center;
+  margin-bottom: 18px;
+  border-radius: 50%;
+  background: rgba(34, 197, 94, 0.14);
+  box-shadow: 0 0 0 8px rgba(34, 197, 94, 0.06);
+  color: #4ade80;
+  font-size: 32px;
 }
 
-/* Duration */
-.call-duration {
-  align-self: center;
-  flex-shrink: 0;
+.consultation-completed h2 {
+  margin: 0 0 8px;
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.completed-message {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.consultation-details {
+  width: 100%;
+  margin-top: 24px;
+  padding: 6px 18px;
+  background: var(--surface-2);
+  border-radius: 14px;
+  text-align: left;
+}
+
+.detail-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 13px;
+}
+
+.detail-row:last-child {
+  border-bottom: none;
+}
+
+.detail-row span {
+  color: var(--muted);
+}
+
+.detail-row strong {
+  color: var(--text);
+  font-weight: 600;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.duration-value {
+  color: #93c5fd !important;
+  font-variant-numeric: tabular-nums;
+}
+
+.completed-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #4ade80 !important;
+}
+
+.back-to-incoming {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  width: 100%;
+  margin-top: 22px;
+  padding: 13px 18px;
+  border: none;
+  border-radius: 12px;
+  background: var(--primary-dark);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 8px 20px rgba(37, 99, 235, 0.3);
+  transition: background 0.2s ease, transform 0.15s ease;
+}
+
+.back-to-incoming:hover {
+  background: #1d4ed8;
+  transform: translateY(-2px);
+}
+
+.thank-you {
+  margin: 16px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+/* =====================================
+   ANIMATIONS
+===================================== */
+
+@keyframes pulse {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes recGlow {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.5);
+  }
+  50% {
+    box-shadow: 0 0 0 8px rgba(239, 68, 68, 0);
+  }
+}
+
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateX(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes popIn {
+  from {
+    opacity: 0;
+    transform: scale(0.96) translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
 }
 
 /* =====================================
    RESPONSIVE
 ===================================== */
 
-@media (max-width: 1000px) {
-  .consultation-layout {
-    flex-direction: column;
-    overflow-y: auto;
+@media (max-width: 1100px) {
+  .consultation-room {
+    height: auto;
+    min-height: 100vh;
+    overflow: visible;
+  }
+
+  .consultation-layout,
+  .consultation-layout.chat-open {
+    grid-template-columns: minmax(0, 1fr);
+    height: auto;
   }
 
   .video-section {
-    min-height: 550px;
+    height: auto;
+  }
+
+  .video-grid {
+    flex: none;
+    height: 60vh;
+    min-height: 380px;
   }
 
   .chat-section {
-    flex: none;
+    height: 520px;
+  }
+}
+
+@media (max-width: 768px) {
+  .consultation-room {
+    padding: 10px;
+  }
+
+  .main-doctor-video {
+    top: 14px;
+    right: 14px;
+    width: 130px;
+    height: 90px;
+  }
+
+  .video-grid.has-invited-doctor {
+    grid-template-columns: minmax(0, 1fr);
+    grid-auto-rows: 240px;
+    height: auto;
+  }
+
+  .control-bar {
+    gap: 10px;
+    padding: 10px;
+  }
+
+  .ctrl-btn {
+    min-width: 56px;
+  }
+
+  .ctrl-icon {
+    width: 42px;
+    height: 42px;
+    font-size: 16px;
+  }
+
+  .end-call-btn {
     width: 100%;
-    min-width: 0;
-    height: 500px;
+    justify-content: center;
   }
 }
 
+@media (max-width: 420px) {
+  .room-meta {
+    width: 100%;
+  }
 
-/* =========================================
-   FINAL CHAT OPEN / CLOSE LAYOUT FIX
-========================================= */
+  .ctrl-label {
+    font-size: 10px;
+  }
 
-/* Chat closed: video section takes full width */
-.consultation-room .consultation-layout:not(:has(.chat-section)) {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
+  .completed-card {
+    padding: 24px 18px;
+  }
 }
 
-/* Chat open: video left, chat right */
-.consultation-room .consultation-layout:has(.chat-section) {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 360px;
-  gap: 16px;
-}
+/* =====================================
+   SVG ICONS
+===================================== */
 
-/* Video section */
-.consultation-room .video-section {
-  width: 100%;
-  min-width: 0;
-  box-sizing: border-box;
-}
-
-/* Video sizing when chat is open */
-.consultation-room .consultation-layout:has(.chat-section) .video-grid {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  min-height: 280px;
-}
-
-/* Call buttons: clean two-column alignment */
-.consultation-room .call-controls {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
-  width: 100%;
-  padding: 14px 8px;
-  box-sizing: border-box;
-}
-
-.consultation-room .call-controls > button {
-  width: 100%;
-  min-width: 0;
-  min-height: 44px;
-  margin: 0;
-}
-
-/* Recording button row */
-.consultation-room .recording-controls {
-  display: flex;
-  width: 100%;
-  min-width: 0;
-  margin: 0;
-}
-
-.consultation-room .recording-controls > button {
-  width: 100%;
-  min-width: 0;
-}
-
-/* Chat panel */
-.consultation-room .chat-section {
-  width: 100%;
-  min-width: 0;
-  height: 100%;
-  min-height: 450px;
-  overflow: hidden;
-  box-sizing: border-box;
-}
-
-/* Chat component fills panel */
-.consultation-room .chat-section app-consultation-chat {
+.ico {
   display: block;
-  width: 100%;
-  height: 100%;
-  min-height: 0;
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
 }
 
-/* Duration */
-.consultation-room .call-duration {
-  align-self: center;
-  margin: 4px auto 0;
+.ico.sm {
+  width: 16px;
+  height: 16px;
 }
 
-/* Smaller screens */
-@media (max-width: 1100px) {
-  .consultation-room .consultation-layout:has(.chat-section) {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .consultation-room .chat-section {
-    height: 550px;
-  }
+.ico.xs {
+  width: 13px;
+  height: 13px;
 }
 
-@media (max-width: 600px) {
-  .consultation-room .call-controls {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px;
-  }
+.ico.lg {
+  width: 34px;
+  height: 34px;
+}
 
-  .consultation-room .video-grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
+/* Header icon button center */
+.icon-btn .ico {
+  margin: auto;
+}
+
+/* Record button: red dot inside ring */
+.rec-fill {
+  fill: var(--danger);
+}
+
+.ctrl-btn.is-recording .ctrl-icon .ico {
+  color: #fff;
+}
+
+/* Self preview: mic muted mini icon */
+.mic-off-mini {
+  color: #f87171;
+}
+
+/* End call icon */
+.end-call-btn .ico {
+  width: 19px;
+  height: 19px;
+}
+
+/* Invite button icon spacing */
+.invite-doctor-btn .ico {
+  margin-right: 1px;
 }

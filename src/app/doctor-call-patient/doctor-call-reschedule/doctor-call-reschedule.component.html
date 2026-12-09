@@ -1,204 +1,225 @@
-<div class="reschedule-container">
+<div class="rs">
 
-  <!-- PAGE HEADER -->
-  <div class="reschedule-header">
+  <!-- ================= HEADER ================= -->
+  <header class="rs-header">
     <div class="header-left">
       <div class="header-icon">
-        📅
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="4" width="18" height="18" rx="2" />
+          <line x1="16" y1="2" x2="16" y2="6" />
+          <line x1="8" y1="2" x2="8" y2="6" />
+          <line x1="3" y1="10" x2="21" y2="10" />
+          <path d="M12 14v3l2 1" />
+        </svg>
       </div>
-
       <div>
         <h2>Reschedule Consultation</h2>
-        <p>Choose a new date and time for your consultation</p>
+        <p>Propose a new date and time to the patient.</p>
       </div>
     </div>
 
-    <div class="appointment-badge">
-      <span></span>
-      Visit #{{ visitId }}
-    </div>
-  </div>
+    <span class="visit-badge">
+      <span class="visit-dot"></span>
+      Visit #{{ visitId || '-' }}
+    </span>
+  </header>
 
-  <!-- MAIN CONTENT -->
-  <div class="reschedule-grid">
+  <!-- ================= GRID ================= -->
+  <div class="rs-grid">
 
-    <!-- LEFT: CURRENT APPOINTMENT -->
-    <section class="current-section">
+    <!-- ===== LEFT: CURRENT ===== -->
+    <section class="card">
 
-      <div class="section-heading">
-        <h3>Current Appointment</h3>
-        <p>Review your existing appointment details</p>
+      <div class="card-title">
+        <span class="step">1</span>
+        <div>
+          <h3>Current Appointment</h3>
+          <p>Existing appointment details</p>
+        </div>
       </div>
 
-      <!-- DOCTOR CARD -->
-      <div class="info-card doctor-card">
-
-        <div class="doctor-avatar">
-          {{ doctorName.charAt(0) | uppercase }}
+      <!-- Doctor -->
+      <div class="doctor-strip">
+        <div class="doctor-avatar">{{ (doctorName || 'D').charAt(0) | uppercase }}</div>
+        <div class="doctor-text">
+          <span class="eyebrow">Consulting Doctor</span>
+          <strong>{{ doctorName || 'N/A' }}</strong>
+          <small>
+            <svg class="ico xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+              stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 21h18" />
+              <path d="M5 21V7l7-4 7 4v14" />
+              <line x1="12" y1="9" x2="12" y2="15" />
+              <line x1="9" y1="12" x2="15" y2="12" />
+            </svg>
+            {{ appointment?.HospitalName || appointment?.BranchName || 'Consultation' }}
+          </small>
         </div>
-
-        <div class="doctor-info">
-          <span class="small-label">CONSULTING DOCTOR</span>
-          <h3>{{ doctorName }}</h3>
-          <p>{{ appointment?.HospitalName || appointment?.BranchName || 'Consultation' }}</p>
-        </div>
-
       </div>
 
-      <!-- PATIENT INFORMATION -->
-      <div class="info-card patient-card">
+      <!-- Tiles -->
+      <div class="tiles">
 
-        <h4>Patient Information</h4>
-
-        <div class="information-row">
-          <div class="information-icon patient-icon">
-            👤
-          </div>
-
-          <div>
+        <div class="tile">
+          <span class="tile-icon blue">
+            <svg class="ico sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+              <circle cx="12" cy="7" r="4" />
+            </svg>
+          </span>
+          <div class="tile-text">
             <span>Patient Name</span>
-            <strong>{{ patientName }}</strong>
+            <strong>{{ patientName || 'N/A' }}</strong>
           </div>
         </div>
 
-        <div class="information-divider"></div>
-
-        <div class="information-row">
-          <div class="information-icon appointment-icon">
-            #
-          </div>
-
-          <div>
+        <div class="tile">
+          <span class="tile-icon violet">
+            <svg class="ico sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round">
+              <line x1="4" y1="9" x2="20" y2="9" />
+              <line x1="4" y1="15" x2="20" y2="15" />
+              <line x1="10" y1="3" x2="8" y2="21" />
+              <line x1="16" y1="3" x2="14" y2="21" />
+            </svg>
+          </span>
+          <div class="tile-text">
             <span>Reg ID / Visit ID</span>
-            <strong>{{ regId }} / {{ visitId }}</strong>
+            <strong>{{ regId || '-' }} / {{ visitId || '-' }}</strong>
+          </div>
+        </div>
+
+        <div class="tile">
+          <span class="tile-icon teal">
+            <svg class="ico sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="4" width="18" height="18" rx="2" />
+              <line x1="16" y1="2" x2="16" y2="6" />
+              <line x1="8" y1="2" x2="8" y2="6" />
+              <line x1="3" y1="10" x2="21" y2="10" />
+            </svg>
+          </span>
+          <div class="tile-text">
+            <span>Visit Date</span>
+            <strong>{{ currentDate ? (currentDate | date:'EEE, dd MMM yyyy') : '-' }}</strong>
+          </div>
+        </div>
+
+        <div class="tile">
+          <span class="tile-icon amber">
+            <svg class="ico sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round">
+              <rect x="1" y="4" width="22" height="16" rx="2" ry="2" />
+              <line x1="1" y1="10" x2="23" y2="10" />
+            </svg>
+          </span>
+          <div class="tile-text">
+            <span>Payment Status</span>
+            <strong>{{ paymentStatus || '-' }}</strong>
           </div>
         </div>
 
       </div>
-
-      <!-- EXISTING SCHEDULE -->
-      <div class="info-card schedule-card">
-
-        <h4>Existing Schedule</h4>
-
-        <div class="schedule-grid">
-
-          <div class="schedule-item">
-            <div class="schedule-icon date-icon">
-              📅
-            </div>
-
-            <div>
-              <span>Visit Date</span>
-              <strong>{{ currentDate ? (currentDate | date:'dd MMM yyyy') : '-' }}</strong>
-            </div>
-          </div>
-
-          <div class="schedule-item">
-            <div class="schedule-icon time-icon">
-              🕒
-            </div>
-
-            <div>
-             <span>Reg ID</span>
-             <strong>{{ regId || '-' }}</strong>
-            </div>
-          </div>
-
-        </div>
-
-        <div class="payment-status">
-          <i class="fa fa-info-circle"></i>
-          <span>Payment Status:</span>
-          <strong>{{ paymentStatus }}</strong>
-        </div>
-
-      </div>
-
     </section>
 
-    <!-- RIGHT: NEW APPOINTMENT -->
-    <section class="new-schedule-section">
+    <!-- ===== RIGHT: NEW SCHEDULE ===== -->
+    <section class="card">
 
-      <div class="section-heading">
-        <h3>Select New Schedule</h3>
-        <p>Choose your preferred consultation date and time</p>
+      <div class="card-title">
+        <span class="step">2</span>
+        <div>
+          <h3>Select New Schedule</h3>
+          <p>Choose the proposed date and time</p>
+        </div>
       </div>
 
-      <div class="info-card new-schedule-card">
-
-        <!-- CARD HEADER -->
-        <div class="new-card-header">
-
-          <div class="new-card-icon">
-            📅
-          </div>
-
-          <div>
-            <h4>New Appointment Schedule</h4>
-            <p>Select a date and time for your request</p>
-          </div>
-
+      <!-- Live compare -->
+      <div class="compare">
+        <div class="cmp-box current">
+          <span class="cmp-label">Current</span>
+          <strong>{{ currentDate ? (currentDate | date:'dd MMM yyyy') : '-' }}</strong>
         </div>
 
-        <div class="form-divider"></div>
+        <span class="cmp-arrow">
+          <svg class="ico sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
+            stroke-linecap="round" stroke-linejoin="round">
+            <line x1="5" y1="12" x2="19" y2="12" />
+            <polyline points="12 5 19 12 12 19" />
+          </svg>
+        </span>
 
-        <!-- DATE -->
+        <div class="cmp-box proposed" [class.filled]="newAppointmentDate || newAppointmentTime">
+          <span class="cmp-label">New</span>
+          <strong>{{ newAppointmentDate ? (newAppointmentDate | date:'dd MMM yyyy') : 'Select date' }}</strong>
+          <small>{{ newAppointmentTime || 'Select time' }}</small>
+        </div>
+      </div>
+
+      <!-- Inputs -->
+      <div class="form-grid">
+
         <div class="form-group">
-
-          <label for="newAppointmentDate">
-            Select New Date <span>*</span>
-          </label>
-
-          <input id="newAppointmentDate" type="date" [min]="minDate" [(ngModel)]="newAppointmentDate">
-
-          <small>Choose your preferred appointment date</small>
-
+          <label for="newAppointmentDate">New Date <span class="req">*</span></label>
+          <div class="input-wrap">
+            <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="4" width="18" height="18" rx="2" />
+              <line x1="16" y1="2" x2="16" y2="6" />
+              <line x1="8" y1="2" x2="8" y2="6" />
+              <line x1="3" y1="10" x2="21" y2="10" />
+            </svg>
+            <input id="newAppointmentDate" type="date" [min]="minDate" [(ngModel)]="newAppointmentDate">
+          </div>
         </div>
 
-        <!-- TIME -->
         <div class="form-group">
-
-          <label for="newAppointmentTime">
-            Select New Time <span>*</span>
-          </label>
-
-          <input id="newAppointmentTime" type="time" [(ngModel)]="newAppointmentTime">
-
-          <small>Choose your preferred consultation time</small>
-
+          <label for="newAppointmentTime">New Time <span class="req">*</span></label>
+          <div class="input-wrap">
+            <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10" />
+              <polyline points="12 6 12 12 16 14" />
+            </svg>
+            <input id="newAppointmentTime" type="time" [(ngModel)]="newAppointmentTime">
+          </div>
         </div>
 
-        <!-- INFORMATION MESSAGE -->
-        <div class="request-info">
-          ℹ️
+      </div>
 
-          <p>
-            Your reschedule request will be sent to the patient for approval.
-            The new appointment will be confirmed only after approval.
-          </p>
-        </div>
+      <!-- Info -->
+      <div class="info-note">
+        <span class="info-icon">
+          <svg class="ico sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10" />
+            <line x1="12" y1="16" x2="12" y2="12" />
+            <line x1="12" y1="8" x2="12.01" y2="8" />
+          </svg>
+        </span>
+        <p>
+          The request will be sent to the patient for approval. The new appointment is
+          confirmed only after the patient approves it.
+        </p>
+      </div>
 
-        <div class="form-divider bottom-divider"></div>
+      <!-- Actions -->
+      <div class="actions">
+        <button type="button" class="btn btn-ghost" (click)="closeReschedule()" [disabled]="isSubmitting">
+          Cancel
+        </button>
 
-        <!-- ACTION BUTTONS -->
-        <div class="form-actions">
-
-          <button type="button" class="back-btn" (click)="closeReschedule()" [disabled]="isSubmitting">
-            Cancel
-          </button>
-
-          <button type="button" class="submit-btn" (click)="submitRescheduleRequest()"
-            [disabled]="!newAppointmentDate || !newAppointmentTime || isSubmitting">
-
-            {{ isSubmitting ? 'Submitting...' : 'Submit Request' }}
-
-            <i class="fa fa-arrow-right"></i>
-
-          </button>
-
-        </div>
-
+        <button type="button" class="btn btn-primary" (click)="submitRescheduleRequest()"
+          [disabled]="!newAppointmentDate || !newAppointmentTime || isSubmitting">
+          <span class="btn-spinner" *ngIf="isSubmitting"></span>
+          <svg *ngIf="!isSubmitting" class="ico sm" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="22" y1="2" x2="11" y2="13" />
+            <polygon points="22 2 15 22 11 13 2 9 22 2" />
+          </svg>
+          {{ isSubmitting ? 'Sending…' : 'Send Request to Patient' }}
+        </button>
       </div>
 
     </section>

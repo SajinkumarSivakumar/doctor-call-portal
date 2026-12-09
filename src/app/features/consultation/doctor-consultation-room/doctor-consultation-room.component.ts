@@ -15,6 +15,7 @@ import {
 import { FirebaseService } from 'src/core/config/services/firebase.service';
 import { DoctorListService } from 'src/app/services/doctor-list.service';
 import { SmsService } from 'src/app/services/sms.service';
+import { RTC_CONFIGURATION, MEDIA_CONSTRAINTS, applyVideoQuality, logAudioProcessing } from 'src/core/config/rtc.config';
 
 @Component({
   selector: 'app-doctor-consultation-room',
@@ -60,13 +61,16 @@ export class DoctorConsultationRoomComponent implements OnInit, OnDestroy {
     MediaStreamTrack
   >();
 
-  private readonly rtcConfiguration: RTCConfiguration = {
-    iceServers: [
-      {
-        urls: 'stun:stun.l.google.com:19302'
-      }
-    ]
-  };
+  // private readonly rtcConfiguration: RTCConfiguration = {
+  //   iceServers: [
+  //     {
+  //       urls: 'stun:stun.l.google.com:19302'
+  //     }
+  //   ]
+  // };
+
+  private readonly rtcConfiguration: RTCConfiguration = RTC_CONFIGURATION;
+  private participantUnsubscribers: Array<() => void> = [];
 
   // screenShare Implement Variable 
 
@@ -174,12 +178,10 @@ export class DoctorConsultationRoomComponent implements OnInit, OnDestroy {
 
   ngOnChanges(changes: SimpleChanges): void {
 
-    console.log('DOCTOR ngOnChanges:', changes);
-    console.log('DOCTOR callId:', this.callId);
-    console.log('DOCTOR call:', this.call);
 
     if (changes['callId'] && this.callId) {
-
+      this.unsubscribeCallStatus?.();
+      this.stopVideoCall();
       this.offerProcessed = false;
       this.isCallCompleted = false;
 
@@ -352,7 +354,7 @@ export class DoctorConsultationRoomComponent implements OnInit, OnDestroy {
   // =====================================
 
   private async initializeDoctorCall(): Promise<void> {
-    console.log('initializeDoctorCall START:', this.callId);
+
     try {
 
 
@@ -373,11 +375,18 @@ export class DoctorConsultationRoomComponent implements OnInit, OnDestroy {
 
 
       // 1. Access Doctor camera and microphone
-      this.localStream = await navigator.mediaDevices.getUserMedia({
-        video: true,
-        audio: true
-      });
+      // this.localStream = await navigator.mediaDevices.getUserMedia({
+      //   video: true,
+      //   audio: true
+      // });
 
+      this.localStream = await navigator.mediaDevices.getUserMedia(MEDIA_CONSTRAINTS);
+      logAudioProcessing(this.localStream, 'Doctor');
+      const localVideoEl = this.localVideo.nativeElement;
+      localVideoEl.muted = true;
+      localVideoEl.volume = 0;
+      localVideoEl.srcObject = this.localStream;
+      await localVideoEl.play().catch(() => { });
       this.localVideo.nativeElement.srcObject = this.localStream;
       await this.localVideo.nativeElement.play();
 
@@ -514,6 +523,7 @@ export class DoctorConsultationRoomComponent implements OnInit, OnDestroy {
           switch (state) {
             case 'connected':
               this.connectionStatus = 'CONNECTED';
+              applyVideoQuality(this.peerConnection);
               break;
 
             case 'connecting':
@@ -826,50 +836,53 @@ export class DoctorConsultationRoomComponent implements OnInit, OnDestroy {
       };
 
       // Listen for remote ICE candidates
-      this.firebaseService.listenForParticipantIceCandidates(
-        this.callId,
-        remoteId,
-        this.doctorParticipantId,
-        async candidate => {
-          try {
-            if (!pc.remoteDescription) {
-              const pending =
-                this.pendingParticipantIceCandidates.get(remoteId) || [];
-
-              pending.push(candidate);
-              this.pendingParticipantIceCandidates.set(remoteId, pending);
-              return;
-            }
-
-            await pc.addIceCandidate(
-              new RTCIceCandidate(candidate)
-            );
-          } catch (error) {
-            console.error('Add participant ICE error:', error);
-          }
-        }
-      );
-
-      if (isOfferer) {
-
-        // OFFERER: Listen for Answer
-        this.firebaseService.listenForParticipantAnswer(
+      this.participantUnsubscribers.push(
+        this.firebaseService.listenForParticipantIceCandidates(
           this.callId,
           remoteId,
           this.doctorParticipantId,
-          async answer => {
+          async candidate => {
             try {
-              if (pc.signalingState === 'have-local-offer') {
-                await pc.setRemoteDescription(
-                  new RTCSessionDescription(answer)
-                );
+              if (!pc.remoteDescription) {
+                const pending =
+                  this.pendingParticipantIceCandidates.get(remoteId) || [];
 
-                await this.processParticipantPendingIce(remoteId, pc);
+                pending.push(candidate);
+                this.pendingParticipantIceCandidates.set(remoteId, pending);
+                return;
               }
+
+              await pc.addIceCandidate(
+                new RTCIceCandidate(candidate)
+              );
             } catch (error) {
-              console.error('Set remote Answer error:', error);
+              console.error('Add participant ICE error:', error);
             }
           }
+        )
+      );
+      if (isOfferer) {
+
+        // OFFERER: Listen for Answer
+        this.participantUnsubscribers.push(
+          this.firebaseService.listenForParticipantAnswer(
+            this.callId,
+            remoteId,
+            this.doctorParticipantId,
+            async answer => {
+              try {
+                if (pc.signalingState === 'have-local-offer') {
+                  await pc.setRemoteDescription(
+                    new RTCSessionDescription(answer)
+                  );
+
+                  await this.processParticipantPendingIce(remoteId, pc);
+                }
+              } catch (error) {
+                console.error('Set remote Answer error:', error);
+              }
+            }
+          )
         );
 
         // Create and send Offer
@@ -889,39 +902,41 @@ export class DoctorConsultationRoomComponent implements OnInit, OnDestroy {
       } else {
 
         // ANSWERER: Listen for Offer
-        this.firebaseService.listenForParticipantOffer(
-          this.callId,
-          remoteId,
-          this.doctorParticipantId,
-          async offer => {
-            try {
-              if (pc.signalingState !== 'stable') {
-                return;
+        this.participantUnsubscribers.push(
+          this.firebaseService.listenForParticipantOffer(
+            this.callId,
+            remoteId,
+            this.doctorParticipantId,
+            async offer => {
+              try {
+                if (pc.signalingState !== 'stable') {
+                  return;
+                }
+
+                await pc.setRemoteDescription(
+                  new RTCSessionDescription(offer)
+                );
+
+                await this.processParticipantPendingIce(remoteId, pc);
+
+                const answer = await pc.createAnswer();
+
+                await pc.setLocalDescription(answer);
+
+                await this.firebaseService.sendParticipantAnswer(
+                  this.callId,
+                  this.doctorParticipantId,
+                  remoteId,
+                  answer
+                );
+
+                console.log('Participant Answer sent:', remoteId);
+
+              } catch (error) {
+                console.error('Handle participant Offer error:', error);
               }
-
-              await pc.setRemoteDescription(
-                new RTCSessionDescription(offer)
-              );
-
-              await this.processParticipantPendingIce(remoteId, pc);
-
-              const answer = await pc.createAnswer();
-
-              await pc.setLocalDescription(answer);
-
-              await this.firebaseService.sendParticipantAnswer(
-                this.callId,
-                this.doctorParticipantId,
-                remoteId,
-                answer
-              );
-
-              console.log('Participant Answer sent:', remoteId);
-
-            } catch (error) {
-              console.error('Handle participant Offer error:', error);
             }
-          }
+          )
         );
       }
 
@@ -1182,6 +1197,15 @@ export class DoctorConsultationRoomComponent implements OnInit, OnDestroy {
     }
 
     this.isVideoCallStarted = false;
+    this.participantUnsubscribers.forEach(unsub => unsub());
+    this.participantUnsubscribers = [];
+    this.unsubscribeParticipants?.();
+    this.unsubscribeParticipants = undefined;
+    this.participantPeerConnections.forEach(pc => pc.close());
+    this.participantPeerConnections.clear();
+    this.remoteParticipantStreams.clear();
+    this.knownParticipants.clear();
+    this.remoteDoctors = [];
   }
 
 
@@ -1243,6 +1267,8 @@ export class DoctorConsultationRoomComponent implements OnInit, OnDestroy {
         this.callId,
         'COMPLETED'
       );
+
+      await this.firebaseService.clearCallSignals(this.callId);
 
 
       this.isCallCompleted = true;

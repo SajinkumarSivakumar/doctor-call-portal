@@ -1,192 +1,336 @@
-<!-- Consultation Room -->
+<!-- =====================================
+     CONSULTATION ROOM
+===================================== -->
 <div class="consultation-room" [class.hidden-room]="isCallCompleted" [class.fullscreen-room]="isFullScreen">
 
-  <div class="consultation-layout">
+  <div class="consultation-layout" [class.chat-open]="showChat">
 
-    <div class="video-section">
+    <section class="video-section">
 
-      <!-- Fullscreen controls -->
-      <button *ngIf="!isFullScreen" type="button" class="fullscreen-btn" (click)="openFullScreen()" title="Full Screen">
-        ⛶
-      </button>
+      <!-- Header -->
+      <header class="room-header">
 
-      <button *ngIf="isFullScreen" type="button" class="back-fullscreen-btn" (click)="closeFullScreen()">
-        ← Back
-      </button>
+        <div class="room-title">
+          <div class="room-avatar">
+            {{ (call?.patientName || 'P').charAt(0) }}
+          </div>
 
-      <!-- Video Grid -->
+          <div class="room-title-text">
+            <h3>{{ call?.patientName || 'Patient' }}</h3>
+            <p>
+              Reg ID {{ call?.RegID || call?.patientId || '-' }}
+              <span class="dot-sep">•</span>
+              Visit {{ call?.VisitId || '-' }}
+            </p>
+          </div>
+        </div>
+
+        <div class="room-meta">
+
+          <span class="status-pill" [ngClass]="{
+                  'connected': connectionStatus === 'CONNECTED',
+                  'poor': connectionStatus === 'POOR',
+                  'reconnecting': connectionStatus === 'RECONNECTING'
+                }">
+            <span class="status-dot"></span>
+            {{ connectionStatus === 'CONNECTED'
+               ? 'Connected'
+               : (connectionStatus === 'POOR' ? 'Poor connection' : 'Reconnecting…') }}
+          </span>
+
+          <span class="rec-pill" *ngIf="isRecording">
+            <span class="rec-dot"></span>
+            REC {{ recordingDuration }}s
+          </span>
+
+          <span class="duration-pill" *ngIf="isVideoCallStarted || isCallCompleted">
+            <!-- clock -->
+            <svg class="ico sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10" />
+              <polyline points="12 6 12 12 16 14" />
+            </svg>
+            {{ formattedCallDuration }}
+          </span>
+
+          <button type="button" class="icon-btn" (click)="isFullScreen ? closeFullScreen() : openFullScreen()"
+            [title]="isFullScreen ? 'Exit full screen' : 'Full screen'">
+            <!-- maximize -->
+            <svg *ngIf="!isFullScreen" class="ico sm" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3" />
+            </svg>
+            <!-- minimize -->
+            <svg *ngIf="isFullScreen" class="ico sm" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3" />
+            </svg>
+          </button>
+
+        </div>
+      </header>
+
+      <!-- Video Stage -->
       <div class="video-grid" [class.has-invited-doctor]="remoteDoctors.length > 0">
 
-        <!-- Internet Connection Status -->
-        <div class="connection-status" [ngClass]="{
-               'connected': connectionStatus === 'CONNECTED',
-               'poor': connectionStatus === 'POOR',
-               'reconnecting': connectionStatus === 'RECONNECTING'
-             }">
-
-          <span class="connection-dot"></span>
-
-          <span *ngIf="connectionStatus === 'CONNECTED'">Connected</span>
-          <span *ngIf="connectionStatus === 'POOR'">Poor Connection</span>
-          <span *ngIf="connectionStatus === 'RECONNECTING'">Reconnecting...</span>
+        <!-- Hold Banner -->
+        <div class="hold-banner" *ngIf="isOnHold">
+          <svg class="ico sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10" />
+            <line x1="10" y1="15" x2="10" y2="9" />
+            <line x1="14" y1="15" x2="14" y2="9" />
+          </svg>
+          {{ holdInfo?.heldBy === 'DOCTOR'
+             ? 'You have put this consultation on hold'
+             : 'Patient has put this consultation on hold' }}
         </div>
 
-        <!-- Patient Remote Video -->
+        <!-- Patient Video -->
         <div class="video-container patient-video">
           <video #remoteVideo autoplay playsinline></video>
-          <span>{{ call?.patientName || 'Patient' }}</span>
-        </div>
 
-        <!-- Main Doctor Local Video -->
-        <!-- <div class="video-container main-doctor-video">
-          <video #localVideo autoplay muted playsinline></video>
-          <span>{{ call?.doctorName || 'Doctor' }}</span>
-        </div> -->
+          <div class="video-waiting" *ngIf="connectionStatus === 'RECONNECTING'">
+            <div class="spinner"></div>
+            <p>Waiting for {{ call?.patientName || 'patient' }} to connect…</p>
+          </div>
 
-        <div class="video-container main-doctor-video">
-          <video #localVideo autoplay muted playsinline></video>
-
-          <span>
-            {{ call?.isInvitedDoctor
-            ? (call?.invitedDoctorName || 'Invited Doctor')
-            : (call?.doctorName || 'Doctor') }}
+          <span class="tile-label">
+            {{ call?.patientName || 'Patient' }}
           </span>
         </div>
 
-        <!-- Invited Doctor Video(s) -->
+        <!-- Doctor (Self) Preview -->
+        <div class="video-container main-doctor-video">
+          <video #localVideo autoplay muted [muted]="true" playsinline></video>
+
+          <div class="camera-off" *ngIf="!isCameraOn">
+            <span>{{ (call?.isInvitedDoctor ? call?.invitedDoctorName : call?.doctorName || 'D')?.charAt(0) }}</span>
+          </div>
+
+          <span class="tile-label small">
+            You
+            <svg *ngIf="!isMicrophoneOn" class="ico xs mic-off-mini" viewBox="0 0 24 24" fill="none"
+              stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="1" y1="1" x2="23" y2="23" />
+              <path d="M9 9v3a3 3 0 0 0 5.12 2.12M15 9.34V4a3 3 0 0 0-5.94-.6" />
+              <path d="M17 16.95A7 7 0 0 1 5 12v-2m14 0v2a7 7 0 0 1-.11 1.23" />
+            </svg>
+          </span>
+        </div>
+
+        <!-- Invited Doctors -->
         <div class="video-container invited-doctor-video" *ngFor="let doctor of remoteDoctors">
           <video [srcObject]="doctor.stream" autoplay playsinline></video>
-          <span>{{ doctor.name }}</span>
+          <span class="tile-label">{{ doctor.name }}</span>
         </div>
 
       </div>
 
-
-      <!-- doctor Left Info -->
-
+      <!-- Doctors Left -->
       <div class="left-doctors" *ngIf="leftDoctors.length > 0">
-
-        <div *ngFor="let doctor of leftDoctors" class="left-doctor-item">
-          <span>{{ doctor.participantName }}</span>
-          <span class="left-status">LEFT</span>
-        </div>
-
+        <span class="left-doctor-chip" *ngFor="let doctor of leftDoctors">
+          <svg class="ico xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+            <polyline points="16 17 21 12 16 7" />
+            <line x1="21" y1="12" x2="9" y2="12" />
+          </svg>
+          {{ doctor.participantName }} left
+        </span>
       </div>
 
-      <!-- Call Controls -->
-      <div class="call-controls">
+      <!-- Control Bar -->
+      <div class="control-bar">
 
-        <button type="button" (click)="toggleMicrophone()">
-          {{ isMicrophoneOn ? 'Mute' : 'Unmute' }}
-        </button>
+        <div class="control-group">
 
-        <button type="button" (click)="toggleCamera()">
-          {{ isCameraOn ? 'Turn Camera Off' : 'Turn Camera On' }}
-        </button>
-
-        <!-- Recording Controls -->
-        <div class="recording-controls">
-          <button *ngIf="!isRecording" type="button" class="btn-record" [disabled]="!isVideoCallStarted"
-            (click)="startRecording()">
-            <span class="record-dot"></span>
-            Start Recording
+          <!-- Mic -->
+          <button type="button" class="ctrl-btn" [class.is-off]="!isMicrophoneOn" (click)="toggleMicrophone()"
+            [title]="isMicrophoneOn ? 'Mute microphone' : 'Unmute microphone'">
+            <span class="ctrl-icon">
+              <svg *ngIf="isMicrophoneOn" class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z" />
+                <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+                <line x1="12" y1="19" x2="12" y2="23" />
+                <line x1="8" y1="23" x2="16" y2="23" />
+              </svg>
+              <svg *ngIf="!isMicrophoneOn" class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="1" y1="1" x2="23" y2="23" />
+                <path d="M9 9v3a3 3 0 0 0 5.12 2.12M15 9.34V4a3 3 0 0 0-5.94-.6" />
+                <path d="M17 16.95A7 7 0 0 1 5 12v-2m14 0v2a7 7 0 0 1-.11 1.23" />
+                <line x1="12" y1="19" x2="12" y2="23" />
+                <line x1="8" y1="23" x2="16" y2="23" />
+              </svg>
+            </span>
+            <span class="ctrl-label">{{ isMicrophoneOn ? 'Mute' : 'Unmute' }}</span>
           </button>
 
-          <button *ngIf="isRecording" type="button" class="btn-stop-record" (click)="stopRecording()">
-            <span class="stop-square"></span>
-            Stop Recording
+          <!-- Camera -->
+          <button type="button" class="ctrl-btn" [class.is-off]="!isCameraOn" (click)="toggleCamera()"
+            [title]="isCameraOn ? 'Turn camera off' : 'Turn camera on'">
+            <span class="ctrl-icon">
+              <svg *ngIf="isCameraOn" class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="23 7 16 12 23 17 23 7" />
+                <rect x="1" y="5" width="15" height="14" rx="2" ry="2" />
+              </svg>
+              <svg *ngIf="!isCameraOn" class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path
+                  d="M16 16v1a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2m5.66 0H14a2 2 0 0 1 2 2v3.34l1 1L23 7v10" />
+                <line x1="1" y1="1" x2="23" y2="23" />
+              </svg>
+            </span>
+            <span class="ctrl-label">{{ isCameraOn ? 'Camera' : 'Camera off' }}</span>
           </button>
 
-          <span *ngIf="isRecording" class="recording-status">
-            <span class="live-dot"></span>
-            Recording: {{ recordingDuration }} sec
-          </span>
+          <!-- Screen Share -->
+          <button type="button" class="ctrl-btn" [class.is-active]="isScreenSharing" [disabled]="!isVideoCallStarted"
+            (click)="isScreenSharing ? stopScreenShare() : startScreenShare()"
+            [title]="isScreenSharing ? 'Stop sharing' : 'Share screen'">
+            <span class="ctrl-icon">
+              <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="3" width="20" height="14" rx="2" ry="2" />
+                <line x1="8" y1="21" x2="16" y2="21" />
+                <line x1="12" y1="17" x2="12" y2="21" />
+              </svg>
+            </span>
+            <span class="ctrl-label">{{ isScreenSharing ? 'Stop share' : 'Share' }}</span>
+          </button>
+
+          <!-- Recording -->
+          <button type="button" class="ctrl-btn" [class.is-recording]="isRecording"
+            [disabled]="!isVideoCallStarted && !isRecording"
+            (click)="isRecording ? stopRecording() : startRecording()"
+            [title]="isRecording ? 'Stop recording' : 'Start recording'">
+            <span class="ctrl-icon">
+              <svg *ngIf="!isRecording" class="ico" viewBox="0 0 24 24">
+                <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2" />
+                <circle class="rec-fill" cx="12" cy="12" r="5" />
+              </svg>
+              <svg *ngIf="isRecording" class="ico" viewBox="0 0 24 24">
+                <rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor" />
+              </svg>
+            </span>
+            <span class="ctrl-label">{{ isRecording ? 'Stop rec' : 'Record' }}</span>
+          </button>
+
+          <!-- Hold -->
+          <button type="button" class="ctrl-btn" [class.is-warning]="isOnHold" [disabled]="!isVideoCallStarted"
+            (click)="toggleHold()" [title]="isOnHold ? 'Resume consultation' : 'Put on hold'">
+            <span class="ctrl-icon">
+              <svg *ngIf="!isOnHold" class="ico" viewBox="0 0 24 24" fill="currentColor">
+                <rect x="6" y="4" width="4" height="16" rx="1" />
+                <rect x="14" y="4" width="4" height="16" rx="1" />
+              </svg>
+              <svg *ngIf="isOnHold" class="ico" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M7 4.5v15a1 1 0 0 0 1.5.86l12-7.5a1 1 0 0 0 0-1.72l-12-7.5A1 1 0 0 0 7 4.5z" />
+              </svg>
+            </span>
+            <span class="ctrl-label">{{ isOnHold ? 'Resume' : 'Hold' }}</span>
+          </button>
+
+          <!-- Chat -->
+          <button type="button" class="ctrl-btn" [class.is-active]="showChat" (click)="toggleChat()"
+            [title]="showChat ? 'Close chat' : 'Open chat'">
+            <span class="ctrl-icon">
+              <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+                <line x1="8" y1="9" x2="16" y2="9" />
+                <line x1="8" y1="13" x2="13" y2="13" />
+              </svg>
+              <span *ngIf="unreadMessageCount > 0 && !showChat" class="ctrl-badge">
+                {{ unreadMessageCount > 99 ? '99+' : unreadMessageCount }}
+              </span>
+            </span>
+            <span class="ctrl-label">Chat</span>
+          </button>
+
+          <!-- Add Doctor -->
+          <button type="button" class="ctrl-btn" [disabled]="!isVideoCallStarted" (click)="openAddDoctor()"
+            title="Invite another doctor">
+            <span class="ctrl-icon">
+              <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                <circle cx="8.5" cy="7" r="4" />
+                <line x1="20" y1="8" x2="20" y2="14" />
+                <line x1="23" y1="11" x2="17" y2="11" />
+              </svg>
+            </span>
+            <span class="ctrl-label">Add doctor</span>
+          </button>
+
         </div>
 
-        <!-- Screen Share -->
-        <button type="button" class="screen-share-btn" [class.sharing-active]="isScreenSharing"
-          [disabled]="!isVideoCallStarted" (click)="isScreenSharing ? stopScreenShare() : startScreenShare()">
-          <span class="share-icon">
-            {{ isScreenSharing ? '⏹' : '🖥️' }}
-          </span>
-          {{ isScreenSharing ? 'Stop Sharing' : 'Share Screen' }}
-        </button>
-
-        <!-- Hold Notification -->
-        <div class="hold-notification" *ngIf="isOnHold">
-          <span>⏸</span>
-          <strong>
-            {{ holdInfo?.heldBy === 'DOCTOR'
-            ? 'You have put this consultation on hold.'
-            : 'Patient has put this consultation on hold.' }}
-          </strong>
-        </div>
-
-        <!-- Hold -->
-        <button type="button" class="hold-btn" [disabled]="!isVideoCallStarted" (click)="toggleHold()">
-          {{ isOnHold ? 'Resume' : 'Hold On' }}
-        </button>
-
-        <!-- Chat -->
-        <button type="button" class="chat-toggle-btn" (click)="toggleChat()">
-          <i class="fa fa-comments"></i>
-          {{ showChat ? 'Close Chat' : 'Chat' }}
-          <span *ngIf="unreadMessageCount > 0 && !showChat" class="chat-unread-badge">
-            {{ unreadMessageCount > 99 ? '99+' : unreadMessageCount }}
-          </span>
-        </button>
-
-        <!-- Add Doctor -->
-        <button type="button" class="add-doctor-btn" [disabled]="!isVideoCallStarted" (click)="openAddDoctor()">
-          <span>👨‍⚕️</span>
-          Add Doctor
-        </button>
-
-        <button type="button" class="end-call" (click)="endCall()">
-          End Call
+        <!-- End Call -->
+        <button type="button" class="end-call-btn" (click)="endCall()" title="End consultation">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path
+              d="M10.68 13.31a16 16 0 0 0 3.41 2.6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7 2 2 0 0 1 1.72 2v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.42 19.42 0 0 1-3.33-2.67m-2.67-3.34a19.79 19.79 0 0 1-3.07-8.63A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91" />
+            <line x1="23" y1="1" x2="1" y2="23" />
+          </svg>
+          <span>End Call</span>
         </button>
 
       </div>
 
-      <!-- Call Duration -->
-      <div class="call-duration" *ngIf="isVideoCallStarted || isCallCompleted">
-        <i class="fa fa-clock-o"></i>
-        <span>Duration</span>
-        <strong>{{ formattedCallDuration }}</strong>
-      </div>
+    </section>
 
-    </div>
-
-    <!-- Chat Component -->
-    <div class="chat-section" *ngIf="showChat">
-      <app-consultation-chat [call]="call" (close)="closeChat()">
-      </app-consultation-chat>
-    </div>
+    <!-- Chat -->
+    <aside class="chat-section" *ngIf="showChat">
+      <app-consultation-chat [call]="call" (close)="closeChat()"></app-consultation-chat>
+    </aside>
 
   </div>
 </div>
 
-<!-- Add Doctor Popup -->
-<div class="add-doctor-overlay" *ngIf="showAddDoctorPopup">
 
-  <div class="add-doctor-modal">
+<!-- =====================================
+     ADD DOCTOR POPUP
+===================================== -->
+<div class="add-doctor-overlay" *ngIf="showAddDoctorPopup" (click)="closeAddDoctor()">
+
+  <div class="add-doctor-modal" (click)="$event.stopPropagation()">
 
     <div class="add-doctor-header">
-      <h3>👨‍⚕️ Add Doctor to Consultation</h3>
-      <button type="button" (click)="closeAddDoctor()">✕</button>
+      <div>
+        <h3>Add Doctor</h3>
+        <p>Invite a colleague to join this consultation</p>
+      </div>
+      <button type="button" class="modal-close" (click)="closeAddDoctor()" title="Close">
+        <svg class="ico sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
+          stroke-linecap="round" stroke-linejoin="round">
+          <line x1="18" y1="6" x2="6" y2="18" />
+          <line x1="6" y1="6" x2="18" y2="18" />
+        </svg>
+      </button>
     </div>
 
     <div class="add-doctor-body">
 
-      <div *ngIf="isLoadingDoctors" class="doctor-loading">
-        Loading doctors...
+      <div *ngIf="isLoadingDoctors" class="doctor-state">
+        <div class="spinner dark"></div>
+        Loading doctors…
       </div>
 
-      <div *ngIf="doctorListError" class="doctor-error">
+      <div *ngIf="doctorListError" class="doctor-state error">
+        <svg class="ico sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+          stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10" />
+          <line x1="12" y1="8" x2="12" y2="12" />
+          <line x1="12" y1="16" x2="12.01" y2="16" />
+        </svg>
         {{ doctorListError }}
       </div>
 
-      <div *ngIf="!isLoadingDoctors && !doctorListError && doctors.length === 0">
+      <div *ngIf="!isLoadingDoctors && !doctorListError && doctors.length === 0" class="doctor-state">
         No doctors found.
       </div>
 
@@ -202,8 +346,19 @@
             <small>{{ doctor.DoctorDetail }}</small>
           </div>
 
-          <button type="button" class="invite-doctor-btn" (click)="selectDoctor(doctor)"
-            [disabled]="isDoctorInvited(doctor.PK_UserId)">
+          <button type="button" class="invite-doctor-btn" [class.invited]="isDoctorInvited(doctor.PK_UserId)"
+            (click)="selectDoctor(doctor)" [disabled]="isDoctorInvited(doctor.PK_UserId)">
+            <!-- check -->
+            <svg *ngIf="isDoctorInvited(doctor.PK_UserId)" class="ico xs" viewBox="0 0 24 24" fill="none"
+              stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="20 6 9 17 4 12" />
+            </svg>
+            <!-- send -->
+            <svg *ngIf="!isDoctorInvited(doctor.PK_UserId)" class="ico xs" viewBox="0 0 24 24" fill="none"
+              stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="22" y1="2" x2="11" y2="13" />
+              <polygon points="22 2 15 22 11 13 2 9 22 2" />
+            </svg>
             {{ isDoctorInvited(doctor.PK_UserId) ? 'Invited' : 'Invite' }}
           </button>
 
@@ -213,71 +368,80 @@
   </div>
 </div>
 
-<!-- Consultation Completed Summary -->
+
+<!-- =====================================
+     CONSULTATION COMPLETED
+===================================== -->
 <div class="consultation-completed" *ngIf="isCallCompleted">
 
-  <button type="button" class="back-to-incoming" (click)="goBackToIncoming()">
-    <span>←</span> Back to Incoming Consultations
-  </button>
+  <div class="completed-card">
 
-  <div class="success-icon">✓</div>
-
-  <h2>Consultation Completed</h2>
-
-  <p class="completed-message">
-    The consultation has been successfully completed.
-  </p>
-
-  <div class="consultation-details">
-
-    <div class="detail-row">
-      <span>Patient Name</span>
-      <strong>{{ call?.patientName || '-' }}</strong>
+    <div class="success-icon">
+      <svg class="ico lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"
+        stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="20 6 9 17 4 12" />
+      </svg>
     </div>
 
-    <div class="detail-row">
-      <span>Reg ID</span>
-      <strong>{{ call?.RegID || call?.patientId || '-' }}</strong>
+    <h2>Consultation Completed</h2>
+    <p class="completed-message">The consultation has been successfully completed.</p>
+
+    <div class="consultation-details">
+
+      <div class="detail-row">
+        <span>Patient Name</span>
+        <strong>{{ call?.patientName || '-' }}</strong>
+      </div>
+
+      <div class="detail-row">
+        <span>Reg ID</span>
+        <strong>{{ call?.RegID || call?.patientId || '-' }}</strong>
+      </div>
+
+      <div class="detail-row">
+        <span>Visit ID</span>
+        <strong>{{ call?.VisitId || '-' }}</strong>
+      </div>
+
+      <div class="detail-row">
+        <span>Visit Date</span>
+        <strong>{{ (call?.visitDate | date:'dd MMM yyyy') || '-' }}</strong>
+      </div>
+
+      <div class="detail-row">
+        <span>Doctor Name</span>
+        <strong>{{ call?.doctorName || '-' }}</strong>
+      </div>
+
+      <div class="detail-row">
+        <span>Doctor ID</span>
+        <strong>{{ call?.doctorId || '-' }}</strong>
+      </div>
+
+      <div class="detail-row">
+        <span>Duration</span>
+        <strong class="duration-value">{{ finalCallDuration }}</strong>
+      </div>
+
+      <div class="detail-row">
+        <span>Status</span>
+        <strong class="completed-status">
+          <span class="status-dot"></span> Completed
+        </strong>
+      </div>
+
     </div>
 
-    <div class="detail-row">
-      <span>Doctor Name</span>
-      <strong>{{ call?.doctorName || '-' }}</strong>
-    </div>
+    <button type="button" class="back-to-incoming" (click)="goBackToIncoming()">
+      <svg class="ico sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
+        stroke-linecap="round" stroke-linejoin="round">
+        <line x1="19" y1="12" x2="5" y2="12" />
+        <polyline points="12 19 5 12 12 5" />
+      </svg>
+      Back to Incoming Consultations
+    </button>
 
-    <div class="detail-row">
-      <span>Doctor ID</span>
-      <strong>{{ call?.doctorId || '-' }}</strong>
-    </div>
-
-    <div class="detail-row">
-      <span>Visit ID</span>
-      <strong>{{ call?.VisitId || '-' }}</strong>
-    </div>
-
-    <div class="detail-row">
-      <span>Visit Date</span>
-      <strong>{{ call?.visitDate | date:'dd MMM yyyy' }}</strong>
-    </div>
-
-    
-
-    <div class="detail-row">
-      <span>Consultation Duration</span>
-      <strong class="duration-value">
-        {{ finalCallDuration }}
-      </strong>
-    </div>
-
-    <div class="detail-row">
-      <span>Consultation Status</span>
-      <strong class="completed-status">Completed</strong>
-    </div>
+    <p class="thank-you">Thank you for completing the consultation.</p>
 
   </div>
-
-  <p class="thank-you">
-    Thank you for completing the consultation.
-  </p>
-
 </div>

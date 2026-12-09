@@ -2,56 +2,138 @@
 
   <div class="consultation-dialog" (click)="$event.stopPropagation()">
 
-    <div class="dialog-header">
-      <h2>Consultation Details</h2>
+    <!-- ================= BANNER ================= -->
+    <div class="banner">
+      <span class="banner-label">
+        <svg class="ico xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
+          stroke-linecap="round" stroke-linejoin="round">
+          <path d="M22 12h-4l-3 9L9 3l-3 9H2" />
+        </svg>
+        Consultation Details
+      </span>
+
+      <span class="banner-type">
+        <svg class="ico xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
+          stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="23 7 16 12 23 17 23 7" />
+          <rect x="1" y="5" width="15" height="14" rx="2" ry="2" />
+        </svg>
+        Video
+      </span>
+    </div>
+
+    <!-- ================= PROFILE ================= -->
+    <div class="profile">
+      <div class="photo">
+        <span class="photo-ring"></span>
+        <span class="photo-fallback">{{ (appointment?.PatientName || 'P').charAt(0) | uppercase }}</span>
+        <img src="assets/image/patient-men.png" alt="Patient"
+          onerror="this.style.display='none'">
+      </div>
+
+      <h3>{{ appointment?.PatientName || 'Patient' }}</h3>
+
+      <div class="chips">
+        <span class="chip role">
+          <svg class="ico xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+            <circle cx="12" cy="7" r="4" />
+          </svg>
+          Patient
+        </span>
+        <span class="chip"><span>Reg</span>{{ appointment?.RegID || '-' }}</span>
+      </div>
+    </div>
+
+    <!-- ================= DETAILS ================= -->
+    <div class="details">
+
+      <div class="tile">
+        <span class="tile-icon blue">
+          <svg class="ico sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4" width="18" height="16" rx="2" />
+            <line x1="7" y1="10" x2="17" y2="10" />
+            <line x1="7" y1="14" x2="13" y2="14" />
+          </svg>
+        </span>
+        <div class="tile-text">
+          <span>Reg ID / Visit ID</span>
+          <strong>{{ appointment?.RegID || '-' }} / {{ appointment?.VisitId || '-' }}</strong>
+        </div>
+      </div>
+
+      <div class="tile">
+        <span class="tile-icon teal">
+          <svg class="ico sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4" width="18" height="18" rx="2" />
+            <line x1="16" y1="2" x2="16" y2="6" />
+            <line x1="8" y1="2" x2="8" y2="6" />
+            <line x1="3" y1="10" x2="21" y2="10" />
+          </svg>
+        </span>
+        <div class="tile-text">
+          <span>Visit Date</span>
+          <strong>{{ appointment?.VisitDate ? (appointment?.VisitDate | date:'EEE, dd MMM yyyy') : 'N/A' }}</strong>
+        </div>
+      </div>
+
+      <div class="tile">
+        <span class="tile-icon violet">
+          <svg class="ico sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+            <polyline points="14 2 14 8 20 8" />
+            <line x1="9" y1="13" x2="15" y2="13" />
+            <line x1="9" y1="17" x2="13" y2="17" />
+          </svg>
+        </span>
+        <div class="tile-text">
+          <span>Consultation Type</span>
+          <strong>Follow-up Consultation</strong>
+        </div>
+      </div>
 
     </div>
 
-    <div class="doctor-profile">
-      <div class="doctor-image">
-        <img src="assets/image/patient-men.png" alt="Patient">
+    <!-- ================= BEFORE JOIN ================= -->
+    <ng-container *ngIf="!hasClickedJoin">
+
+      <div class="availability">
+        <span class="pulse-dot"></span>
+        Video call available
+        <span class="availability-tag">Ready</span>
       </div>
 
-      <div class="doctor-details">
-        <h3>{{ appointment?.PatientName }}</h3>
-        <p>Patient</p>
+      <div class="actions">
+        <button type="button" class="btn btn-join" (click)="joinConsultation()">
+          <svg class="ico sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="23 7 16 12 23 17 23 7" />
+            <rect x="1" y="5" width="15" height="14" rx="2" ry="2" />
+          </svg>
+          Join Video Consultation
+        </button>
+
+        <button type="button" class="btn btn-ghost" (click)="closeDialog()">
+          Cancel
+        </button>
+      </div>
+
+    </ng-container>
+
+    <!-- ================= AFTER JOIN ================= -->
+    <div class="live-card" *ngIf="hasClickedJoin">
+      <div class="live-bars">
+        <span></span><span></span><span></span><span></span>
+      </div>
+      <div>
+        <strong>Consultation in progress</strong>
+        <p>You are connected with {{ appointment?.PatientName || 'the patient' }}.</p>
       </div>
     </div>
-
-    <div class="appointment-details">
-
-      <div class="detail-item">
-        <span class="detail-label">Reg ID / Visit ID</span>
-        <span class="detail-value">{{ appointment?.RegID }} / {{ appointment?.VisitId }}</span>
-      </div>
-
-     <div class="detail-item">
-        <span class="detail-label">Visit Date</span>
-        <span class="detail-value">{{ appointment?.VisitDate | date:'dd MMM yyyy' }}</span>
-      </div>
-
-     <div class="detail-item">
-        <span class="detail-label">Consultation Type</span>
-        <span class="detail-value">Follow-up Consultation</span>
-      </div>
-
-    </div>
-
-    <div class="availability-status">
-      <span class="status-dot"></span>
-      Video Call Available
-    </div>
-
-    <button *ngIf="!hasClickedJoin" class="join-button" (click)="joinConsultation()">
-
-      <i class="fa fa-video"></i>
-      Join Video Consultation
-
-    </button>
-
-    <button *ngIf="!hasClickedJoin" class="cancel-button" (click)="closeDialog()">
-      Cancel
-    </button>
 
   </div>
 </div>

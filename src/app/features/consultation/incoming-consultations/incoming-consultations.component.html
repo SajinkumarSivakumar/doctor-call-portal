@@ -2,402 +2,482 @@
 
     <section class="consultation-section">
 
-        <!-- Page Header -->
-        <div class="section-heading">
-            <div class="heading-content">
+        <!-- ================= PAGE HEADER ================= -->
+        <header class="page-header">
+            <div class="page-title">
                 <h2>Incoming Consultations</h2>
                 <p>Review patient details and manage consultation requests.</p>
             </div>
 
-            <div class="request-count">
+            <div class="request-count" [class.has-requests]="incomingCalls.length > 0">
                 <span class="count-indicator"></span>
-                {{ incomingCalls.length }} Requests
+                {{ incomingCalls.length }} {{ incomingCalls.length === 1 ? 'Request' : 'Requests' }}
             </div>
-        </div>
+        </header>
 
-        <!-- Incoming Consultation Cards -->
-        <div class="consultation-card" *ngFor="let call of incomingCalls">
+        <!-- ================= CONSULTATION CARD ================= -->
+        <article class="consultation-card" *ngFor="let call of incomingCalls" [ngClass]="{
+                    'is-live': activeCallId === call.callId || call.status === 'ACCEPTED',
+                    'is-waiting': call.status === 'WAITING' && activeCallId !== call.callId,
+                    'is-cancelled': call.status === 'CANCELLED_BY_PATIENT',
+                    'is-rejected': call.status === 'REJECTED'
+                 }">
 
-            <!-- Card Top -->
-            <div class="card-top">
-                <div class="card-top-title">
-                    <div class="card-icon">✚</div>
-                    <div>
-                        <span class="card-eyebrow">CONSULTATION REQUEST</span>
+            <!-- Card Header -->
+            <div class="card-header">
+
+                <div class="patient-identity">
+                    <div class="patient-avatar">
+                        <img src="assets/image/patient-men.png" alt="Patient Profile">
+                    </div>
+
+                    <div class="patient-meta">
+                        <span class="card-eyebrow">Consultation Request</span>
+                        <h3>{{ call.patientName || 'Patient' }}</h3>
+
+                        <div class="id-chips">
+                            <span class="chip">
+                                <span class="chip-label">Reg ID</span>
+                                {{ call.RegID }}
+                            </span>
+                            <span class="chip">
+                                <span class="chip-label">Visit</span>
+                                #{{ call.VisitId }}
+                            </span>
+                        </div>
                     </div>
                 </div>
 
-                <span class="appointment-id-badge">
-                    Visit #{{ call.VisitId }}
+                <div class="card-header-side">
+                    <span class="status-badge" [ngClass]="{
+                            'live': activeCallId === call.callId || call.status === 'ACCEPTED',
+                            'waiting': call.status === 'WAITING' && activeCallId !== call.callId,
+                            'cancelled': call.status === 'CANCELLED_BY_PATIENT',
+                            'rejected': call.status === 'REJECTED'
+                          }">
+                        <span class="status-dot"></span>
+                        {{ (activeCallId === call.callId || call.status === 'ACCEPTED')
+                        ? 'In Consultation'
+                        : (call.status === 'WAITING'
+                        ? 'Waiting'
+                        : (call.status === 'CANCELLED_BY_PATIENT'
+                        ? 'Cancelled'
+                        : (call.status === 'REJECTED' ? 'Rejected' : call.status))) }}
+                    </span>
+
+                    <span class="requested-at" *ngIf="call.createdAt">
+                        <svg class="ico xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                            stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="10" />
+                            <polyline points="12 6 12 12 16 14" />
+                        </svg>
+                        Requested {{ call.createdAt | date:'hh:mm a' }}
+                    </span>
+                </div>
+
+            </div>
+
+            <!-- Info Grid -->
+            <div class="info-grid">
+
+                <div class="info-tile">
+                    <span class="info-icon blue">
+                        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                            stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+                            <line x1="16" y1="2" x2="16" y2="6" />
+                            <line x1="8" y1="2" x2="8" y2="6" />
+                            <line x1="3" y1="10" x2="21" y2="10" />
+                        </svg>
+                    </span>
+                    <div class="info-text">
+                        <span>Visit Date</span>
+                        <strong>{{ (call.visitDate | date:'dd MMM yyyy') || '-' }}</strong>
+                    </div>
+                </div>
+
+                <div class="info-tile">
+                    <span class="info-icon indigo">
+                        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                            stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="3" y="4" width="18" height="16" rx="2" />
+                            <circle cx="9" cy="11" r="2" />
+                            <path d="M6 16c.5-1.5 1.7-2 3-2s2.5.5 3 2" />
+                            <line x1="14" y1="10" x2="18" y2="10" />
+                            <line x1="14" y1="14" x2="17" y2="14" />
+                        </svg>
+                    </span>
+                    <div class="info-text">
+                        <span>Reg ID / Visit ID</span>
+                        <strong>{{ call.RegID }} / {{ call.VisitId }}</strong>
+                    </div>
+                </div>
+
+                <div class="info-tile">
+                    <span class="info-icon amber">
+                        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                            stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                            <polyline points="14 2 14 8 20 8" />
+                            <line x1="8" y1="13" x2="16" y2="13" />
+                            <line x1="8" y1="17" x2="13" y2="17" />
+                        </svg>
+                    </span>
+                    <div class="info-text">
+                        <span>Consultation Reason</span>
+                        <strong>{{ call.reason || 'General Consultation' }}</strong>
+                    </div>
+                </div>
+
+                <div class="info-tile">
+                    <span class="info-icon teal">
+                        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                            stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                            <circle cx="12" cy="7" r="4" />
+                        </svg>
+                    </span>
+                    <div class="info-text">
+                        <span>Doctor</span>
+                        <strong>{{ call.doctorName || '-' }}</strong>
+                    </div>
+                </div>
+
+                <div class="info-tile">
+                    <span class="info-icon slate">
+                        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                            stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="4" y1="9" x2="20" y2="9" />
+                            <line x1="4" y1="15" x2="20" y2="15" />
+                            <line x1="10" y1="3" x2="8" y2="21" />
+                            <line x1="16" y1="3" x2="14" y2="21" />
+                        </svg>
+                    </span>
+                    <div class="info-text">
+                        <span>Doctor ID</span>
+                        <strong>{{ call.doctorId || '-' }}</strong>
+                    </div>
+                </div>
+
+                <div class="info-tile">
+                    <span class="info-icon green">
+                        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                            stroke-linecap="round" stroke-linejoin="round">
+                            <path
+                                d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z" />
+                        </svg>
+                    </span>
+                    <div class="info-text">
+                        <span>Consultation Type</span>
+                        <strong>Video Consultation</strong>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- ================= ALERTS ================= -->
+
+            <!-- Cancelled by patient -->
+            <div class="alert danger" *ngIf="call.status === 'CANCELLED_BY_PATIENT' && !isRescheduleApproved(call)">
+                <span class="alert-icon">
+                    <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="10" />
+                        <line x1="15" y1="9" x2="9" y2="15" />
+                        <line x1="9" y1="9" x2="15" y2="15" />
+                    </svg>
                 </span>
-            </div>
+                <div class="alert-body">
+                    <strong>Cancelled by Patient</strong>
+                    <p>Patient has cancelled this consultation request.</p>
 
-            <!-- Patient and Appointment Details -->
-            <div class="patient-appointment-layout">
-
-                <!-- Patient Details -->
-                <section class="patient-summary">
-
-                    <div class="summary-heading">
-                        <span class="heading-icon">👤</span>
-                        <h4>Patient Details</h4>
+                    <div class="alert-quote">
+                        <span>Reason</span>
+                        {{ call.cancellationReason || 'No reason provided' }}
                     </div>
 
-                    <div class="patient-profile-card">
-
-                        <div class="patient-avatar">
-                            <img src="assets/image/patient-men.png" alt="Patient Profile" class="patient-profile-image">
-                        </div>
-
-                        <div class="patient-profile-info">
-                            <strong class="patient-display-name">
-                                {{ call.patientName }}
-                            </strong>
-
-                            <div class="patient-id">
-                                <span>Reg ID</span>
-                                <strong>{{ call.RegID }}</strong>
-                            </div>
-                        </div>
-
-                    </div>
-
-                    <!-- Additional Information -->
-                    <div class="patient-extra-details">
-
-                        <div class="extra-detail">
-                            <span class="extra-detail-label">Visit ID</span>
-                            <strong>{{ call.VisitId }}</strong>
-                        </div>
-
-                        <div class="extra-detail">
-                            <span class="extra-detail-label">Doctor Name</span>
-                            <strong>{{ call.doctorName }}</strong>
-                        </div>
-
-                        <div class="extra-detail">
-                            <span class="extra-detail-label">Doctor ID</span>
-                            <strong>{{ call.doctorId }}</strong>
-                        </div>
-
-                    </div>
-                </section>
-
-                <!-- Appointment Details -->
-                <section class="appointment-summary">
-
-                    <div class="summary-heading">
-                        <span class="heading-icon">📋</span>
-                        <h4>Appointment Details</h4>
-                    </div>
-
-                    <div class="appointment-detail-list">
-
-                        <div class="appointment-detail-item">
-                            <div class="appointment-detail-icon date-icon">📅</div>
-                            <div>
-                               <span>Visit Date</span>
-                                <strong>{{ call.visitDate | date:'dd MMM yyyy' }}</strong>
-                            </div>
-                        </div>
-
-                        <div class="appointment-detail-item">
-                            <div class="appointment-detail-icon time-icon">🕒</div>
-                            <div>
-                                 <span>Reg ID / Visit ID</span>
-                                <strong>{{ call.RegID }} / {{ call.VisitId }}</strong>
-                            </div>
-                        </div>
-
-                        <div class="appointment-detail-item">
-                            <div class="appointment-detail-icon reason-icon">📝</div>
-                            <div>
-                                <span>Consultation Reason</span>
-                                <strong>{{ call.reason || 'General Consultation' }}</strong>
-                            </div>
-                        </div>
-
-                    </div>
-
-                    <div class="appointment-note">
-                        <span class="note-dot"></span>
-                        Please review the patient details before accepting.
-                    </div>
-
-                </section>
-
-            </div>
-
-            <!-- Patient Cancellation Information -->
-            <div class="cancellation-info"
-                *ngIf="call.status === 'CANCELLED_BY_PATIENT' && !isRescheduleApproved(call)">
-
-                <div class="cancellation-heading">
-                    <span class="cancellation-icon">!</span>
-
-                    <div>
-                        <strong>Cancelled by Patient</strong>
-                        <p>Patient has cancelled this consultation request.</p>
-                    </div>
-                </div>
-
-                <div class="cancellation-reason">
-                    <span class="detail-label">Cancellation Reason</span>
-                    <p>{{ call.cancellationReason || 'No reason provided' }}</p>
-                </div>
-
-                <div class="cancellation-time" *ngIf="call.cancelledAt">
-                    Cancelled At:
-                    {{ call.cancelledAt | date:'dd MMM yyyy, hh:mm a' }}
+                    <small *ngIf="call.cancelledAt">
+                        Cancelled at {{ call.cancelledAt | date:'dd MMM yyyy, hh:mm a' }}
+                    </small>
                 </div>
             </div>
 
-            <!-- Patient Reschedule Status Messages -->
-            <div *ngIf="call.status === 'CONFIRMED'" class="response-message confirmed">
-
-                <strong>Patient Confirmed</strong>
-                <p>Patient accepted your proposed appointment schedule.</p>
+            <!-- Reschedule confirmed -->
+            <div class="alert success" *ngIf="call.status === 'CANCELLED_BY_PATIENT' && isRescheduleApproved(call)">
+                <span class="alert-icon">
+                    <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="20 6 9 17 4 12" />
+                    </svg>
+                </span>
+                <div class="alert-body">
+                    <strong>Reschedule Request Confirmed</strong>
+                    <p>Doctor has confirmed the patient's reschedule request.</p>
+                </div>
             </div>
 
-            <div *ngIf="call.status === 'PATIENT_REJECTED'" class="response-message rejected">
-
-                <strong>Patient Rejected</strong>
-                <p>Reason: {{ call.patientReason }}</p>
+            <!-- Patient confirmed -->
+            <div class="alert success" *ngIf="call.status === 'CONFIRMED'">
+                <span class="alert-icon">
+                    <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="20 6 9 17 4 12" />
+                    </svg>
+                </span>
+                <div class="alert-body">
+                    <strong>Patient Confirmed</strong>
+                    <p>Patient accepted your proposed appointment schedule.</p>
+                </div>
             </div>
 
-            <div *ngIf="call.status === 'PATIENT_CONFIRMATION_PENDING'" class="pending-response">
-                Waiting for patient response...
+            <!-- Patient rejected -->
+            <div class="alert danger" *ngIf="call.status === 'PATIENT_REJECTED'">
+                <span class="alert-icon">
+                    <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="10" />
+                        <line x1="12" y1="8" x2="12" y2="12" />
+                        <line x1="12" y1="16" x2="12.01" y2="16" />
+                    </svg>
+                </span>
+                <div class="alert-body">
+                    <strong>Patient Rejected</strong>
+                    <p>Reason: {{ call.patientReason || 'No reason provided' }}</p>
+                </div>
             </div>
 
-            <!-- consultation Completed -->
+            <!-- Waiting for patient -->
+            <div class="alert warning" *ngIf="call.status === 'PATIENT_CONFIRMATION_PENDING'">
+                <span class="alert-icon">
+                    <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="10" />
+                        <polyline points="12 6 12 12 16 14" />
+                    </svg>
+                </span>
+                <div class="alert-body">
+                    <strong>Waiting for patient response…</strong>
+                </div>
+            </div>
 
-            <div class="consultation-completed-message" *ngIf="isCallCompleted">
-
-                <div class="success-icon">✓</div>
-
-                <div>
-                    <h3>Consultation Completed</h3>
-                    <p>
-                        The consultation has been successfully completed.
-                    </p>
+            <!-- Consultation completed -->
+            <div class="alert success" *ngIf="isCallCompleted">
+                <span class="alert-icon">
+                    <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="20 6 9 17 4 12" />
+                    </svg>
+                </span>
+                <div class="alert-body">
+                    <strong>Consultation Completed</strong>
                     <p>
                         Doctor has successfully completed the consultation
                         with {{ completedCall?.patientName || 'Patient' }}.
                     </p>
                 </div>
-
             </div>
 
+            <!-- ================= RESCHEDULE RESPONSES ================= -->
+            <section class="responses" *ngIf="getResponsesForCall(call).length > 0">
 
-            <!--  -->
-
-            <!-- Reschedule Confirmed Message -->
-            <div class="reschedule-success-notice"
-                *ngIf=" call.status === 'CANCELLED_BY_PATIENT' && isRescheduleApproved(call)">
-
-                <div class="success-icon">✓</div>
-
-                <div class="success-content">
-                    <h3>Reschedule Request Confirmed</h3>
-
-                    <p>
-                        Doctor has confirmed the patient's reschedule request.
-                    </p>
-                </div>
-
-            </div>
-
-
-
-            <!-- Patient Reschedule Response Section -->
-           <section class="reschedule-response-section" *ngIf="getResponsesForCall(call).length > 0">
-
-                <div class="section-heading response-section-heading">
+                <div class="responses-header">
                     <div>
-                        <h2>Patient Reschedule Responses</h2>
+                        <h4>Patient Reschedule Responses</h4>
                         <p>Track patient confirmation and rejection responses.</p>
                     </div>
-
-                    <span class="request-count">{{ getResponsesForCall(call).length }} Responses</span>
+                    <span class="responses-count">{{ getResponsesForCall(call).length }}</span>
                 </div>
 
-               <div class="response-card" *ngFor="let proposal of getResponsesForCall(call)">
+                <div class="response-card" *ngFor="let proposal of getResponsesForCall(call)">
 
-                    <div class="response-header">
-                        <div>
-                           <span class="detail-label">Visit ID</span>
+                    <div class="response-top">
+                        <div class="response-title">
+                            <span class="response-label">Visit</span>
                             <strong>#{{ proposal.VisitId }}</strong>
                         </div>
 
                         <span class="response-status" [ngClass]="{
-              'confirmed': proposal.status === 'CONFIRMED',
-              'rejected': proposal.status === 'PATIENT_REJECTED',
-              'pending': proposal.status === 'PATIENT_CONFIRMATION_PENDING'
-            }">
+                                'confirmed': proposal.status === 'CONFIRMED',
+                                'rejected': proposal.status === 'PATIENT_REJECTED',
+                                'pending': proposal.status === 'PATIENT_CONFIRMATION_PENDING'
+                              }">
+                            <span class="status-dot"></span>
                             {{ proposal.status === 'CONFIRMED'
                             ? 'Patient Confirmed'
-                            : proposal.status === 'PATIENT_REJECTED'
-                            ? 'Patient Rejected'
-                            : 'Waiting for Patient' }}
+                            : (proposal.status === 'PATIENT_REJECTED' ? 'Patient Rejected' : 'Waiting for Patient') }}
                         </span>
                     </div>
 
-                    <div class="response-details">
-
+                    <div class="response-grid">
                         <div>
-                            <span class="detail-label">Patient Name</span>
-                            <strong>{{ proposal.patientName }}</strong>
+                            <span class="response-label">Patient Name</span>
+                            <strong>{{ proposal.patientName || '-' }}</strong>
                         </div>
-
                         <div>
-                            <span class="detail-label">Patient ID</span>
-                            <strong>{{ proposal.patientId }}</strong>
+                            <span class="response-label">Patient ID</span>
+                            <strong>{{ proposal.patientId || '-' }}</strong>
                         </div>
-
                         <div>
-                            <span class="detail-label">Proposed Date</span>
-                            <strong>
-                                {{ proposal.proposedDate | date:'dd MMM yyyy' }}
-                            </strong>
+                            <span class="response-label">Proposed Date</span>
+                            <strong>{{ (proposal.proposedDate | date:'dd MMM yyyy') || '-' }}</strong>
                         </div>
-
                         <div>
-                            <span class="detail-label">Proposed Time</span>
-                            <strong>{{ proposal.proposedTime }}</strong>
+                            <span class="response-label">Proposed Time</span>
+                            <strong>{{ proposal.proposedTime || '-' }}</strong>
                         </div>
-
                     </div>
 
-                    <!-- Patient Rejection -->
-                    <div class="patient-rejection-reason" *ngIf="proposal.status === 'PATIENT_REJECTED'">
-
+                    <div class="response-note danger" *ngIf="proposal.status === 'PATIENT_REJECTED'">
                         <strong>Patient Rejection Reason</strong>
-
                         <p>{{ proposal.patientReason || 'No reason provided' }}</p>
-
                         <small *ngIf="proposal.patientRespondedAt">
-                            Responded At:
-                            {{ proposal.patientRespondedAt | date:'dd MMM yyyy, hh:mm a' }}
+                            Responded at {{ proposal.patientRespondedAt | date:'dd MMM yyyy, hh:mm a' }}
                         </small>
                     </div>
 
-                    <!-- Patient Confirmation -->
-                    <div class="patient-confirmation" *ngIf="proposal.status === 'CONFIRMED'">
-
+                    <div class="response-note success" *ngIf="proposal.status === 'CONFIRMED'">
                         <strong>Patient Confirmed Successfully</strong>
                         <p>Patient accepted your proposed appointment schedule.</p>
                     </div>
 
-                    <!-- Pending -->
-                    <div class="pending-response" *ngIf="proposal.status === 'PATIENT_CONFIRMATION_PENDING'">
-
-                        Waiting for patient response...
+                    <div class="response-note warning" *ngIf="proposal.status === 'PATIENT_CONFIRMATION_PENDING'">
+                        <strong>Waiting for patient response…</strong>
                     </div>
 
                 </div>
             </section>
 
-            <!-- Card Footer -->
-            <div class="card-footer">
+            <!-- ================= FOOTER ================= -->
+            <footer class="card-footer">
 
-                <div class="waiting-message" *ngIf="call.status === 'WAITING'">
+                <!-- Waiting -->
+                <div class="waiting-message" *ngIf="call.status === 'WAITING' && activeCallId !== call.callId">
                     <span class="waiting-dot"></span>
-                    <span>Patient is waiting for your response</span>
+                    Patient is waiting for your response
                 </div>
 
-                <!-- Existing Accept and Reject Functions -->
-                <div class="action-buttons" *ngIf="call.status === 'WAITING'">
-
-                    <button type="button" class="btn-reject" (click)="openRejectDialog(call)">
-                        <span>✕</span>
-                        Reject
-                    </button>
-
-                    <button *ngIf="call.status === 'WAITING' &&
-         activeCallId !== call.callId" type="button" class="btn-accept" (click)="acceptCall(call)">
-                        Start Video Consultation
-                    </button>
-
+                <!-- Call nadakkudhu: endha button um illa -->
+                <div class="live-message" *ngIf="activeCallId === call.callId || call.status === 'ACCEPTED'">
+                    <span class="live-dot"></span>
+                    Consultation in progress
                 </div>
 
-                <!-- Rejected Status -->
-                <div class="action-buttons" *ngIf="call.status === 'REJECTED'">
+                <div class="footer-actions" *ngIf="activeCallId !== call.callId && call.status !== 'ACCEPTED'">
 
-                    <button *ngIf="call.status === 'REJECTED'" type="button" class="btn-cancel-reschedule"
-                        (click)="rescheduleCall(call)">
-                        Reschedule
-                    </button>
-
-                </div>
-
-
-                <div class="action-buttons">
-
-                    <button type="button" class="btn-cancel-reschedule" (click)="rescheduleRequestCall(call)">
+                    <!-- Doctor Reschedule Request -->
+                    <button type="button" class="btn btn-outline" (click)="rescheduleRequestCall(call)">
+                        <svg class="ico sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                            stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+                            <line x1="16" y1="2" x2="16" y2="6" />
+                            <line x1="8" y1="2" x2="8" y2="6" />
+                            <line x1="3" y1="10" x2="21" y2="10" />
+                            <path d="M12 14v3l2 1" />
+                        </svg>
                         Doctor Reschedule Request
                     </button>
 
+                    <!-- Rejected: Reschedule -->
+                    <button *ngIf="call.status === 'REJECTED'" type="button" class="btn btn-outline"
+                        (click)="rescheduleCall(call)">
+                        <svg class="ico sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                            stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="23 4 23 10 17 10" />
+                            <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10" />
+                        </svg>
+                        Reschedule
+                    </button>
+
+                    <!-- Waiting: Reject + Start -->
+                    <ng-container *ngIf="call.status === 'WAITING'">
+
+                        <button type="button" class="btn btn-reject" (click)="openRejectDialog(call)">
+                            <svg class="ico sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
+                                stroke-linecap="round" stroke-linejoin="round">
+                                <line x1="18" y1="6" x2="6" y2="18" />
+                                <line x1="6" y1="6" x2="18" y2="18" />
+                            </svg>
+                            Reject
+                        </button>
+
+                        <button type="button" class="btn btn-primary" (click)="acceptCall(call)">
+                            <svg class="ico sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                stroke-linecap="round" stroke-linejoin="round">
+                                <polygon points="23 7 16 12 23 17 23 7" />
+                                <rect x="1" y="5" width="15" height="14" rx="2" ry="2" />
+                            </svg>
+                            Start Video Consultation
+                        </button>
+
+                    </ng-container>
+
                 </div>
 
-            </div>
+            </footer>
 
+        </article>
+
+        <!-- ================= EMPTY STATE ================= -->
+        <div class="empty-state" *ngIf="incomingCalls.length === 0">
+            <div class="empty-icon">
+                <svg class="ico lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <polygon points="23 7 16 12 23 17 23 7" />
+                    <rect x="1" y="5" width="15" height="14" rx="2" ry="2" />
+                </svg>
+            </div>
+            <h3>No Incoming Consultations</h3>
+            <p>New patient consultation requests will appear here.</p>
         </div>
 
-        <!-- Doctor Rejection Modal -->
+        <!-- ================= REJECT MODAL ================= -->
         <div class="modal-overlay" *ngIf="showRejectDialog">
 
             <div class="rejection-modal">
 
                 <div class="modal-header">
-                    <div>
-                        <span class="modal-eyebrow">CONSULTATION REQUEST</span>
+                    <span class="modal-icon">
+                        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                            stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="10" />
+                            <line x1="15" y1="9" x2="9" y2="15" />
+                            <line x1="9" y1="9" x2="15" y2="15" />
+                        </svg>
+                    </span>
+
+                    <div class="modal-title">
                         <h3>Reject Consultation</h3>
-                        <p>Please provide a reason for rejecting this request.</p>
+                        <p>Please provide a reason. The patient will see this message.</p>
                     </div>
 
-                    <button type="button" class="modal-close" [disabled]="isRejecting" (click)="closeRejectDialog()">
-                        &times;
+                    <button type="button" class="modal-close" [disabled]="isRejecting" (click)="closeRejectDialog()"
+                        title="Close">
+                        <svg class="ico sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
+                            stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="18" y1="6" x2="6" y2="18" />
+                            <line x1="6" y1="6" x2="18" y2="18" />
+                        </svg>
                     </button>
                 </div>
 
-                <!-- Modal Body -->
                 <div class="modal-body">
-
                     <label for="rejectionReason">Rejection Reason</label>
-
                     <textarea id="rejectionReason" name="rejectionReason" rows="4" [(ngModel)]="rejectionReason"
-                        placeholder="Enter reason for rejecting this consultation...">
-          </textarea>
-
+                        placeholder="Enter reason for rejecting this consultation..."></textarea>
                 </div>
 
-                <!-- Modal Footer -->
                 <div class="modal-actions">
-
-                    <button type="button" class="btn-modal-close" [disabled]="isRejecting"
-                        (click)="closeRejectDialog()">
+                    <button type="button" class="btn btn-ghost" [disabled]="isRejecting" (click)="closeRejectDialog()">
                         Cancel
                     </button>
 
-                    <button type="button" class="btn-confirm-reject" [disabled]="isRejecting || !rejectionReason.trim()"
+                    <button type="button" class="btn btn-danger" [disabled]="isRejecting || !rejectionReason.trim()"
                         (click)="confirmReject()">
-                        {{ isRejecting ? 'Rejecting...' : 'Confirm Reject' }}
+                        {{ isRejecting ? 'Rejecting…' : 'Confirm Reject' }}
                     </button>
-
                 </div>
 
             </div>
-        </div>
-
-        <!-- Empty State -->
-        <div class="empty-state" *ngIf="incomingCalls.length === 0">
-
-            <div class="empty-icon">✚</div>
-
-            <h3>No Incoming Consultations</h3>
-
-            <p>New patient consultation requests will appear here.</p>
-
         </div>
 
     </section>

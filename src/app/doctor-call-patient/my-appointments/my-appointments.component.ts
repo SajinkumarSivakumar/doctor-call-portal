@@ -90,9 +90,14 @@ export class MyAppointmentsComponent implements OnInit {
       sessionStorage.setItem('activeConsultationCallId', callId);
       this.showConsultation = true;
 
-    } catch (error) {
+    } catch (error:any) {
       console.error('Unable to send consultation request:', error);
       alert('Unable to send call request. Please try again.');
+      if (error?.message === 'ACTIVE_CALL_EXISTS') {
+        alert('A call is already in progress for this visit. Please wait.');
+      } else {
+        alert('Unable to send call request. Please try again.');
+      }
     } finally {
       this.isJoining = false;
     }

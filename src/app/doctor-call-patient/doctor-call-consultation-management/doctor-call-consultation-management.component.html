@@ -1,86 +1,87 @@
-<div class="consultation-management-overlay">
-    <div class="consultation-management-modal" [class.call-active-modal]="showConsultation">
+<div class="cm-overlay">
 
-        <!-- Header -->
-        <header class="management-header">
+  <div class="cm-modal" [class.expanded]="showConsultation || showReschedule">
 
-            <div class="header-content">
-                <div class="header-icon">
-                    <span>✚</span>
-                </div>
+    <!-- ================= HEADER ================= -->
+    <header class="cm-header">
 
-                <div class="header-text">
-                    <h2>Consultation Management</h2>
-                    <p>Patient consultation workspace</p>
-                </div>
-            </div>
+      <div class="cm-title">
+        <div class="cm-icon">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 12h-4l-3 9L9 3l-3 9H2" />
+          </svg>
+        </div>
+        <div class="cm-title-text">
+          <h2>Consultation Management</h2>
+          <p>Patient consultation workspace</p>
+        </div>
+      </div>
 
-            <div class="header-actions">
-                <span class="consultation-status" [class.active]="showConsultation">
-                    <span class="status-dot"></span>
-                    {{ showConsultation ? 'In Consultation' : 'Ready' }}
-                </span>
+      <!-- Patient chip -->
+      <div class="patient-chip" *ngIf="appointment">
+        <span class="pc-avatar">{{ (appointment?.PatientName || 'P').charAt(0) | uppercase }}</span>
+        <div class="pc-text">
+          <strong>{{ appointment?.PatientName || 'Patient' }}</strong>
+          <small>Reg {{ appointment?.RegID || '-' }} · Visit #{{ appointment?.VisitId || '-' }}</small>
+        </div>
+      </div>
 
-                <button type="button" class="close-btn" aria-label="Close consultation" (click)="closeManagement()">
-                    &times;
-                </button>
-            </div>
+      <div class="cm-actions">
+        <span class="state-chip" [ngClass]="{
+            'is-live': showConsultation && !showReschedule,
+            'is-reschedule': showReschedule
+          }">
+          <span class="state-dot"></span>
+          {{ showReschedule ? 'Rescheduling' : showConsultation ? 'In Consultation' : 'Ready' }}
+        </span>
 
-        </header>
+        <button type="button" class="cm-close" aria-label="Close consultation" (click)="closeManagement()">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
 
+    </header>
 
-        <!-- work Space -->
+    <!-- ================= WORKSPACE ================= -->
+    <div class="cm-workspace" [class.preview-only]="!showConsultation && !showReschedule"
+      [class.split]="showConsultation || showReschedule">
 
+      <!-- LEFT: PREVIEW (always visible) -->
+      <aside class="cm-preview">
+        <app-doctor-call-preview [appointment]="appointment" [hasClickedJoin]="showConsultation"
+          (close)="closeManagement()" (join)="onJoinConsultation()">
+        </app-doctor-call-preview>
+      </aside>
 
-        <div class="consultation-workspace" [class.preview-only]="!showConsultation"
-            [class.call-active]="showConsultation && !showReschedule" [class.reschedule-active]="showReschedule">
+      <!-- RIGHT: CONSULTATION ROOM -->
+      <main class="cm-panel cm-call" *ngIf="showConsultation && !showReschedule" [class.chat-open]="showChat">
 
-            <!-- LEFT: ALWAYS VISIBLE -->
-            <aside class="consultation-preview-panel">
-
-                <app-doctor-call-preview [appointment]="appointment" [hasClickedJoin]="showConsultation"
-                    (close)="closeManagement()" (join)="onJoinConsultation()">
-                </app-doctor-call-preview>
-
-            </aside>
-
-
-
-
-
-
-
-
-            <!-- RIGHT: CONSULTATION + CHAT -->
-            <main class="consultation-main-panel" *ngIf="showConsultation && !showReschedule"
-                [class.chat-open]="showChat">
-
-                <div class="video-section">
-                    <app-doctor-patient-consultation-room [appointment]="appointment" [callId]="callId"
-                        (reschedule)="openReschedule()" (chatToggle)="toggleChat()">
-                    </app-doctor-patient-consultation-room>
-                </div>
-
-                <div class="chat-section" *ngIf="showChat">
-
-
-
-                </div>
-
-            </main>
-
-            <main class="reschedule-only-container" *ngIf="showReschedule">
-                <app-doctor-call-reschedule [appointment]="appointment" (cancel)="closeReschedule()"
-                    (completed)="onRescheduleCompleted()" (submitRequest)="onDoctorRescheduleRequest($event)">
-                </app-doctor-call-reschedule>
-            </main>
-
-
-
-
-
-
+        <div class="video-section">
+          <app-doctor-patient-consultation-room [appointment]="appointment" [callId]="callId"
+            (reschedule)="openReschedule()" (chatToggle)="toggleChat()">
+          </app-doctor-patient-consultation-room>
         </div>
 
+        <div class="chat-section" *ngIf="showChat">
+          <!-- chat component goes here -->
+        </div>
+
+      </main>
+
+      <!-- RIGHT: RESCHEDULE -->
+      <main class="cm-panel cm-reschedule" *ngIf="showReschedule">
+        <app-doctor-call-reschedule [appointment]="appointment" (cancel)="closeReschedule()"
+          (completed)="onRescheduleCompleted()" (submitRequest)="onDoctorRescheduleRequest($event)">
+        </app-doctor-call-reschedule>
+      </main>
+
     </div>
+
+  </div>
+
 </div>

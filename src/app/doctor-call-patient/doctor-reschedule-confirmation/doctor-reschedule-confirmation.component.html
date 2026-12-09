@@ -1,137 +1,244 @@
-<div class="confirmation-container">
+<div class="rc">
 
-  <!-- HEADER -->
-  <div class="confirmation-header">
-    <div>
-      <span class="section-label">APPOINTMENT MANAGEMENT</span>
-      <h2>Doctor Reschedule Confirmation</h2>
-      <p>Review the patient's reschedule request and respond.</p>
+  <!-- ================= HEADER ================= -->
+  <header class="rc-header">
+    <div class="header-left">
+      <div class="header-icon">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="4" width="18" height="18" rx="2" />
+          <line x1="16" y1="2" x2="16" y2="6" />
+          <line x1="8" y1="2" x2="8" y2="6" />
+          <line x1="3" y1="10" x2="21" y2="10" />
+          <polyline points="9 15 11 17 15 13" />
+        </svg>
+      </div>
+      <div>
+        <span class="eyebrow">Appointment Management</span>
+        <h2>Reschedule Confirmation</h2>
+        <p>Review the patient's reschedule request and respond.</p>
+      </div>
     </div>
 
-    <button type="button" class="close-btn" (click)="close.emit()">
-      &times;
+    <button type="button" class="close-btn" (click)="close.emit()" aria-label="Close">
+      <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <line x1="18" y1="6" x2="6" y2="18" />
+        <line x1="6" y1="6" x2="18" y2="18" />
+      </svg>
     </button>
-  </div>
+  </header>
 
-  <!-- REQUEST DETAILS -->
-  <div class="request-card" *ngIf="request">
+  <!-- ================= REQUEST CARD ================= -->
+  <section class="card" *ngIf="request" [ngClass]="{
+      'is-pending': (request.status || 'PENDING') === 'PENDING',
+      'is-accepted': request.status === 'ACCEPTED',
+      'is-rejected': request.status === 'REJECTED'
+    }">
 
-    <div class="request-title">
-      <i class="fa fa-calendar-check-o"></i>
-      <h3>Patient Reschedule Details</h3>
-      <span class="pending-badge">{{ request.status || 'PENDING' }}</span>
+    <!-- Patient strip -->
+    <div class="patient-strip">
+      <div class="avatar">{{ (request.patientName || request.PatientName || 'P').charAt(0) | uppercase }}</div>
+
+      <div class="patient-text">
+        <span class="eyebrow">Patient Request</span>
+        <h3>{{ request.patientName || request.PatientName || '-' }}</h3>
+        <div class="chips">
+          <span class="chip"><span>Reg</span>{{ request.RegID || '-' }}</span>
+          <span class="chip"><span>Visit</span>#{{ request.VisitId || '-' }}</span>
+        </div>
+      </div>
+
+      <span class="status-badge" [ngClass]="{
+          'pending': (request.status || 'PENDING') === 'PENDING',
+          'accepted': request.status === 'ACCEPTED',
+          'rejected': request.status === 'REJECTED'
+        }">
+        <span class="status-dot"></span>
+        {{ request.status || 'PENDING' }}
+      </span>
     </div>
 
-    <table>
-      <tbody>
-        <tr>
-          <th>Patient Name</th>
-          <td>{{ request.patientName || request.PatientName || '-' }}</td>
-        </tr>
+    <!-- Compare -->
+    <div class="section-label">Schedule Change</div>
 
-        <tr>
-          <th>Reg ID / Visit ID</th>
-          <td>{{ request.RegID || '-' }} / {{ request.VisitId || '-' }}</td>
-        </tr>
+    <div class="compare">
+      <div class="cmp-card current">
+        <span class="cmp-badge">Current</span>
+        <div class="cmp-row">
+          <svg class="ico sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4" width="18" height="18" rx="2" />
+            <line x1="16" y1="2" x2="16" y2="6" />
+            <line x1="8" y1="2" x2="8" y2="6" />
+            <line x1="3" y1="10" x2="21" y2="10" />
+          </svg>
+          <strong>{{ request.currentDate ? (request.currentDate | date:'EEE, dd MMM yyyy') : 'Not available' }}</strong>
+        </div>
+        <div class="cmp-row">
+          <svg class="ico sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10" />
+            <polyline points="12 6 12 12 16 14" />
+          </svg>
+          <strong>{{ request.currentTime || '-' }}</strong>
+        </div>
+      </div>
 
+      <div class="cmp-arrow">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
+          stroke-linecap="round" stroke-linejoin="round">
+          <line x1="5" y1="12" x2="19" y2="12" />
+          <polyline points="12 5 19 12 12 19" />
+        </svg>
+      </div>
 
+      <div class="cmp-card requested">
+        <span class="cmp-badge">Requested</span>
+        <div class="cmp-row">
+          <svg class="ico sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4" width="18" height="18" rx="2" />
+            <line x1="16" y1="2" x2="16" y2="6" />
+            <line x1="8" y1="2" x2="8" y2="6" />
+            <line x1="3" y1="10" x2="21" y2="10" />
+          </svg>
+          <strong>{{ request.requestedDate ? (request.requestedDate | date:'EEE, dd MMM yyyy') : '-' }}</strong>
+        </div>
+        <div class="cmp-row">
+          <svg class="ico sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10" />
+            <polyline points="12 6 12 12 16 14" />
+          </svg>
+          <strong>{{ request.requestedTime || '-' }}</strong>
+        </div>
+      </div>
+    </div>
 
+    <!-- Reason -->
+    <div class="reason-card">
+      <span class="reason-icon">
+        <svg class="ico sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+        </svg>
+      </span>
+      <div>
+        <span class="reason-label">Patient's Reason</span>
+        <p>{{ request.reason || request.rescheduleReason || 'No reason provided' }}</p>
+      </div>
+    </div>
 
-        <tr>
-          <th>Requested Date</th>
-          <td>{{ request.requestedDate | date:'dd MMM yyyy' }}</td>
-        </tr>
-
-        <tr>
-          <th>Requested Time</th>
-          <td>{{ request.requestedTime || '-' }}</td>
-        </tr>
-
-        <tr>
-          <th>Reschedule Reason</th>
-          <td>{{ request.reason || request.rescheduleReason || '-' }}</td>
-        </tr>
-
-        <tr>
-          <th>Request Status</th>
-          <td>
-            <span class="pending-badge">{{ request.status || 'PENDING' }}</span>
-          </td>
-        </tr>
-      </tbody>
-    </table>
-
-    <!-- ACTION BUTTONS -->
-    <div class="confirmation-actions" *ngIf="request.status === 'PENDING'">
-
-      <button type="button" class="reject-btn" (click)="openRejectModal()">
-        <i class="fa fa-times"></i>
+    <!-- Actions (pending) -->
+    <div class="actions" *ngIf="request.status === 'PENDING'">
+      <button type="button" class="btn btn-reject" (click)="openRejectModal()">
+        <svg class="ico sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
+          stroke-linecap="round" stroke-linejoin="round">
+          <line x1="18" y1="6" x2="6" y2="18" />
+          <line x1="6" y1="6" x2="18" y2="18" />
+        </svg>
         Reject
       </button>
 
-      <button type="button" class="confirm-btn" (click)="confirmReschedule()">
-        <i class="fa fa-check"></i>
-        Confirm
+      <button type="button" class="btn btn-confirm" (click)="confirmReschedule()">
+        <svg class="ico sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"
+          stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="20 6 9 17 4 12" />
+        </svg>
+        Confirm Reschedule
       </button>
-
     </div>
 
-    <!-- ALREADY RESPONDED -->
-    <div class="response-message" *ngIf="request.status === 'ACCEPTED'">
-      <i class="fa fa-check-circle"></i>
-      You have accepted this reschedule request.
+    <!-- Responded -->
+    <div class="response success" *ngIf="request.status === 'ACCEPTED'">
+      <span class="response-icon">
+        <svg class="ico sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"
+          stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="20 6 9 17 4 12" />
+        </svg>
+      </span>
+      <div>
+        <strong>Request Accepted</strong>
+        <p>You have accepted this reschedule request.</p>
+      </div>
     </div>
 
-    <div class="response-message rejected" *ngIf="request.status === 'REJECTED'">
-      <i class="fa fa-times-circle"></i>
-      You have rejected this reschedule request.
+    <div class="response danger" *ngIf="request.status === 'REJECTED'">
+      <span class="response-icon">
+        <svg class="ico sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
+          stroke-linecap="round" stroke-linejoin="round">
+          <line x1="18" y1="6" x2="6" y2="18" />
+          <line x1="6" y1="6" x2="18" y2="18" />
+        </svg>
+      </span>
+      <div>
+        <strong>Request Rejected</strong>
+        <p>You have rejected this reschedule request.</p>
+      </div>
     </div>
 
-  </div>
+  </section>
 
-  <!-- EMPTY STATE -->
-  <div class="empty-request" *ngIf="!request">
-    <i class="fa fa-calendar"></i>
+  <!-- ================= EMPTY ================= -->
+  <div class="empty" *ngIf="!request">
+    <div class="empty-icon">
+      <svg class="ico lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+        stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="4" width="18" height="18" rx="2" />
+        <line x1="16" y1="2" x2="16" y2="6" />
+        <line x1="8" y1="2" x2="8" y2="6" />
+        <line x1="3" y1="10" x2="21" y2="10" />
+      </svg>
+    </div>
     <h3>No Reschedule Request Found</h3>
     <p>There is no patient reschedule request available.</p>
   </div>
 
 </div>
 
-<!-- REJECT REASON POPUP -->
+<!-- ================= REJECT MODAL ================= -->
 <div class="reject-overlay" *ngIf="showRejectModal">
-
   <div class="reject-modal">
 
-    <div class="reject-modal-header">
-      <div class="reject-icon">
-        <i class="fa fa-exclamation-circle"></i>
-      </div>
+    <button type="button" class="modal-close" (click)="closeRejectModal()" aria-label="Close">
+      <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <line x1="18" y1="6" x2="6" y2="18" />
+        <line x1="6" y1="6" x2="18" y2="18" />
+      </svg>
+    </button>
 
+    <div class="reject-head">
+      <div class="reject-icon">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round">
+          <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
+          <line x1="12" y1="9" x2="12" y2="13" />
+          <line x1="12" y1="17" x2="12.01" y2="17" />
+        </svg>
+      </div>
       <h3>Reject Reschedule Request</h3>
       <p>Please provide a reason for rejecting this request.</p>
     </div>
 
-    <div class="reject-modal-body">
-      <label>Rejection Reason</label>
-
-      <textarea rows="4" [value]="rejectionReason" (input)="rejectionReason = $any($event.target).value"
-        placeholder="Enter rejection reason...">
-      </textarea>
+    <div class="reject-body">
+      <div class="label-row">
+        <label for="rejectionReason">Rejection Reason <span class="req">*</span></label>
+        <span class="char-count">{{ rejectionReason.length }}/300</span>
+      </div>
+      <textarea id="rejectionReason" rows="4" maxlength="300" [value]="rejectionReason"
+        (input)="rejectionReason = $any($event.target).value"
+        placeholder="Enter rejection reason…"></textarea>
+      <small class="hint">This reason will be visible to the patient.</small>
     </div>
 
     <div class="modal-actions">
-
-      <button type="button" class="cancel-btn" (click)="closeRejectModal()">
-        Cancel
+      <button type="button" class="btn btn-ghost" (click)="closeRejectModal()">Cancel</button>
+      <button type="button" class="btn btn-danger" [disabled]="!rejectionReason.trim()" (click)="submitReject()">
+        Submit Rejection
       </button>
-
-      <button type="button" class="submit-reject-btn" [disabled]="!rejectionReason.trim()" (click)="submitReject()">
-        Submit
-      </button>
-
     </div>
 
   </div>
-
 </div>

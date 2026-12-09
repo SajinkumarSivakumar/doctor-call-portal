@@ -1,452 +1,315 @@
 /* =====================================
-   FULL WIDTH PAGE
+   CONSULTATIONS WORKSPACE
 ===================================== */
 
 :host {
   display: block;
   width: 100%;
   min-height: 100vh;
-  background: #f5f7fb;
+  background:
+    radial-gradient(1200px 400px at 0% -10%, #e8efff 0%, transparent 60%),
+    #f3f6fb;
+  font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, Roboto, Arial, sans-serif;
+  --primary: #2563eb;
+  --primary-soft: #eff4ff;
+  --text: #0f1f3d;
+  --text-2: #334766;
+  --muted: #7b8aa3;
+  --border: #e3e9f2;
+  --surface: #ffffff;
+  --success: #16a34a;
+  --warning: #d97706;
+  --radius: 18px;
+  --shadow: 0 1px 2px rgba(15, 31, 61, 0.04), 0 10px 30px rgba(15, 31, 61, 0.06);
 }
 
-* {
+*,
+*::before,
+*::after {
   box-sizing: border-box;
 }
 
-.consultations-page {
-  width: 100%;
-  max-width: none;
-  min-height: 100vh;
-  padding: 20px;
-}
-
-/* =====================================
-   HEADER
-===================================== */
-
-.page-header {
-  width: 100%;
-  margin-bottom: 24px;
-}
-
-.brand-section {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-}
-
-.brand-icon {
-  width: 46px;
-  height: 46px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: #1765df;
-  color: #ffffff;
-  border-radius: 12px;
-  font-size: 25px;
-  flex-shrink: 0;
-}
-
-.brand-divider {
-  height: 42px;
-  width: 1px;
-  background: #dce3ef;
-  flex-shrink: 0;
-}
-
-.header-title h1 {
-  margin: 0;
-  color: #172b50;
-  font-size: 24px;
-  font-weight: 700;
-}
-
-.header-title p {
-  margin: 5px 0 0;
-  color: #8290a5;
-  font-size: 13px;
-  line-height: 1.5;
-}
-
-/* =====================================
-   MAIN CONTENT - FULL WIDTH
-===================================== */
-
 .consultations-content {
   width: 100%;
-  max-width: none;
-  margin: 0;
-  padding: 0;
+  min-height: 100vh;
+  padding: 20px clamp(12px, 2vw, 24px) 28px;
 }
+
+/* Icons */
+.ico { display: block; width: 20px; height: 20px; flex-shrink: 0; }
+.ico.sm { width: 16px; height: 16px; }
+.ico.xs { width: 12px; height: 12px; }
+
+/* =====================================
+   WORKSPACE BAR
+===================================== */
+
+.workspace-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+  padding: 14px 18px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(8px);
+  box-shadow: var(--shadow);
+}
+
+.bar-left {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+.bar-icon {
+  width: 46px;
+  height: 46px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+  color: #fff;
+  box-shadow: 0 8px 18px rgba(37, 99, 235, 0.28);
+}
+
+.bar-icon .ico { width: 22px; height: 22px; }
+
+.bar-text {
+  min-width: 0;
+}
+
+.bar-text h1 {
+  margin: 0;
+  color: var(--text);
+  font-size: clamp(18px, 1.6vw, 22px);
+  font-weight: 750;
+  letter-spacing: -0.3px;
+}
+
+.bar-text p {
+  margin: 3px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+/* Mode chip */
+.mode-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: #f8fafd;
+  color: var(--text-2);
+  font-size: 12px;
+  font-weight: 750;
+  white-space: nowrap;
+}
+
+.mode-dot {
+  position: relative;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #94a3b8;
+}
+
+.mode-chip.mode-live {
+  border-color: #bfeccf;
+  background: #ecfbf2;
+  color: #15803d;
+}
+
+.mode-chip.mode-live .mode-dot { background: var(--success); }
+
+.mode-chip.mode-live .mode-dot::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: var(--success);
+  animation: ping 1.6s ease-out infinite;
+}
+
+.mode-chip.mode-reschedule {
+  border-color: #cfdcfb;
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+
+.mode-chip.mode-reschedule .mode-dot { background: var(--primary); }
+
+.mode-chip.mode-requests {
+  border-color: #fde3b0;
+  background: #fff8eb;
+  color: #b45309;
+}
+
+.mode-chip.mode-requests .mode-dot { background: #f59e0b; }
+
+/* =====================================
+   WORKSPACE LAYOUT
+===================================== */
 
 .consultation-workspace {
-  display: flex;
-  justify-content: center;
-  align-items: flex-start;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 18px;
   width: 100%;
-  max-width: none;
-  gap: 20px;
 }
-
-/* =====================================
-   INITIAL INCOMING PANEL
-   Center - Full Width
-===================================== */
-
-.incoming-panel {
-  width: 100%;
-  max-width: none;
-  min-width: 0;
-  padding: 22px;
-  border: 1px solid #e7edf5;
-  border-radius: 14px;
-  background: #ffffff;
-  box-shadow: 0 4px 15px rgba(30, 55, 90, 0.05);
-}
-
-/* =====================================
-   ACTIVE LAYOUT
-   Incoming Left + Right Component
-===================================== */
 
 .consultation-workspace.call-active-layout {
-  display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  align-items: start;
-  gap: 20px;
-  width: 100%;
-  max-width: 100%;
 }
 
-.call-active-layout .incoming-panel {
-  width: 100%;
-  min-width: 0;
-  max-width: 100%;
-  padding: 20px;
-  overflow: hidden;
-}
-
-.call-active-layout .room-panel {
-  width: 100%;
-  min-width: 0;
-  max-width: 100%;
+/* Video gets a bit more room */
+.consultation-workspace.call-active-layout.layout-video {
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
 }
 
 /* =====================================
-   RIGHT PANEL
-   Video / Reschedule
+   PANELS (seamless cards)
 ===================================== */
 
+.incoming-panel,
 .room-panel {
   width: 100%;
   min-width: 0;
-  padding: 16px;
-  background: #ffffff;
-  border: 1px solid #e7edf5;
-  border-radius: 14px;
+  max-width: 100%;
   overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  animation: panelIn 0.25s ease-out;
 }
 
-/* Doctor Video Consultation Component */
-
+/* Child components fill the card - no double padding / height */
+.incoming-panel app-incoming-consultations,
+.room-panel app-doctor-reschedule,
+.room-panel app-reschedule-requests,
 .room-panel app-doctor-consultation-room {
   display: block;
   width: 100%;
-  min-width: 0;
-}
-
-/* Doctor Reschedule Component */
-
-.room-panel app-doctor-reschedule {
-  display: block;
-  width: 100%;
-  min-width: 0;
-}
-
-.room-panel app-reschedule-requests {
-  display: block;
-  width: 100%;
   max-width: 100%;
-}
-
-@media (max-width: 900px) {
-  .consultation-workspace.call-active-layout {
-    grid-template-columns: 1fr;
-  }
+  min-width: 0;
+  min-height: 0;
 }
 
 /* =====================================
-   SECTION HEADING
-   Use only when heading exists in parent
+   SIDE PANELS (reschedule / requests)
 ===================================== */
 
-.section-heading {
+.side-panel {
+  position: sticky;
+  top: 16px;
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100vh - 32px);
+}
+
+.panel-toolbar {
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: 12px;
-  padding-bottom: 16px;
-  margin-bottom: 18px;
-  border-bottom: 1px solid #edf0f5;
+  flex-shrink: 0;
+  padding: 10px 14px 10px 18px;
+  border-bottom: 1px solid var(--border);
+  background: #fbfcfe;
 }
 
-.section-icon {
-  width: 42px;
-  height: 42px;
-  flex-shrink: 0;
+.crumbs {
   display: flex;
   align-items: center;
-  justify-content: center;
-  border-radius: 10px;
-  background: #edf4ff;
-  font-size: 20px;
-}
-
-.incoming-icon {
-  background: #edf4ff;
-}
-
-.room-icon {
-  background: #e9f8f2;
-}
-
-.section-title {
+  gap: 7px;
   min-width: 0;
-}
-
-.section-title h2 {
-  margin: 0;
-  color: #203653;
-  font-size: 17px;
-  font-weight: 700;
-}
-
-.section-title p {
-  margin: 5px 0 0;
-  color: #8491a5;
+  color: var(--muted);
   font-size: 12px;
-  line-height: 1.5;
+  font-weight: 600;
 }
 
-/* =====================================
-   CHILD COMPONENT WIDTH FIX
-===================================== */
-
-.incoming-panel app-incoming-consultations,
-.room-panel app-doctor-consultation-room,
-.room-panel app-doctor-reschedule {
-  display: block;
-  width: 100%;
-  max-width: 100%;
-  min-width: 0;
+.crumbs strong {
+  color: var(--text);
+  font-weight: 750;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-/* =====================================
-   TABLET RESPONSIVE
-===================================== */
-
-@media (max-width: 1024px) {
-
-  .consultations-page {
-    padding: 16px;
-  }
-
-  .consultation-workspace.call-active-layout {
-    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
-    gap: 14px;
-  }
-
-  .incoming-panel,
-  .room-panel {
-    padding: 15px;
-  }
-
-  .call-active-layout .incoming-panel {
-    padding: 13px;
-  }
-}
-
-/* =====================================
-   MOBILE RESPONSIVE
-===================================== */
-
-@media (max-width: 1100px) {
-
-  .consultation-workspace.call-active-layout {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 16px;
-  }
-
-  .incoming-panel,
-  .room-panel {
-    width: 100%;
-  }
-
-}
-
-/* =====================================
-   SMALL MOBILE
-===================================== */
-
-@media (max-width: 600px) {
-
-  .consultations-page {
-    padding: 10px;
-  }
-
-  .page-header {
-    margin-bottom: 18px;
-  }
-
-  .brand-section {
-    gap: 10px;
-  }
-
-  .brand-icon {
-    width: 40px;
-    height: 40px;
-    font-size: 22px;
-    border-radius: 10px;
-  }
-
-  .brand-divider {
-    height: 36px;
-  }
-
-  .header-title h1 {
-    font-size: 20px;
-  }
-
-  .header-title p {
-    font-size: 11px;
-  }
-
-  .incoming-panel,
-  .room-panel {
-    padding: 12px;
-    border-radius: 10px;
-  }
-
-  .call-active-layout .incoming-panel {
-    padding: 10px;
-  }
-
-  .section-heading {
-    gap: 9px;
-    padding-bottom: 12px;
-    margin-bottom: 14px;
-  }
-
-  .section-icon {
-    width: 36px;
-    height: 36px;
-    font-size: 17px;
-  }
-
-  .section-title h2 {
-    font-size: 15px;
-  }
-
-  .section-title p {
-    font-size: 10px;
-  }
-
-}
-
-/* =====================================
-   EXTRA SMALL MOBILE
-===================================== */
-
-@media (max-width: 380px) {
-
-  .consultations-page {
-    padding: 8px;
-  }
-
-  .brand-section {
-    gap: 8px;
-  }
-
-  .brand-icon {
-    width: 36px;
-    height: 36px;
-    font-size: 20px;
-  }
-
-  .header-title h1 {
-    font-size: 18px;
-  }
-
-  .incoming-panel,
-  .room-panel {
-    padding: 9px;
-  }
-
-  .section-title h2 {
-    font-size: 14px;
-  }
-
-}
-
-.incoming-only {
-  display: block !important;
-  width: 100%;
-}
-
-.incoming-only .incoming-panel {
-  width: 100%;
-  max-width: 100%;
-}
-
-.back-to-incoming {
+.panel-close {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
-  padding: 10px 16px;
-  margin-bottom: 24px;
-  border: 1px solid #334155;
-  border-radius: 8px;
-  background: #252c37;
-  color: #ffffff;
-  font-size: 14px;
+  gap: 6px;
+  height: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: #fff;
+  color: var(--text-2);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
   cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
 }
 
-.back-to-incoming:hover {
-  background: #374151;
+.panel-close:hover {
+  border-color: #fbd0d0;
+  background: #fff1f1;
+  color: #dc2626;
 }
 
-.back-to-incoming span {
-  font-size: 22px;
+.panel-close:focus-visible {
+  outline: 2px solid #93b4fb;
+  outline-offset: 2px;
 }
 
-
-/* VIDEO + CHAT LAYOUT */
-
-.room-panel {
-  min-width: 0;
-  width: 100%;
-  display: block;
+.panel-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #cbd5e1 transparent;
 }
 
-.room-panel.chat-open {
+/* =====================================
+   VIDEO PANEL + CHAT
+===================================== */
+
+.video-panel {
+  padding: 0;
+  background: #0b1220;
+  border-color: #1b2538;
+}
+
+.video-panel.chat-open {
   display: grid;
   grid-template-columns: minmax(0, 1.5fr) minmax(280px, 1fr);
-  gap: 12px;
   align-items: stretch;
 }
 
 .video-room-wrapper {
-  min-width: 0;
   width: 100%;
+  min-width: 0;
 }
 
 .chat-panel {
-  min-width: 0;
   width: 100%;
-  height: 100%;
+  min-width: 0;
   min-height: 500px;
   overflow: hidden;
+  border-left: 1px solid #1b2538;
+  background: var(--surface);
 }
 
 .chat-panel app-consultation-chat {
@@ -455,61 +318,87 @@
   height: 100%;
 }
 
-/* TABLET */
+/* =====================================
+   ANIMATIONS
+===================================== */
 
-@media (max-width: 1100px) {
-  .room-panel.chat-open {
-    grid-template-columns: 1fr;
+@keyframes panelIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes ping {
+  0% { transform: scale(1); opacity: 0.7; }
+  100% { transform: scale(2.6); opacity: 0; }
+}
+
+/* =====================================
+   RESPONSIVE
+===================================== */
+
+@media (max-width: 1400px) {
+  .video-panel.chat-open {
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .chat-panel {
     min-height: 450px;
+    border-left: none;
+    border-top: 1px solid #1b2538;
   }
 }
 
-/* MOBILE */
+@media (max-width: 1100px) {
+  .consultation-workspace.call-active-layout,
+  .consultation-workspace.call-active-layout.layout-video {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .side-panel {
+    position: static;
+    max-height: none;
+  }
+
+  .panel-body {
+    overflow: visible;
+  }
+}
 
 @media (max-width: 600px) {
-  .room-panel.chat-open {
-    grid-template-columns: 1fr;
-    gap: 12px;
+  .consultations-content {
+    padding: 10px 8px 20px;
+  }
+
+  .workspace-bar {
+    padding: 12px;
+    border-radius: 14px;
+  }
+
+  .bar-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+  }
+
+  .bar-text p {
+    display: none;
+  }
+
+  .mode-chip {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .incoming-panel,
+  .room-panel {
+    border-radius: 14px;
+  }
+
+  .panel-close span {
+    display: none;
   }
 
   .chat-panel {
     min-height: 400px;
-  }
-}
-
-
-/* =====================================
-   DOCTOR RESCHEDULE RIGHT PANEL FIX
-===================================== */
-
-.consultation-workspace.call-active-layout {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  align-items: stretch;
-  gap: 20px;
-  width: 100%;
-}
-
-.consultation-workspace.call-active-layout > .incoming-panel,
-.consultation-workspace.call-active-layout > .room-panel {
-  width: 100%;
-  min-width: 0;
-  max-width: 100%;
-  box-sizing: border-box;
-}
-
-.room-panel app-doctor-reschedule {
-  display: block;
-  width: 100%;
-  min-width: 0;
-  max-width: 100%;
-}
-
-@media (max-width: 1100px) {
-  .consultation-workspace.call-active-layout {
-    grid-template-columns: minmax(0, 1fr);
   }
 }

@@ -1,514 +1,483 @@
-<div class="reschedule-requests-page">
+<div class="rr-page">
 
-  <!-- Page Header -->
-  <div class="page-header">
-
-    <div class="header-content">
-      <div class="header-icon">📅</div>
-
+  <!-- ================= PAGE HEADER ================= -->
+  <header class="page-header">
+    <div class="header-left">
+      <div class="header-icon">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="4" width="18" height="18" rx="2" />
+          <line x1="16" y1="2" x2="16" y2="6" />
+          <line x1="8" y1="2" x2="8" y2="6" />
+          <line x1="3" y1="10" x2="21" y2="10" />
+          <polyline points="9 15 11 17 15 13" />
+        </svg>
+      </div>
       <div>
         <h2>Reschedule Requests</h2>
         <p>Review and manage patient appointment reschedule requests.</p>
       </div>
     </div>
 
+    <div class="request-count" *ngIf="rescheduleRequests.length > 0">
+      <strong>{{ rescheduleRequests.length }}</strong>
+      <span>Total<br />Requests</span>
+    </div>
+  </header>
 
-
-  </div>
-
-  <!-- Empty State -->
+  <!-- ================= EMPTY STATE ================= -->
   <div class="empty-state" *ngIf="rescheduleRequests.length === 0">
-
-    <div class="empty-icon">📅</div>
-
+    <div class="empty-icon">
+      <svg class="ico lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+        stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="4" width="18" height="18" rx="2" />
+        <line x1="16" y1="2" x2="16" y2="6" />
+        <line x1="8" y1="2" x2="8" y2="6" />
+        <line x1="3" y1="10" x2="21" y2="10" />
+      </svg>
+    </div>
     <h3>No Reschedule Requests</h3>
-
-    <p>
-      There are no reschedule requests from patients at the moment.
-    </p>
-
+    <p>There are no reschedule requests from patients at the moment.</p>
   </div>
 
+  <!-- ================= REQUEST CARDS ================= -->
+  <section class="request-grid" *ngIf="rescheduleRequests.length > 0">
 
-  <!-- Requests Table -->
-  <section class="table-card" *ngIf="rescheduleRequests.length > 0">
+    <article class="request-card" *ngFor="let request of rescheduleRequests" [ngClass]="{
+        'is-pending': request.status === 'RESCHEDULE_REQUESTED',
+        'is-approved': request.status === 'RESCHEDULE_APPROVED',
+        'is-rejected': request.status === 'RESCHEDULE_REJECTED'
+      }">
 
-    <!-- Table Header -->
-    <div class="table-header">
+      <!-- Card Header -->
+      <div class="card-header">
+        <div class="identity">
+          <div class="avatar">{{ (request.patientName || 'P').charAt(0) | uppercase }}</div>
+          <div class="identity-text">
+            <h3>{{ request.patientName || 'N/A' }}</h3>
+            <div class="chips">
+              <span class="chip"><span>Visit</span>#{{ request.VisitId }}</span>
+              <span class="chip"><span>Reg</span>{{ request.RegID }}</span>
+            </div>
+          </div>
+        </div>
 
-      <div>
-        <h3>Patient Reschedule Requests</h3>
-        <p>View appointment details and manage schedule changes.</p>
+        <span class="status-badge" [ngClass]="{
+            'pending': request.status === 'RESCHEDULE_REQUESTED',
+            'approved': request.status === 'RESCHEDULE_APPROVED',
+            'rejected': request.status === 'RESCHEDULE_REJECTED'
+          }">
+          <span class="status-dot"></span>
+          {{ request.status === 'RESCHEDULE_REQUESTED' ? 'Pending' :
+          request.status === 'RESCHEDULE_APPROVED' ? 'Approved' :
+          request.status === 'RESCHEDULE_REJECTED' ? 'Rejected' :
+          request.status }}
+        </span>
       </div>
 
-      <div class="total-requests">
-        {{ rescheduleRequests.length }} Total Requests
+      <!-- Doctor -->
+      <div class="doctor-row">
+        <span class="mini-icon teal">
+          <svg class="ico xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+            <circle cx="12" cy="7" r="4" />
+          </svg>
+        </span>
+        <span class="muted">Doctor</span>
+        <strong>{{ request.doctorName || 'N/A' }}</strong>
       </div>
 
-    </div>
-
-
-    <!-- Responsive Table -->
-    <div class="table-responsive">
-
-      <table class="requests-table">
-
-        <thead>
-          <tr>
-            <th>Appointment ID</th>
-            <th>Patient Details</th>
-            <th>Doctor Details</th>
-            <th>Original Schedule</th>
-            <th>Requested Schedule</th>
-            <th>Status</th>
-            <th>Action</th>
-          </tr>
-        </thead>
-
-
-        <tbody>
-
-          <tr *ngFor="let request of rescheduleRequests">
-
-            <!-- Appointment ID -->
-            <td>
-              <span class="appointment-id">#{{ request.VisitId }}</span>
-              <small style="display:block">Reg: {{ request.RegID }}</small>
-            </td>
-
-
-            <!-- Patient Details -->
-            <td>
-
-              <div class="person-cell">
-
-
-
-                <div class="person-details">
-
-                  <strong>
-                    {{ request.patientName || 'N/A' }}
-                  </strong>
-
-
-
-                </div>
-
-              </div>
-
-            </td>
-
-
-            <!-- Doctor Details -->
-            <td>
-
-              <div class="person-details doctor-details">
-
-                <strong>
-                  {{ request.doctorName || 'N/A' }}
-                </strong>
-
-
-
-              </div>
-
-            </td>
-
-
-            <!-- Original Schedule -->
-            <td>
-
-              <div class="schedule-details original-schedule">
-
-                <strong>
-                  {{ request.currentDate | date:'dd MMM yyyy' }}
-                </strong>
-
-                <small>
-                  🕒 {{ request.currentTime || 'N/A' }}
-                </small>
-
-              </div>
-
-            </td>
-
-
-            <!-- Requested Schedule -->
-            <td>
-
-              <div class="schedule-details requested-schedule">
-
-                <strong>
-                  {{ request.requestedDate | date:'dd MMM yyyy' }}
-                </strong>
-
-                <small>
-                  🕒 {{ request.requestedTime || 'N/A' }}
-                </small>
-
-              </div>
-
-            </td>
-
-
-            <!-- Request Status -->
-            <td>
-
-              <span class="status-badge" [ngClass]="{
-                  'pending': request.status === 'RESCHEDULE_REQUESTED',
-                  'approved': request.status === 'RESCHEDULE_APPROVED',
-                  'rejected': request.status === 'RESCHEDULE_REJECTED'
-                }">
-
-                <span class="status-dot"></span>
-
-                {{ request.status === 'RESCHEDULE_REQUESTED' ? 'Pending' :
-                request.status === 'RESCHEDULE_APPROVED' ? 'Approved' :
-                request.status === 'RESCHEDULE_REJECTED' ? 'Rejected' :
-                request.status }}
-
-              </span>
-
-            </td>
-
-
-            <!-- Action -->
-            <td>
-
-              <button type="button" class="view-button" (click)="viewRequest(request)">
-
-                View Details
-                <span>→</span>
-
-              </button>
-
-            </td>
-
-          </tr>
-
-        </tbody>
-
-      </table>
-
-    </div>
-
-
-    <!-- Table Footer -->
-    <div class="table-footer">
-
-      <span>
-        Showing {{ rescheduleRequests.length }} reschedule request(s)
-      </span>
-
-    </div>
-
+      <!-- Schedule compare -->
+      <div class="mini-compare">
+        <div class="mini-box original">
+          <span class="mini-label">Original</span>
+          <strong>{{ request.currentDate ? (request.currentDate | date:'dd MMM yyyy') : 'N/A' }}</strong>
+          <small>
+            <svg class="ico xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+              stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10" />
+              <polyline points="12 6 12 12 16 14" />
+            </svg>
+            {{ request.currentTime || 'N/A' }}
+          </small>
+        </div>
+
+        <div class="mini-arrow">
+          <svg class="ico sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
+            stroke-linecap="round" stroke-linejoin="round">
+            <line x1="5" y1="12" x2="19" y2="12" />
+            <polyline points="12 5 19 12 12 19" />
+          </svg>
+        </div>
+
+        <div class="mini-box requested">
+          <span class="mini-label">Requested</span>
+          <strong>{{ request.requestedDate ? (request.requestedDate | date:'dd MMM yyyy') : 'N/A' }}</strong>
+          <small>
+            <svg class="ico xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+              stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10" />
+              <polyline points="12 6 12 12 16 14" />
+            </svg>
+            {{ request.requestedTime || 'N/A' }}
+          </small>
+        </div>
+      </div>
+
+      <!-- Footer -->
+      <div class="card-footer">
+        <span class="requested-at" *ngIf="request.requestedAt">
+          <svg class="ico xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10" />
+            <polyline points="12 6 12 12 16 14" />
+          </svg>
+          {{ request.requestedAt | date:'dd MMM, hh:mm a' }}
+        </span>
+
+        <button type="button" class="btn btn-view" (click)="viewRequest(request)">
+          {{ request.status === 'RESCHEDULE_REQUESTED' ? 'Review Request' : 'View Details' }}
+          <svg class="ico sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
+            stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="9 18 15 12 9 6" />
+          </svg>
+        </button>
+      </div>
+
+    </article>
   </section>
+
+  <p class="list-footer" *ngIf="rescheduleRequests.length > 0">
+    Showing {{ rescheduleRequests.length }} reschedule request(s)
+  </p>
 
 </div>
 
 
 <!-- ====================================== -->
-<!-- RESCHEDULE REQUEST DETAILS MODAL       -->
+<!-- DETAILS MODAL                          -->
 <!-- ====================================== -->
 
 <div class="modal-overlay" *ngIf="showDetailsModal && selectedRequest" (click)="closeDetailsModal()">
+  <div class="modal" (click)="$event.stopPropagation()">
 
-  <div class="modal-container" (click)="$event.stopPropagation()">
-
-
-    <!-- Modal Header -->
+    <!-- Header -->
     <div class="modal-header">
-
       <div class="modal-heading">
-
-        <div class="modal-icon">📅</div>
-
+        <div class="modal-icon">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4" width="18" height="18" rx="2" />
+            <line x1="16" y1="2" x2="16" y2="6" />
+            <line x1="8" y1="2" x2="8" y2="6" />
+            <line x1="3" y1="10" x2="21" y2="10" />
+          </svg>
+        </div>
         <div>
           <h2>Reschedule Request Details</h2>
           <p>Review patient appointment information</p>
         </div>
-
       </div>
 
-      <button type="button" class="modal-close" [disabled]="isProcessing" (click)="closeDetailsModal()">
-
-        ✕
-
+      <button type="button" class="modal-close" [disabled]="isProcessing" (click)="closeDetailsModal()"
+        aria-label="Close">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+          stroke-linecap="round" stroke-linejoin="round">
+          <line x1="18" y1="6" x2="6" y2="18" />
+          <line x1="6" y1="6" x2="18" y2="18" />
+        </svg>
       </button>
-
     </div>
-
-
-    <!-- Modal Body -->
-    <div class="modal-body">
-
-
-      <!-- Patient Information -->
-      <section class="modal-section">
-
-        <div class="section-heading">
-          <span>👤</span>
-          <h3>Patient Information</h3>
-        </div>
-
-
-        <div class="information-grid">
-
-          <div class="information-item">
-            <span>Patient Name</span>
-            <strong>
-              {{ selectedRequest.patientName || 'N/A' }}
-            </strong>
-          </div>
-
-
-          <div class="information-item">
-            <span>Contact Number</span>
-            <strong>
-              {{ selectedRequest.patientContactNumber || 'N/A' }}
-            </strong>
-          </div>
-
-
-          <div class="information-item">
-            <span>Reg ID / Visit ID</span>
-            <strong>{{ selectedRequest.RegID }} / {{ selectedRequest.VisitId }}</strong>
-          </div>
-
-
-          <div class="information-item">
-            <span>Doctor Name</span>
-            <strong>
-              {{ selectedRequest.doctorName || 'N/A' }}
-            </strong>
-          </div>
-
-
-          <div class="information-item">
-            <span>Branch</span>
-            <strong>
-              {{ selectedRequest.branchName || 'N/A' }}
-            </strong>
-          </div>
-
-
-          <div class="information-item">
-            <span>Request Date</span>
-            <strong>
-              {{ selectedRequest.requestedAt | date:'dd MMM yyyy, hh:mm a' }}
-            </strong>
-          </div>
-
-        </div>
-
-      </section>
-
-
-      <!-- Schedule Information -->
-      <section class="modal-section">
-
-        <div class="section-heading">
-          <span>📅</span>
-          <h3>Schedule Information</h3>
-        </div>
-
-
-        <div class="schedule-comparison">
-
-          <!-- Original Schedule -->
-          <div class="schedule-box original">
-
-            <span class="schedule-label">
-              Original Schedule
-            </span>
-
-            <strong>
-              📅 {{ selectedRequest.currentDate | date:'dd MMM yyyy' }}
-            </strong>
-
-            <strong>
-              🕒 {{ selectedRequest.currentTime || 'N/A' }}
-            </strong>
-
-          </div>
-
-
-          <!-- Arrow -->
-          <div class="schedule-arrow">
-            →
-          </div>
-
-
-          <!-- Requested Schedule -->
-          <div class="schedule-box requested">
-
-            <span class="schedule-label">
-              Requested Schedule
-            </span>
-
-            <strong>
-              📅 {{ selectedRequest.requestedDate | date:'dd MMM yyyy' }}
-            </strong>
-
-            <strong>
-              🕒 {{ selectedRequest.requestedTime || 'N/A' }}
-            </strong>
-
-          </div>
-
-        </div>
-
-      </section>
-
-
-      <!-- Patient Reason -->
-      <section class="reason-card patient-reason" *ngIf="selectedRequest.patientReason">
-
-        <h3>Patient Reason</h3>
-
-        <p>
-          {{ selectedRequest.patientReason }}
-        </p>
-
-      </section>
-
-
-      <!-- Rejection Reason -->
-      <section class="reason-card rejection-reason" *ngIf="selectedRequest.rejectionReason">
-
-        <h3>Rejection Reason</h3>
-
-        <p>
-          {{ selectedRequest.rejectionReason }}
-        </p>
-
-      </section>
-
-
-      <!-- Approved Information -->
-      <section class="approval-card" *ngIf="selectedRequest.status === 'RESCHEDULE_APPROVED'">
-
-        <span>✓</span>
-
-        <div>
-          <strong>Reschedule Approved</strong>
-
-          <p>
-            This reschedule request has been approved by the doctor.
-          </p>
-        </div>
-
-      </section>
-
-
-    </div>
-
-
-    <!-- Modal Footer -->
-    <div class="modal-footer">
-
-      <button type="button" class="btn-secondary" [disabled]="isProcessing" (click)="closeDetailsModal()">
-
-        Close
-
-      </button>
-
-
-      <ng-container *ngIf="selectedRequest.status === 'RESCHEDULE_REQUESTED'">
-
-
-        <button type="button" class="btn-reject" [disabled]="isProcessing" (click)="openRejectDialog()">
-
-          Reject
-
-        </button>
-
-
-        <button type="button" class="btn-confirm" [disabled]="isProcessing" (click)="confirmReschedule()">
-
-          {{ isProcessing ? 'Processing...' : '✓ Confirm Reschedule' }}
-
-        </button>
-
-      </ng-container>
-
-    </div>
-
-  </div>
-
-</div>
-
-
-
-<!-- ====================================== -->
-<!-- REJECTION REASON MODAL                 -->
-<!-- ====================================== -->
-
-<div class="modal-overlay rejection-overlay" *ngIf="showRejectDialog">
-
-  <div class="rejection-modal">
-
-    <!-- Header -->
-    <div class="modal-header">
-
-      <div class="modal-heading">
-
-        <div class="rejection-icon">!</div>
-
-        <div>
-          <h2>Reject Reschedule Request</h2>
-          <p>Please provide a reason for rejection.</p>
-        </div>
-
-      </div>
-
-      <button type="button" class="modal-close" [disabled]="isProcessing" (click)="closeRejectDialog()">
-
-        ✕
-
-      </button>
-
-    </div>
-
 
     <!-- Body -->
     <div class="modal-body">
 
-      <label for="rejectionReason">
-        Rejection Reason
-        <span>*</span>
-      </label>
+      <!-- Patient strip -->
+      <div class="patient-strip">
+        <div class="avatar lg">{{ (selectedRequest.patientName || 'P').charAt(0) | uppercase }}</div>
+        <div class="patient-strip-text">
+          <h3>{{ selectedRequest.patientName || 'N/A' }}</h3>
+          <div class="chips">
+            <span class="chip"><span>Reg</span>{{ selectedRequest.RegID }}</span>
+            <span class="chip"><span>Visit</span>#{{ selectedRequest.VisitId }}</span>
+          </div>
+        </div>
+        <span class="status-badge" [ngClass]="{
+            'pending': selectedRequest.status === 'RESCHEDULE_REQUESTED',
+            'approved': selectedRequest.status === 'RESCHEDULE_APPROVED',
+            'rejected': selectedRequest.status === 'RESCHEDULE_REJECTED'
+          }">
+          <span class="status-dot"></span>
+          {{ selectedRequest.status === 'RESCHEDULE_REQUESTED' ? 'Pending' :
+          selectedRequest.status === 'RESCHEDULE_APPROVED' ? 'Approved' :
+          selectedRequest.status === 'RESCHEDULE_REJECTED' ? 'Rejected' :
+          selectedRequest.status }}
+        </span>
+      </div>
 
-      <textarea id="rejectionReason" name="rejectionReason" [(ngModel)]="rejectionReason" rows="5" maxlength="500"
-        placeholder="Enter the reason for rejecting this reschedule request...">
-      </textarea>
+      <!-- Info tiles -->
+      <div class="info-grid">
+        <div class="info-tile">
+          <span class="tile-icon blue">
+            <svg class="ico sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round">
+              <path
+                d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z" />
+            </svg>
+          </span>
+          <div class="tile-text">
+            <span>Contact Number</span>
+            <strong>{{ selectedRequest.patientContactNumber || 'N/A' }}</strong>
+          </div>
+        </div>
 
-      <small class="textarea-hint">
-        Please provide a clear reason for the patient.
-      </small>
+        <div class="info-tile">
+          <span class="tile-icon teal">
+            <svg class="ico sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+              <circle cx="12" cy="7" r="4" />
+            </svg>
+          </span>
+          <div class="tile-text">
+            <span>Doctor</span>
+            <strong>{{ selectedRequest.doctorName || 'N/A' }}</strong>
+          </div>
+        </div>
+
+        <div class="info-tile">
+          <span class="tile-icon violet">
+            <svg class="ico sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 21h18" />
+              <path d="M5 21V7l7-4 7 4v14" />
+              <line x1="12" y1="9" x2="12" y2="15" />
+              <line x1="9" y1="12" x2="15" y2="12" />
+            </svg>
+          </span>
+          <div class="tile-text">
+            <span>Branch</span>
+            <strong>{{ selectedRequest.branchName || 'N/A' }}</strong>
+          </div>
+        </div>
+
+        <div class="info-tile">
+          <span class="tile-icon amber">
+            <svg class="ico sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10" />
+              <polyline points="12 6 12 12 16 14" />
+            </svg>
+          </span>
+          <div class="tile-text">
+            <span>Requested On</span>
+            <strong>{{ selectedRequest.requestedAt ? (selectedRequest.requestedAt | date:'dd MMM yyyy, hh:mm a') : 'N/A' }}</strong>
+          </div>
+        </div>
+      </div>
+
+      <!-- Schedule compare -->
+      <div class="section-title">Schedule Change</div>
+
+      <div class="compare">
+        <div class="compare-card original">
+          <span class="compare-badge">Original Schedule</span>
+          <div class="compare-row">
+            <svg class="ico sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="4" width="18" height="18" rx="2" />
+              <line x1="16" y1="2" x2="16" y2="6" />
+              <line x1="8" y1="2" x2="8" y2="6" />
+              <line x1="3" y1="10" x2="21" y2="10" />
+            </svg>
+            <strong>{{ selectedRequest.currentDate ? (selectedRequest.currentDate | date:'EEE, dd MMM yyyy') : 'N/A' }}</strong>
+          </div>
+          <div class="compare-row">
+            <svg class="ico sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10" />
+              <polyline points="12 6 12 12 16 14" />
+            </svg>
+            <strong>{{ selectedRequest.currentTime || 'N/A' }}</strong>
+          </div>
+        </div>
+
+        <div class="compare-arrow">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
+            stroke-linecap="round" stroke-linejoin="round">
+            <line x1="5" y1="12" x2="19" y2="12" />
+            <polyline points="12 5 19 12 12 19" />
+          </svg>
+        </div>
+
+        <div class="compare-card requested">
+          <span class="compare-badge">Requested Schedule</span>
+          <div class="compare-row">
+            <svg class="ico sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="4" width="18" height="18" rx="2" />
+              <line x1="16" y1="2" x2="16" y2="6" />
+              <line x1="8" y1="2" x2="8" y2="6" />
+              <line x1="3" y1="10" x2="21" y2="10" />
+            </svg>
+            <strong>{{ selectedRequest.requestedDate ? (selectedRequest.requestedDate | date:'EEE, dd MMM yyyy') : 'N/A' }}</strong>
+          </div>
+          <div class="compare-row">
+            <svg class="ico sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10" />
+              <polyline points="12 6 12 12 16 14" />
+            </svg>
+            <strong>{{ selectedRequest.requestedTime || 'N/A' }}</strong>
+          </div>
+        </div>
+      </div>
+
+      <!-- Patient reason -->
+      <div class="note-card info" *ngIf="selectedRequest.patientReason">
+        <span class="note-icon">
+          <svg class="ico sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+          </svg>
+        </span>
+        <div>
+          <strong>Patient Reason</strong>
+          <p>{{ selectedRequest.patientReason }}</p>
+        </div>
+      </div>
+
+      <!-- Rejection reason -->
+      <div class="note-card danger" *ngIf="selectedRequest.rejectionReason">
+        <span class="note-icon">
+          <svg class="ico sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10" />
+            <line x1="15" y1="9" x2="9" y2="15" />
+            <line x1="9" y1="9" x2="15" y2="15" />
+          </svg>
+        </span>
+        <div>
+          <strong>Rejection Reason</strong>
+          <p>{{ selectedRequest.rejectionReason }}</p>
+        </div>
+      </div>
+
+      <!-- Approved -->
+      <div class="note-card success" *ngIf="selectedRequest.status === 'RESCHEDULE_APPROVED'">
+        <span class="note-icon">
+          <svg class="ico sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"
+            stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="20 6 9 17 4 12" />
+          </svg>
+        </span>
+        <div>
+          <strong>Reschedule Approved</strong>
+          <p>This reschedule request has been approved by the doctor.</p>
+        </div>
+      </div>
 
     </div>
-
 
     <!-- Footer -->
     <div class="modal-footer">
-
-      <button type="button" class="btn-secondary" [disabled]="isProcessing" (click)="closeRejectDialog()">
-
-        Cancel
-
+      <button type="button" class="btn btn-ghost" [disabled]="isProcessing" (click)="closeDetailsModal()">
+        Close
       </button>
 
+      <ng-container *ngIf="selectedRequest.status === 'RESCHEDULE_REQUESTED'">
+        <button type="button" class="btn btn-reject" [disabled]="isProcessing" (click)="openRejectDialog()">
+          <svg class="ico sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
+            stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+          Reject
+        </button>
 
-      <button type="button" class="btn-reject" [disabled]="isProcessing || !rejectionReason.trim()"
-        (click)="confirmReject()">
-
-        {{ isProcessing ? 'Processing...' : 'Confirm Reject' }}
-
-      </button>
-
+        <button type="button" class="btn btn-confirm" [disabled]="isProcessing" (click)="confirmReschedule()">
+          <span class="btn-spinner" *ngIf="isProcessing"></span>
+          <svg *ngIf="!isProcessing" class="ico sm" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="20 6 9 17 4 12" />
+          </svg>
+          {{ isProcessing ? 'Processing…' : 'Confirm Reschedule' }}
+        </button>
+      </ng-container>
     </div>
 
   </div>
+</div>
 
+
+<!-- ====================================== -->
+<!-- REJECTION MODAL                        -->
+<!-- ====================================== -->
+
+<div class="modal-overlay top" *ngIf="showRejectDialog">
+  <div class="modal small">
+
+    <div class="modal-header">
+      <div class="modal-heading">
+        <div class="modal-icon danger">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
+            <line x1="12" y1="9" x2="12" y2="13" />
+            <line x1="12" y1="17" x2="12.01" y2="17" />
+          </svg>
+        </div>
+        <div>
+          <h2>Reject Reschedule Request</h2>
+          <p>Please provide a reason for rejection.</p>
+        </div>
+      </div>
+
+      <button type="button" class="modal-close" [disabled]="isProcessing" (click)="closeRejectDialog()"
+        aria-label="Close">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+          stroke-linecap="round" stroke-linejoin="round">
+          <line x1="18" y1="6" x2="6" y2="18" />
+          <line x1="6" y1="6" x2="18" y2="18" />
+        </svg>
+      </button>
+    </div>
+
+    <div class="modal-body">
+      <div class="label-row">
+        <label for="rejectionReason">Rejection Reason <span>*</span></label>
+        <span class="char-count" [class.near]="rejectionReason.length >= 450"
+          [class.full]="rejectionReason.length >= 500">
+          {{ rejectionReason.length }}/500
+        </span>
+      </div>
+
+      <textarea id="rejectionReason" name="rejectionReason" [(ngModel)]="rejectionReason" rows="5" maxlength="500"
+        placeholder="Enter the reason for rejecting this reschedule request…"></textarea>
+
+      <small class="hint">
+        <svg class="ico xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+          stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10" />
+          <line x1="12" y1="16" x2="12" y2="12" />
+          <line x1="12" y1="8" x2="12.01" y2="8" />
+        </svg>
+        This reason will be visible to the patient.
+      </small>
+    </div>
+
+    <div class="modal-footer">
+      <button type="button" class="btn btn-ghost" [disabled]="isProcessing" (click)="closeRejectDialog()">
+        Cancel
+      </button>
+
+      <button type="button" class="btn btn-danger" [disabled]="isProcessing || !rejectionReason.trim()"
+        (click)="confirmReject()">
+        <span class="btn-spinner" *ngIf="isProcessing"></span>
+        {{ isProcessing ? 'Processing…' : 'Confirm Reject' }}
+      </button>
+    </div>
+
+  </div>
 </div>

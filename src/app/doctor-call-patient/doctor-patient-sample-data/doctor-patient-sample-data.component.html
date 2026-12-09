@@ -1,102 +1,205 @@
-<div class="appointments-container">
+<div class="appt">
 
-  <!-- HEADER -->
-  <div class="page-heading">
-
-    <div>
-      <h2>Patient Appointment</h2>
-      <p>Enter patient appointment details</p>
-    </div>
-
-    <span class="appointment-count">
-      <i class="bi bi-calendar-check"></i>
-      New Appointment
-    </span>
-
-  </div>
-
-  <!-- FORM CARD -->
-  <div class="appointment-card">
-
-    <div class="card-header">
-      <div class="patient-heading">
-        <div class="patient-avatar">
-          👤
-        </div>
-
-        <div>
-          <h3>Appointment Details</h3>
-          <p>Enter the required information below</p>
-        </div>
+  <!-- ================= HEADER ================= -->
+  <div class="appt-head">
+    <div class="head-left">
+      <div class="head-icon">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round">
+          <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+          <circle cx="9" cy="7" r="4" />
+          <line x1="19" y1="8" x2="19" y2="14" />
+          <line x1="22" y1="11" x2="16" y2="11" />
+        </svg>
+      </div>
+      <div>
+        <h2>New Patient Appointment</h2>
+        <p>Fill in the details below to add a patient to your consultation list.</p>
       </div>
     </div>
 
-    <!-- REACTIVE FORM -->
-    <form [formGroup]="appointmentForm" (ngSubmit)="addToList()">
+    <span class="new-pill">
+      <span class="new-dot"></span>
+      New Appointment
+    </span>
+  </div>
 
-      <div class="appointment-form">
+  <!-- ================= FORM ================= -->
+  <form class="appt-card" [formGroup]="appointmentForm" (ngSubmit)="addToList()">
 
-        <div class="form-group">
-          <label>Patient Name</label>
-          <input type="text" formControlName="PatientName" placeholder="Enter patient name">
+    <!-- ===== SECTION 1: PATIENT ===== -->
+    <section class="form-section">
+      <div class="section-title">
+        <span class="step">1</span>
+        <div>
+          <h3>Patient Details</h3>
+          <p>Basic patient identification</p>
+        </div>
+      </div>
+
+      <div class="form-grid">
+
+        <div class="form-group span-2">
+          <label for="PatientName">Patient Name</label>
+          <div class="input-wrap">
+            <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+              <circle cx="12" cy="7" r="4" />
+            </svg>
+            <input id="PatientName" type="text" formControlName="PatientName" placeholder="Enter patient name"
+              autocomplete="off">
+          </div>
         </div>
 
         <div class="form-group">
-          <label>Reg ID</label>
-          <input type="number" formControlName="RegID" placeholder="Enter Reg ID">
-        </div>
-
-
-        <div class="form-group">
-          <label>Visit ID</label>
-          <input type="number" formControlName="VisitId" placeholder="Enter Visit ID">
-        </div>
-
-        <div class="form-group">
-          <label>Mobile No</label>
-          <input type="text" formControlName="MobileNo" placeholder="Enter mobile number">
+          <label for="MobileNo">Mobile No</label>
+          <div class="input-wrap">
+            <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round">
+              <rect x="5" y="2" width="14" height="20" rx="2" ry="2" />
+              <line x1="12" y1="18" x2="12.01" y2="18" />
+            </svg>
+            <input id="MobileNo" type="text" inputmode="numeric" formControlName="MobileNo"
+              placeholder="Enter mobile number" autocomplete="off">
+          </div>
         </div>
 
         <div class="form-group">
-          <label>Doctor Name</label>
-          <input type="text" formControlName="DoctorName" placeholder="Enter doctor name">
+          <label for="RegID">Reg ID</label>
+          <div class="input-wrap">
+            <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="4" width="18" height="16" rx="2" />
+              <circle cx="9" cy="10" r="2" />
+              <line x1="15" y1="8" x2="17" y2="8" />
+              <line x1="15" y1="12" x2="17" y2="12" />
+              <path d="M7 16c.5-1.2 1.6-2 2-2s1.5.8 2 2" />
+            </svg>
+            <input id="RegID" type="number" formControlName="RegID" placeholder="Enter Reg ID">
+          </div>
         </div>
 
         <div class="form-group">
-          <label>Doctor ID</label>
-          <input type="number" formControlName="FK_ConsultantId" placeholder="Enter doctor ID">
+          <label for="VisitId">Visit ID</label>
+          <div class="input-wrap">
+            <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round">
+              <line x1="4" y1="9" x2="20" y2="9" />
+              <line x1="4" y1="15" x2="20" y2="15" />
+              <line x1="10" y1="3" x2="8" y2="21" />
+              <line x1="16" y1="3" x2="14" y2="21" />
+            </svg>
+            <input id="VisitId" type="number" formControlName="VisitId" placeholder="Enter Visit ID">
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ===== SECTION 2: DOCTOR & VISIT ===== -->
+    <section class="form-section">
+      <div class="section-title">
+        <span class="step">2</span>
+        <div>
+          <h3>Doctor &amp; Visit</h3>
+          <p>Consulting doctor and visit date</p>
+        </div>
+      </div>
+
+      <div class="form-grid">
+
+        <div class="form-group">
+          <label for="DoctorName">Doctor Name</label>
+          <div class="input-wrap">
+            <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round">
+              <path d="M6 3v6a6 6 0 0 0 12 0V3" />
+              <path d="M12 15v2a4 4 0 0 0 8 0v-1" />
+              <circle cx="20" cy="14" r="2" />
+            </svg>
+            <input id="DoctorName" type="text" formControlName="DoctorName" placeholder="Enter doctor name"
+              autocomplete="off">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="FK_ConsultantId">
+            Doctor ID <span class="req">*</span>
+          </label>
+          <div class="input-wrap">
+            <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+              <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+            </svg>
+            <input id="FK_ConsultantId" type="number" formControlName="FK_ConsultantId"
+              placeholder="Enter doctor ID">
+          </div>
           <small class="error-message" *ngIf="appointmentForm.get('FK_ConsultantId')?.touched &&
-           appointmentForm.get('FK_ConsultantId')?.invalid">
+            appointmentForm.get('FK_ConsultantId')?.invalid">
+            <svg class="ico xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
+              stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10" />
+              <line x1="12" y1="8" x2="12" y2="12" />
+              <line x1="12" y1="16" x2="12.01" y2="16" />
+            </svg>
             Doctor ID is required
           </small>
         </div>
 
-       <div class="form-group">
-          <label>Visit Date</label>
-          <input type="date" formControlName="VisitDate">
+        <div class="form-group">
+          <label for="VisitDate">Visit Date</label>
+          <div class="input-wrap">
+            <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+              <line x1="16" y1="2" x2="16" y2="6" />
+              <line x1="8" y1="2" x2="8" y2="6" />
+              <line x1="3" y1="10" x2="21" y2="10" />
+            </svg>
+            <input id="VisitDate" type="date" formControlName="VisitDate">
+          </div>
         </div>
 
-
-
       </div>
+    </section>
 
-      <!-- FOOTER -->
-      <div class="card-footer">
+    <!-- ================= FOOTER ================= -->
+    <div class="card-footer">
 
-        <span class="edit-info">
-          <i class="bi bi-info-circle"></i>
-          Please fill in all required fields
-        </span>
+      <span class="hint">
+        <svg class="ico xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+          stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10" />
+          <line x1="12" y1="16" x2="12" y2="12" />
+          <line x1="12" y1="8" x2="12.01" y2="8" />
+        </svg>
+        Fields marked <span class="req">*</span> are required
+      </span>
 
-        <button type="submit" class="add-list-btn">
-          <i class="bi bi-plus-circle"></i>
-          Add List
+      <div class="footer-actions">
+        <button type="reset" class="btn btn-ghost">
+          <svg class="ico sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="1 4 1 10 7 10" />
+            <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10" />
+          </svg>
+          Clear
         </button>
 
+        <button type="submit" class="btn btn-primary">
+          <svg class="ico sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
+            stroke-linecap="round" stroke-linejoin="round">
+            <line x1="12" y1="5" x2="12" y2="19" />
+            <line x1="5" y1="12" x2="19" y2="12" />
+          </svg>
+          Add to List
+        </button>
       </div>
 
-    </form>
+    </div>
 
-  </div>
+  </form>
 
 </div>

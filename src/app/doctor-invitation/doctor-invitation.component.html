@@ -2,128 +2,167 @@
 
   <div class="invitation-card">
 
-    <!-- Doctor Icon -->
-    <div class="doctor-icon">
-      👨‍⚕️
+    <!-- ================= HERO ================= -->
+    <div class="hero">
+      <div class="hero-icon">
+        <span class="hero-ring"></span>
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round">
+          <path d="M6 3v6a6 6 0 0 0 12 0V3" />
+          <path d="M6 3H4" />
+          <path d="M18 3h2" />
+          <path d="M12 15v2a4 4 0 0 0 8 0v-1" />
+          <circle cx="20" cy="14" r="2" />
+        </svg>
+      </div>
+      <h2>Doctor Invitation</h2>
+      <p>Join consultations you have been invited to by other doctors.</p>
     </div>
 
-    <h2>Doctor Invitation</h2>
+    <div class="card-body">
 
-    <p class="page-subtitle">
-      Consultation Invitation Details
-    </p>
-
-    <!-- Loading -->
-    <div *ngIf="isLoading" class="status-message loading">
-      <span class="loader"></span>
-      Loading doctor details...
-    </div>
-
-    <!-- Doctor Details -->
-    <div *ngIf="!isLoading && !errorMessage">
-
-      <div class="doctor-details">
-
-        <div class="detail-row">
-          <span>Doctor ID</span>
-          <strong>{{ PK_UserId }}</strong>
+      <!-- ================= LOADING ================= -->
+      <div *ngIf="isLoading" class="skeleton-wrap">
+        <div class="skeleton-strip">
+          <span class="sk sk-avatar"></span>
+          <div class="sk-lines">
+            <span class="sk sk-line w60"></span>
+            <span class="sk sk-line w35"></span>
+          </div>
         </div>
-
-        <div class="detail-row">
-          <span>Doctor Name</span>
-          <strong>{{ DoctorName }}</strong>
-        </div>
-
+        <span class="sk sk-block"></span>
+        <p class="loading-text"><span class="loader"></span>Loading doctor details…</p>
       </div>
 
-      <!-- Invitation Received -->
-      <div *ngIf="invitations.length > 0" class="invitation-status received">
+      <!-- ================= CONTENT ================= -->
+      <ng-container *ngIf="!isLoading && !errorMessage">
 
-        <span class="status-dot"></span>
+        <!-- Doctor profile strip -->
+        <div class="profile-strip">
+          <div class="avatar">{{ (DoctorName || 'D').charAt(0) | uppercase }}</div>
 
+          <div class="profile-text">
+            <span class="eyebrow">Signed in as</span>
+            <h3>{{ DoctorName || 'Doctor' }}</h3>
+            <span class="chip"><span>Doctor ID</span>{{ PK_UserId || 'N/A' }}</span>
+          </div>
+
+          <span class="online-badge"><span class="online-dot"></span>Online</span>
+        </div>
+
+        <!-- Summary -->
+        <div class="summary" [class.has-invites]="invitations.length > 0">
+          <span class="summary-icon">
+            <svg class="ico sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" />
+              <polyline points="22,6 12,13 2,6" />
+            </svg>
+          </span>
+          <div>
+            <strong>{{ invitations.length > 0 ? 'Invitation Received' : 'No Invitation Yet' }}</strong>
+            <p *ngIf="invitations.length > 0">
+              You have {{ invitations.length }} consultation invitation(s) waiting for you.
+            </p>
+            <p *ngIf="invitations.length === 0">
+              You will see invitations here as soon as a doctor adds you to a call.
+            </p>
+          </div>
+          <span class="summary-count" *ngIf="invitations.length > 0">{{ invitations.length }}</span>
+        </div>
+
+        <!-- Empty state -->
+        <div class="empty" *ngIf="invitations.length === 0">
+          <div class="waiting-dots">
+            <span></span><span></span><span></span>
+          </div>
+          <p>Waiting for invitations…</p>
+        </div>
+
+        <!-- Invitation list -->
+        <div class="invitation-list" *ngIf="invitations.length > 0">
+
+          <article class="invite" *ngFor="let invitation of invitations"
+            [class.is-new]="invitation.status === 'PENDING' || invitation.status === 'INVITED'">
+
+            <div class="invite-head">
+              <div class="invite-avatar">
+                {{ (invitation.invitedByDoctorName || 'D').charAt(0) | uppercase }}
+                <span class="invite-pulse"></span>
+              </div>
+
+              <div class="invite-title">
+                <span class="eyebrow">Consultation Invitation</span>
+                <h4>
+                  Dr. {{ invitation.invitedByDoctorName || 'Unknown' }}
+                  <span class="muted">invited you</span>
+                </h4>
+              </div>
+
+              <span class="status-badge" [ngClass]="{
+                  'pending': invitation.status === 'PENDING' || invitation.status === 'INVITED',
+                  'accepted': invitation.status === 'ACCEPTED',
+                  'rejected': invitation.status === 'REJECTED' || invitation.status === 'DECLINED'
+                }">
+                <span class="status-dot"></span>
+                {{ invitation.status }}
+              </span>
+            </div>
+
+            <div class="invite-meta">
+              <span class="meta-icon">
+                <svg class="ico xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <polygon points="23 7 16 12 23 17 23 7" />
+                  <rect x="1" y="5" width="15" height="14" rx="2" ry="2" />
+                </svg>
+              </span>
+              <span class="meta-label">Call ID</span>
+              <code [title]="invitation.callId">{{ invitation.callId }}</code>
+            </div>
+
+            <div class="invite-actions">
+              <button type="button" class="btn btn-decline" (click)="rejectInvitation(invitation)">
+                <svg class="ico sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="18" y1="6" x2="6" y2="18" />
+                  <line x1="6" y1="6" x2="18" y2="18" />
+                </svg>
+                Decline
+              </button>
+
+              <button type="button" class="btn btn-accept" (click)="acceptInvitation(invitation)">
+                <svg class="ico sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <polygon points="23 7 16 12 23 17 23 7" />
+                  <rect x="1" y="5" width="15" height="14" rx="2" ry="2" />
+                </svg>
+                Join Consultation
+              </button>
+            </div>
+
+          </article>
+
+        </div>
+
+      </ng-container>
+
+      <!-- ================= ERROR ================= -->
+      <div *ngIf="errorMessage" class="error-box">
+        <span class="error-icon">
+          <svg class="ico sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
+            <line x1="12" y1="9" x2="12" y2="13" />
+            <line x1="12" y1="17" x2="12.01" y2="17" />
+          </svg>
+        </span>
         <div>
-          <strong>Invitation Received</strong>
-
-          <p>
-            You have received
-            {{ invitations.length }}
-            consultation invitation(s).
-          </p>
+          <strong>Something went wrong</strong>
+          <p>{{ errorMessage }}</p>
         </div>
-
       </div>
 
-      <!-- No Invitation -->
-      <div *ngIf="invitations.length === 0" class="invitation-status waiting">
-
-        <span class="status-dot"></span>
-
-        <div>
-          <strong>No Invitation</strong>
-
-          <p>
-            No consultation invitation received.
-          </p>
-        </div>
-
-      </div>
-
-      <!-- Invitation Details -->
-      <div *ngIf="invitations.length > 0" class="invitation-list">
-
-        <div class="invitation-item" *ngFor="let invitation of invitations">
-
-          <div class="invitation-heading">
-            Consultation Invitation
-          </div>
-
-          <div class="invitation-detail">
-            <span>Invited By</span>
-
-            <strong>
-              {{ invitation.invitedByDoctorName }}
-            </strong>
-          </div>
-
-          <div class="invitation-detail">
-            <span>Call ID</span>
-
-            <strong>
-              {{ invitation.callId }}
-            </strong>
-          </div>
-
-          <div class="invitation-detail">
-            <span>Status</span>
-
-            <strong class="pending-status">
-              {{ invitation.status }}
-            </strong>
-          </div>
-
-          <!-- Accept / Reject Buttons -->
-          <div class="invitation-actions">
-
-            <button type="button" class="accept-btn" (click)="acceptInvitation(invitation)">
-              ✓ Accept
-            </button>
-
-            <button type="button" class="reject-btn" (click)="rejectInvitation(invitation)">
-              ✕ Reject
-            </button>
-
-          </div>
-
-        </div>
-
-      </div>
-
-    </div>
-
-    <!-- Error -->
-    <div *ngIf="errorMessage" class="error-message">
-      <span>⚠️</span>
-      {{ errorMessage }}
     </div>
 
   </div>

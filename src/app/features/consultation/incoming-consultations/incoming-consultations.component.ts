@@ -40,43 +40,50 @@ export class IncomingConsultationsComponent implements OnInit {
 
   ngOnInit(): void {
 
+    // this.unsubscribeCalls =
+    //   this.firebaseService.listenForIncomingCalls((call: any) => {
+
+
+    //     this.ngZone.run(() => {
+
+    //       // if (!this.doctorId) {
+    //       //   return;
+    //       // }
+
+    //       // if (String(call.doctorId) !== String(this.doctorId)) {
+    //       //   return;
+    //       // }
+
+    //       const existingIndex = this.incomingCalls.findIndex(
+    //         item => item.callId === call.callId
+    //       );
+
+    //       if (existingIndex === -1) {
+
+    //         this.incomingCalls = [
+    //           ...this.incomingCalls,
+    //           call
+    //         ];
+
+    //       } else {
+
+    //         this.incomingCalls = this.incomingCalls.map(item =>
+    //           item.callId === call.callId
+    //             ? { ...item, ...call }
+    //             : item
+    //         );
+
+    //       }
+
+    //     });
+
+    //   });
+
     this.unsubscribeCalls =
-      this.firebaseService.listenForIncomingCalls((call: any) => {
-
-
+      this.firebaseService.listenForIncomingCallList((calls: any[]) => {
         this.ngZone.run(() => {
-
-          // if (!this.doctorId) {
-          //   return;
-          // }
-
-          // if (String(call.doctorId) !== String(this.doctorId)) {
-          //   return;
-          // }
-
-          const existingIndex = this.incomingCalls.findIndex(
-            item => item.callId === call.callId
-          );
-
-          if (existingIndex === -1) {
-
-            this.incomingCalls = [
-              ...this.incomingCalls,
-              call
-            ];
-
-          } else {
-
-            this.incomingCalls = this.incomingCalls.map(item =>
-              item.callId === call.callId
-                ? { ...item, ...call }
-                : item
-            );
-
-          }
-
+          this.incomingCalls = calls;
         });
-
       });
 
 

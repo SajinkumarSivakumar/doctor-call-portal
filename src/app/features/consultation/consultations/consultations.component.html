@@ -1,115 +1,119 @@
 <main class="consultations-content">
 
-  <div class="consultation-workspace" [class.call-active-layout]="rightPanel !== null">
+  <!-- ================= WORKSPACE BAR ================= -->
+  <header class="workspace-bar">
+    <div class="bar-left">
+      <div class="bar-icon">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="23 7 16 12 23 17 23 7" />
+          <rect x="1" y="5" width="15" height="14" rx="2" ry="2" />
+        </svg>
+      </div>
+      <div class="bar-text">
+        <h1>Video Consultations</h1>
+        <p>Manage incoming requests, live calls and appointment changes in one place.</p>
+      </div>
+    </div>
+
+    <div class="mode-chip" [ngClass]="{
+        'mode-live': rightPanel === 'video',
+        'mode-reschedule': rightPanel === 'reschedule',
+        'mode-requests': rightPanel === 'reschedule-requests'
+      }">
+      <span class="mode-dot"></span>
+      {{ rightPanel === 'video' ? 'Live Consultation' :
+      rightPanel === 'reschedule' ? 'Rescheduling' :
+      rightPanel === 'reschedule-requests' ? 'Reschedule Requests' :
+      'Waiting for Requests' }}
+    </div>
+  </header>
+
+  <!-- ================= WORKSPACE ================= -->
+  <div class="consultation-workspace" [class.call-active-layout]="rightPanel !== null"
+    [class.layout-video]="rightPanel === 'video'">
 
     <!-- LEFT: Incoming Consultations -->
     <section class="incoming-panel">
-
-      <!-- <app-incoming-consultations  [doctorId]="doctorId" [activeCallId]="rightPanel === 'video' ? selectedCall?.callId : null"
-        (consultationSelected)="openConsultationRoom($event)" (rescheduleSelected)="openReschedule($event)"
-        (rescheduleRequestsSelected)="openRescheduleRequests($event)">
-      </app-incoming-consultations> -->
-
-
       <app-incoming-consultations [activeCallId]="rightPanel === 'video' ? selectedCall?.callId : null"
         (consultationSelected)="openConsultationRoom($event)" (rescheduleSelected)="openReschedule($event)"
         (rescheduleRequestsSelected)="openRescheduleRequests($event)">
       </app-incoming-consultations>
-
-
-
     </section>
-
-    <!-- RIGHT: VIDEO ROOM -->
-    <!-- <section class="room-panel" *ngIf="rightPanel === 'video'">
-
-      <app-doctor-consultation-room [call]="selectedCall" [callId]="selectedCall?.callId"
-        (backToIncoming)="showIncomingOnly()">
-      </app-doctor-consultation-room>
-
-    </section> -->
 
     <!-- RIGHT: DOCTOR RESCHEDULE -->
-    <!-- <section class="room-panel" *ngIf="rightPanel === 'reschedule'" [class.chat-open]="showChat">
+    <section class="room-panel side-panel" *ngIf="rightPanel === 'reschedule'">
 
-      <div class="video-room-wrapper">
-        <app-doctor-consultation-room [call]="selectedCall" [callId]="selectedCall?.callId"
-          (backToIncoming)="showIncomingOnly()" (chatToggle)="toggleChat()">
-        </app-doctor-consultation-room>
+      <div class="panel-toolbar">
+        <div class="crumbs">
+          <span>Incoming</span>
+          <svg class="ico xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
+            stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="9 18 15 12 9 6" />
+          </svg>
+          <strong>Reschedule Appointment</strong>
+        </div>
 
-
-
+        <button type="button" class="panel-close" (click)="closeRightPanel()" aria-label="Close panel">
+          <svg class="ico sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
+            stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+          <span>Close</span>
+        </button>
       </div>
 
-      <aside class="chat-panel" *ngIf="showChat">
-
-      
-
-        <app-consultation-chat [appointmentId]="selectedCall?.appointmentId" [senderId]="selectedCall?.doctorId"
-          [patientName]="selectedCall?.patientName || 'Patient'" (close)="closeChat()">
-        </app-consultation-chat>
-
-      </aside>
-
-      <app-doctor-reschedule *ngIf="rightPanel === 'reschedule'" [appointment]="selectedCall"
-        (proposalSent)="closeRightPanel()">
-      </app-doctor-reschedule>
-
-    </section> -->
-
-
-    <section class="room-panel" *ngIf="rightPanel === 'reschedule'">
-
-      <app-doctor-reschedule [appointment]="selectedCall" (proposalSent)="closeRightPanel()">
-      </app-doctor-reschedule>
+      <div class="panel-body">
+        <app-doctor-reschedule [appointment]="selectedCall" (proposalSent)="closeRightPanel()">
+        </app-doctor-reschedule>
+      </div>
 
     </section>
-
-
 
     <!-- RIGHT: VIDEO ROOM -->
-    <section class="room-panel" *ngIf="rightPanel === 'video'" [class.chat-open]="showChat">
+    <section class="room-panel video-panel" *ngIf="rightPanel === 'video'" [class.chat-open]="showChat">
 
       <div class="video-room-wrapper">
-
         <app-doctor-consultation-room [call]="selectedCall" [callId]="selectedCall?.callId"
           (backToIncoming)="showIncomingOnly()" (chatToggle)="toggleChat()">
         </app-doctor-consultation-room>
-
       </div>
 
-      <!-- CHAT PANEL -->
       <aside class="chat-panel" *ngIf="showChat">
-
-        <!-- <app-consultation-chat [appointmentId]="selectedCall?.appointmentId" [senderId]="selectedCall?.doctorId"
-          [patientName]="selectedCall?.patientName || 'Patient'" (close)="closeChat()">
-        </app-consultation-chat> -->
-
-        <!-- <app-consultation-chat [call]="selectedCall" [patientName]="selectedCall?.patientName || 'Patient'"
-          (close)="closeChat()">
-        </app-consultation-chat> -->
-
         <app-consultation-chat [call]="selectedCall" (close)="closeChat()">
         </app-consultation-chat>
-
-
-
       </aside>
 
     </section>
 
-
-
-
-
-
-
-
     <!-- RIGHT: RESCHEDULE REQUESTS -->
-    <section class="room-panel" *ngIf="rightPanel === 'reschedule-requests'">
+    <section class="room-panel side-panel" *ngIf="rightPanel === 'reschedule-requests'">
 
-      <app-reschedule-requests (requestConfirmed)="closeRightPanel()">
-      </app-reschedule-requests>
+      <div class="panel-toolbar">
+        <div class="crumbs">
+          <span>Incoming</span>
+          <svg class="ico xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
+            stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="9 18 15 12 9 6" />
+          </svg>
+          <strong>Reschedule Requests</strong>
+        </div>
+
+        <button type="button" class="panel-close" (click)="closeRightPanel()" aria-label="Close panel">
+          <svg class="ico sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
+            stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+          <span>Close</span>
+        </button>
+      </div>
+
+      <div class="panel-body">
+        <app-reschedule-requests (requestConfirmed)="closeRightPanel()">
+        </app-reschedule-requests>
+      </div>
 
     </section>
 
