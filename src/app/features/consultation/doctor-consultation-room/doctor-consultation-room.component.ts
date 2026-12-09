@@ -3,14 +3,15 @@ import {
   ElementRef,
   OnDestroy,
   OnInit,
+  OnChanges,
   ViewChild,
   Input,
   SimpleChanges,
   Output,
   EventEmitter,
-  HostListener
+  HostListener,
+  NgZone
 } from '@angular/core';
-
 
 import { FirebaseService } from 'src/core/config/services/firebase.service';
 import { DoctorListService } from 'src/app/services/doctor-list.service';
@@ -22,7 +23,7 @@ import { RTC_CONFIGURATION, MEDIA_CONSTRAINTS, applyVideoQuality, logAudioProces
   templateUrl: './doctor-consultation-room.component.html',
   styleUrls: ['./doctor-consultation-room.component.css']
 })
-export class DoctorConsultationRoomComponent implements OnInit, OnDestroy {
+export class DoctorConsultationRoomComponent implements OnInit, OnChanges, OnDestroy {
 
   @ViewChild('localVideo', { static: true })
   localVideo!: ElementRef<HTMLVideoElement>;
@@ -32,6 +33,7 @@ export class DoctorConsultationRoomComponent implements OnInit, OnDestroy {
 
   @Input() call: any = null;
   @Input() callId = '';
+  @Input() finalCallDuration = '00:00';
 
   @Output() backToIncoming = new EventEmitter<void>();
 
@@ -55,33 +57,18 @@ export class DoctorConsultationRoomComponent implements OnInit, OnDestroy {
   private unsubscribeCallStatus?: () => void;
   private readonly pendingIceCandidates: RTCIceCandidateInit[] = [];
 
-
-  private pausedSenders = new Map<
-    RTCRtpSender,
-    MediaStreamTrack
-  >();
-
-  // private readonly rtcConfiguration: RTCConfiguration = {
-  //   iceServers: [
-  //     {
-  //       urls: 'stun:stun.l.google.com:19302'
-  //     }
-  //   ]
-  // };
+  private pausedSenders = new Map<RTCRtpSender, MediaStreamTrack>();
 
   private readonly rtcConfiguration: RTCConfiguration = RTC_CONFIGURATION;
   private participantUnsubscribers: Array<() => void> = [];
 
-  // screenShare Implement Variable 
-
+  // Screen share
   isScreenSharing = false;
-
   private cameraVideoTrack: MediaStreamTrack | null = null;
   private screenStream: MediaStream | null = null;
   private videoSender: RTCRtpSender | null = null;
 
-
-  // Records Options Variable 
+  // Recording
   private remoteStream: MediaStream | null = null;
   private mediaRecorder: any = null;
   private recordedChunks: Blob[] = [];
@@ -95,56 +82,60 @@ export class DoctorConsultationRoomComponent implements OnInit, OnDestroy {
   private audioDestination: MediaStreamAudioDestinationNode | null = null;
   private activeRecordingStream: MediaStream | null = null;
 
-
-  // Call Duration Variables
+  // Call duration
   callDurationSeconds = 0;
   private callDurationInterval: any = null;
   private callStartTime: number | null = null;
 
-  //Internet Connection Status
+  // Connection status
   connectionStatus: 'CONNECTED' | 'POOR' | 'RECONNECTING' = 'RECONNECTING';
   private connectionQualityInterval: any = null;
 
+  // Patient video actually playing (controls tile overlay)
+  patientVideoReady = false;
 
-  //full popup
+  // Full screen
   isFullScreen = false;
 
+  // Add doctor
   showAddDoctorPopup = false;
   doctors: any[] = [];
   isLoadingDoctors = false;
   doctorListError = '';
   invitedDoctorIds: string[] = [];
 
-  // multipe Doctor Invite variables
+  // Multiple doctors
   private doctorParticipantId = '';
   private unsubscribeParticipants?: () => void;
   private participantPeerConnections = new Map<string, RTCPeerConnection>();
   private remoteParticipantStreams = new Map<string, MediaStream>();
   remoteDoctors: any[] = [];
   private knownParticipants = new Set<string>();
-  private pendingParticipantIceCandidates =
-    new Map<string, RTCIceCandidateInit[]>();
+  private pendingParticipantIceCandidates = new Map<string, RTCIceCandidateInit[]>();
 
-  // left particular doctor 
+  // Left doctors
   leftDoctors: any[] = [];
-  @Input() finalCallDuration = '00:00';
 
   constructor(
     private readonly firebaseService: FirebaseService,
     private readonly doctorService: DoctorListService,
-    private readonly smsService: SmsService
+    private readonly smsService: SmsService,
+    private readonly ngZone: NgZone
   ) { }
 
-  ngOnInit(): void {
+  ngOnInit(): void { }
 
+  get isInvitedDoctor(): boolean {
+    return !!this.call?.isInvitedDoctor;
   }
 
   isDoctorInvited(doctorId: any): boolean {
     return this.invitedDoctorIds.includes(String(doctorId));
   }
 
-
-  // overall popup
+  // =====================================
+  // FULL SCREEN
+  // =====================================
 
   openFullScreen(): void {
     this.isFullScreen = true;
@@ -163,22 +154,16 @@ export class DoctorConsultationRoomComponent implements OnInit, OnDestroy {
 
   @HostListener('window:offline')
   onBrowserOffline(): void {
-
     this.connectionStatus = 'RECONNECTING';
   }
 
   @HostListener('window:online')
   onBrowserOnline(): void {
-
-
-    // Internet vandhadhum udane Connected show panna vendam.
-    // WebRTC connection confirm aana piragu Connected varum.
+    // Connected will be shown once WebRTC confirms the connection
     this.connectionStatus = 'RECONNECTING';
   }
 
   ngOnChanges(changes: SimpleChanges): void {
-
-
     if (changes['callId'] && this.callId) {
       this.unsubscribeCallStatus?.();
       this.stopVideoCall();
@@ -189,84 +174,32 @@ export class DoctorConsultationRoomComponent implements OnInit, OnDestroy {
       this.initializeDoctorCall();
 
       this.unsubscribeHoldStatus?.();
-      //this.listenForUnreadMessages();
-
       this.unsubscribeHoldStatus =
         this.firebaseService.listenForConsultationHold(
           this.callId,
-          (hold: any) => {
+          (hold: any) => this.ngZone.run(() => {
             this.isOnHold = !!hold?.isOnHold;
             this.holdInfo = hold;
-          }
+          })
         );
-
     }
-
   }
 
-
-
-  // call Ducration Calculation
+  // =====================================
+  // CALL DURATION
+  // =====================================
 
   get formattedCallDuration(): string {
     const hours = Math.floor(this.callDurationSeconds / 3600);
-
-    const minutes = Math.floor(
-      (this.callDurationSeconds % 3600) / 60
-    );
-
+    const minutes = Math.floor((this.callDurationSeconds % 3600) / 60);
     const seconds = this.callDurationSeconds % 60;
 
     return `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
   }
 
   // =====================================
-  // LOAD CONSULTATION DETAILS
+  // UNREAD MESSAGES
   // =====================================
-
-  private loadConsultationDetails(): void {
-    this.call = history.state?.call;
-    this.callId = history.state?.callId;
-
-
-
-    if (!this.callId) {
-
-      return;
-    }
-
-
-    this.listenForCallStatus();
-    this.initializeDoctorCall();
-  }
-
-
-  // doctor listen Unread Message 
-
-  //old
-  // private listenForUnreadMessages(): void {
-
-  //   const appointmentId = String(
-  //     this.call?.appointmentId || ''
-  //   );
-
-  //   if (!appointmentId) {
-  //     return;
-  //   }
-
-  //   // Previous listener cleanup
-  //   this.unsubscribeUnreadMessages?.();
-
-  //   this.unsubscribeUnreadMessages =
-  //     this.firebaseService.listenForUnreadPatientMessages(
-  //       appointmentId,
-  //       (count: number) => {
-  //         this.unreadMessageCount = count;
-  //       }
-  //     );
-  // }
-
-  //new 
 
   private listenForUnreadMessages(): void {
     const visitKey = this.firebaseService.resolveVisitKey(this.call);
@@ -278,14 +211,15 @@ export class DoctorConsultationRoomComponent implements OnInit, OnDestroy {
     this.unsubscribeUnreadMessages?.();
     this.unsubscribeUnreadMessages =
       this.firebaseService.listenForUnreadPatientMessages(visitKey, (count: number) => {
-        this.unreadMessageCount = count;
+        this.ngZone.run(() => this.unreadMessageCount = count);
       });
   }
 
-
+  // =====================================
+  // HOLD
+  // =====================================
 
   async toggleHold(): Promise<void> {
-
     if (!this.callId || !this.isVideoCallStarted || !this.peerConnection) {
       return;
     }
@@ -293,432 +227,121 @@ export class DoctorConsultationRoomComponent implements OnInit, OnDestroy {
     const nextHoldStatus = !this.isOnHold;
 
     try {
-
       if (nextHoldStatus) {
-
-        // Pause outgoing media without affecting local preview
-        const senders = this.peerConnection.getSenders();
-
-        for (const sender of senders) {
-
+        for (const sender of this.peerConnection.getSenders()) {
           if (sender.track && !this.pausedSenders.has(sender)) {
-
             this.pausedSenders.set(sender, sender.track);
-
             await sender.replaceTrack(null);
           }
         }
-
       } else {
-
-        // Restore original outgoing media tracks
         for (const [sender, track] of this.pausedSenders) {
-
           await sender.replaceTrack(track);
-
         }
-
         this.pausedSenders.clear();
       }
 
-      await this.firebaseService.updateConsultationHold(
-        this.callId,
-        nextHoldStatus,
-        'DOCTOR'
-      );
-
+      await this.firebaseService.updateConsultationHold(this.callId, nextHoldStatus, 'DOCTOR');
       this.isOnHold = nextHoldStatus;
 
     } catch (error) {
-
-
-
+      console.error('Hold error:', error);
     }
   }
 
+  // =====================================
+  // PATIENT VIDEO STATE
+  // =====================================
 
+  onPatientVideoPlaying(): void {
+    this.ngZone.run(() => {
+      this.patientVideoReady = true;
 
+      if (this.connectionStatus === 'RECONNECTING') {
+        this.connectionStatus = 'CONNECTED';
+      }
+    });
+  }
 
+  onPatientVideoEmptied(): void {
+    this.ngZone.run(() => this.patientVideoReady = false);
+  }
 
+  /** Main doctor -> direct patient connection. Invited doctor -> patient_ participant connection. */
+  private getActivePatientConnection(): RTCPeerConnection | null {
+    if (this.peerConnection) {
+      return this.peerConnection;
+    }
 
+    for (const [id, pc] of this.participantPeerConnections) {
+      if (id.startsWith('patient_')) {
+        return pc;
+      }
+    }
 
-
-
-
-
-
-
+    return null;
+  }
 
   // =====================================
   // INITIALIZE DOCTOR WEBRTC
   // =====================================
 
   private async initializeDoctorCall(): Promise<void> {
-
     try {
-
-
-      const firebaseCall =
-        await this.firebaseService.getConsultationCall(this.callId);
+      const firebaseCall = await this.firebaseService.getConsultationCall(this.callId);
 
       if (firebaseCall) {
-        this.call = {
-          ...this.call,
-          ...firebaseCall
-        };
+        this.call = { ...this.call, ...firebaseCall };
       }
+
       this.listenForUnreadMessages();
 
-
-
-
-
-
-      // 1. Access Doctor camera and microphone
-      // this.localStream = await navigator.mediaDevices.getUserMedia({
-      //   video: true,
-      //   audio: true
-      // });
-
+      // 1. Doctor camera + microphone
       this.localStream = await navigator.mediaDevices.getUserMedia(MEDIA_CONSTRAINTS);
       logAudioProcessing(this.localStream, 'Doctor');
+
       const localVideoEl = this.localVideo.nativeElement;
       localVideoEl.muted = true;
       localVideoEl.volume = 0;
       localVideoEl.srcObject = this.localStream;
       await localVideoEl.play().catch(() => { });
-      this.localVideo.nativeElement.srcObject = this.localStream;
-      await this.localVideo.nativeElement.play();
 
-      // multipe Doctor Add Func
-      const doctorId = this.call?.isInvitedDoctor
+      // Register this doctor as participant
+      const doctorId = this.isInvitedDoctor
         ? String(this.call?.invitedDoctorId || '')
         : String(this.call?.doctorId || '');
+
       if (!doctorId) {
         throw new Error('Doctor ID is missing');
       }
+
       this.doctorParticipantId = `doctor_${doctorId}`;
-      const doctorName = this.call?.isInvitedDoctor
+
+      const doctorName = this.isInvitedDoctor
         ? this.call?.invitedDoctorName
         : this.call?.doctorName;
-      await this.firebaseService.registerCallParticipant(this.callId, this.doctorParticipantId, doctorName || 'Doctor', 'DOCTOR');
+
+      await this.firebaseService.registerCallParticipant(
+        this.callId,
+        this.doctorParticipantId,
+        doctorName || 'Doctor',
+        'DOCTOR'
+      );
+
       // Listen for participants
-
-      // this.unsubscribeParticipants =
-      //   this.firebaseService.listenForCallParticipants(
-      //     this.callId,
-      //     (participants: any[]) => {
-
-      //       const otherParticipants = participants.filter(
-      //         p =>
-      //           p.participantId !== this.doctorParticipantId &&
-      //           p.status === 'JOINED'
-      //       );
-
-      //       otherParticipants.forEach(participant => {
-
-      //         const isInvitedDoctor = !!this.call?.isInvitedDoctor;
-
-      //         // Main Doctor: connect to other Doctors only.
-      //         // Invited Doctor: connect to Patient and other Doctors.
-      //         const shouldConnect =
-      //           participant.role === 'DOCTOR' ||
-      //           (isInvitedDoctor && participant.role === 'PATIENT');
-
-      //         if (
-      //           shouldConnect &&
-      //           !this.knownParticipants.has(participant.participantId)
-      //         ) {
-      //           this.knownParticipants.add(participant.participantId);
-
-      //           this.connectToDoctorParticipant(participant);
-      //         }
-      //       });
-      //     }
-      //   );
-
       this.unsubscribeParticipants =
         this.firebaseService.listenForCallParticipants(
           this.callId,
-          (participants: any[]) => {
-
-            // Doctors who have left
-            const leftParticipants = participants.filter(
-              p =>
-                p.role === 'DOCTOR' &&
-                p.status === 'LEFT' &&
-                p.participantId !== this.doctorParticipantId
-            );
-
-            this.leftDoctors = leftParticipants;
-
-            // Remove LEFT doctors from video grid
-            leftParticipants.forEach(participant => {
-
-              const remoteId = participant.participantId;
-
-              const pc = this.participantPeerConnections.get(remoteId);
-
-              if (pc) {
-                pc.close();
-                this.participantPeerConnections.delete(remoteId);
-              }
-
-              this.remoteParticipantStreams.delete(remoteId);
-
-              this.remoteDoctors = this.remoteDoctors.filter(
-                doctor => doctor.participantId !== remoteId
-              );
-
-              this.knownParticipants.delete(remoteId);
-            });
-
-            // Connect only JOINED participants
-            const otherParticipants = participants.filter(
-              p =>
-                p.participantId !== this.doctorParticipantId &&
-                p.status === 'JOINED'
-            );
-
-            otherParticipants.forEach(participant => {
-
-              const isInvitedDoctor = !!this.call?.isInvitedDoctor;
-
-              const shouldConnect =
-                participant.role === 'DOCTOR' ||
-                (isInvitedDoctor && participant.role === 'PATIENT');
-
-              if (
-                shouldConnect &&
-                !this.knownParticipants.has(participant.participantId)
-              ) {
-                this.knownParticipants.add(participant.participantId);
-                this.connectToDoctorParticipant(participant);
-              }
-            });
-          }
+          (participants: any[]) => this.ngZone.run(() => this.onParticipantsChanged(participants))
         );
 
-
-
-
-      if (!this.call?.isInvitedDoctor) {
-
-
-
-
-
-        // 2. Create Peer Connection
-        this.peerConnection = new RTCPeerConnection(
-          this.rtcConfiguration
-        );
-
-        // 2.1 2.1 Monitor WebRTC Connection State
-        this.peerConnection.onconnectionstatechange = () => {
-          if (!this.peerConnection) {
-            return;
-          }
-          const state = this.peerConnection.connectionState;
-
-          switch (state) {
-            case 'connected':
-              this.connectionStatus = 'CONNECTED';
-              applyVideoQuality(this.peerConnection);
-              break;
-
-            case 'connecting':
-            case 'disconnected':
-            case 'failed':
-              this.connectionStatus = 'RECONNECTING';
-              break;
-
-
-            case 'closed':
-              this.connectionStatus = 'RECONNECTING';
-              break;
-          }
-        };
-
-        // 2.2 Monitor ICE Connection State
-        this.peerConnection.oniceconnectionstatechange = () => {
-          if (!this.peerConnection) {
-            return;
-          }
-          const state = this.peerConnection.iceConnectionState;
-
-          if (state === 'connected' || state === 'completed') {
-            this.connectionStatus = 'CONNECTED';
-          } else if (state === 'checking' || state === 'disconnected' || state === 'failed') {
-            this.connectionStatus = 'RECONNECTING';
-          }
-        }
-
-
-
-
-        // 3. Add Doctor audio and video tracks
-        this.localStream.getTracks().forEach(track => {
-          const sender = this.peerConnection!.addTrack(
-            track,
-            this.localStream as MediaStream
-          );
-
-          if (track.kind === 'video') {
-            this.cameraVideoTrack = track;
-            this.videoSender = sender;
-          }
-        });
-
-        // 4. Receive Patient media
-        // this.peerConnection.ontrack = (event: RTCTrackEvent) => {
-        //   this.remoteStream = event.streams[0];
-
-        //   if (this.remoteStream) {
-        //     this.remoteVideo.nativeElement.srcObject = this.remoteStream;
-
-        //     this.remoteVideo.nativeElement.play().catch(error => {
-
-        //     });
-
-
-        //   }
-        // };
-
-        this.peerConnection.ontrack = async (event: RTCTrackEvent) => {
-          const stream = event.streams[0];
-
-          if (!stream) {
-            console.error('Patient stream not received');
-            return;
-          }
-
-          this.remoteStream = stream;
-
-          // Store Patient stream
-          this.remoteParticipantStreams.set(
-            `patient_${this.call?.RegID || this.call?.patientId}`,
-            stream
-          );
-
-          const videoElement = this.remoteVideo.nativeElement;
-          videoElement.srcObject = stream;
-
-          try {
-            await videoElement.play();
-
-          } catch (error) {
-            console.error('Patient video playback error:', error);
-          }
-        };
-
-
-
-
-
-        // 5. Send Doctor ICE Candidates
-        this.peerConnection.onicecandidate = event => {
-          if (event.candidate) {
-            this.firebaseService.sendIceCandidate(
-              this.callId,
-              'doctor',
-              event.candidate.toJSON()
-            ).catch(error => {
-
-            });
-          }
-        };
-
-        // 6. Listen for Patient ICE Candidates
-        this.unsubscribePatientCandidates =
-          this.firebaseService.listenForIceCandidates(
-            this.callId,
-            'patient',
-            async candidate => {
-              await this.addRemoteIceCandidate(candidate);
-            }
-          );
-
-        // 7. Listen for Patient Offer
-        // this.unsubscribeOffer =
-        //   this.firebaseService.listenForOffer(
-        //     this.callId,
-        //     async offer => {
-        //       await this.handlePatientOffer(offer);
-        //     }
-        //   );
-
-
-        // 7. Direction-based WebRTC Signaling
-
-        const direction =
-          this.call?.direction || 'PATIENT_TO_DOCTOR';
-
-        if (direction === 'PATIENT_TO_DOCTOR') {
-
-          // Existing Patient -> Doctor flow
-          this.unsubscribeOffer =
-            this.firebaseService.listenForOffer(
-              this.callId,
-              async offer => {
-                await this.handlePatientOffer(offer);
-              }
-            );
-
-        } else if (direction === 'DOCTOR_TO_PATIENT') {
-
-          // New Doctor -> Patient flow
-
-          // Listen for Patient Answer
-          this.unsubscribeAnswer =
-            this.firebaseService.listenForAnswer(
-              this.callId,
-              async answer => {
-                try {
-                  if (
-                    !this.peerConnection ||
-                    this.peerConnection.signalingState !== 'have-local-offer'
-                  ) {
-                    return;
-                  }
-
-                  await this.peerConnection.setRemoteDescription(
-                    new RTCSessionDescription(answer)
-                  );
-
-                  await this.processPendingIceCandidates();
-
-                  this.isVideoCallStarted = true;
-                  this.startCallDuration();
-
-                  console.log('Patient Answer received successfully');
-
-                } catch (error) {
-                  console.error('Patient Answer handling failed:', error);
-                }
-              }
-            );
-
-          // Create Doctor Offer
-          const offer = await this.peerConnection.createOffer();
-
-          await this.peerConnection.setLocalDescription(offer);
-
-          // Send Doctor Offer to Firebase
-          await this.firebaseService.sendOffer(
-            this.callId,
-            offer
-          );
-
-          console.log('Doctor Offer sent successfully');
-        }
-
-
-
-        this.monitorConnectionQuality();
-
+      // Main doctor: direct patient connection
+      if (!this.isInvitedDoctor) {
+        await this.setupMainDoctorPatientConnection();
       }
 
-
+      // Both main & invited doctor
+      this.monitorConnectionQuality();
 
     } catch (error) {
       console.error('Doctor WebRTC initialization failed:', error);
@@ -726,8 +349,186 @@ export class DoctorConsultationRoomComponent implements OnInit, OnDestroy {
     }
   }
 
-  // multipe Doctor createParticipantPeerConnection
+  private onParticipantsChanged(participants: any[]): void {
+    // Doctors who left
+    const leftParticipants = participants.filter(
+      p =>
+        p.role === 'DOCTOR' &&
+        p.status === 'LEFT' &&
+        p.participantId !== this.doctorParticipantId
+    );
 
+    this.leftDoctors = leftParticipants;
+
+    leftParticipants.forEach(participant => {
+      const remoteId = participant.participantId;
+      const pc = this.participantPeerConnections.get(remoteId);
+
+      if (pc) {
+        pc.close();
+        this.participantPeerConnections.delete(remoteId);
+      }
+
+      this.remoteParticipantStreams.delete(remoteId);
+      this.remoteDoctors = this.remoteDoctors.filter(d => d.participantId !== remoteId);
+      this.knownParticipants.delete(remoteId);
+    });
+
+    // Connect JOINED participants
+    const otherParticipants = participants.filter(
+      p => p.participantId !== this.doctorParticipantId && p.status === 'JOINED'
+    );
+
+    otherParticipants.forEach(participant => {
+      const shouldConnect =
+        participant.role === 'DOCTOR' ||
+        (this.isInvitedDoctor && participant.role === 'PATIENT');
+
+      if (shouldConnect && !this.knownParticipants.has(participant.participantId)) {
+        this.knownParticipants.add(participant.participantId);
+        this.connectToDoctorParticipant(participant);
+      }
+    });
+  }
+
+  private async setupMainDoctorPatientConnection(): Promise<void> {
+    const pc = new RTCPeerConnection(this.rtcConfiguration);
+    this.peerConnection = pc;
+
+    pc.onconnectionstatechange = () => this.ngZone.run(() => {
+      if (this.peerConnection !== pc) {
+        return;
+      }
+
+      switch (pc.connectionState) {
+        case 'connected':
+          this.connectionStatus = 'CONNECTED';
+          applyVideoQuality(pc);
+          break;
+        case 'connecting':
+        case 'disconnected':
+        case 'failed':
+        case 'closed':
+          this.connectionStatus = 'RECONNECTING';
+          break;
+      }
+    });
+
+    pc.oniceconnectionstatechange = () => this.ngZone.run(() => {
+      if (this.peerConnection !== pc) {
+        return;
+      }
+
+      const state = pc.iceConnectionState;
+
+      if (state === 'connected' || state === 'completed') {
+        this.connectionStatus = 'CONNECTED';
+      } else if (state === 'checking' || state === 'disconnected' || state === 'failed') {
+        this.connectionStatus = 'RECONNECTING';
+      }
+    });
+
+    // Doctor tracks
+    this.localStream!.getTracks().forEach(track => {
+      const sender = pc.addTrack(track, this.localStream as MediaStream);
+
+      if (track.kind === 'video') {
+        this.cameraVideoTrack = track;
+        this.videoSender = sender;
+      }
+    });
+
+    // Patient media
+    pc.ontrack = (event: RTCTrackEvent) => this.ngZone.run(async () => {
+      const stream = event.streams[0];
+
+      if (!stream) {
+        console.error('Patient stream not received');
+        return;
+      }
+
+      this.remoteStream = stream;
+      this.remoteParticipantStreams.set(
+        `patient_${this.call?.RegID || this.call?.patientId}`,
+        stream
+      );
+
+      const videoElement = this.remoteVideo.nativeElement;
+      videoElement.srcObject = stream;
+
+      try {
+        await videoElement.play();
+      } catch (error) {
+        console.error('Patient video playback error:', error);
+      }
+    });
+
+    // Doctor ICE
+    pc.onicecandidate = event => {
+      if (event.candidate) {
+        this.firebaseService
+          .sendIceCandidate(this.callId, 'doctor', event.candidate.toJSON())
+          .catch(() => { });
+      }
+    };
+
+    // Patient ICE
+    this.unsubscribePatientCandidates =
+      this.firebaseService.listenForIceCandidates(
+        this.callId,
+        'patient',
+        async candidate => {
+          await this.addRemoteIceCandidate(candidate);
+        }
+      );
+
+    // Direction-based signaling
+    const direction = this.call?.direction || 'PATIENT_TO_DOCTOR';
+
+    if (direction === 'PATIENT_TO_DOCTOR') {
+
+      this.unsubscribeOffer =
+        this.firebaseService.listenForOffer(
+          this.callId,
+          async offer => {
+            await this.handlePatientOffer(offer);
+          }
+        );
+
+    } else if (direction === 'DOCTOR_TO_PATIENT') {
+
+      this.unsubscribeAnswer =
+        this.firebaseService.listenForAnswer(
+          this.callId,
+          async answer => {
+            try {
+              if (!this.peerConnection || this.peerConnection.signalingState !== 'have-local-offer') {
+                return;
+              }
+
+              await this.peerConnection.setRemoteDescription(new RTCSessionDescription(answer));
+              await this.processPendingIceCandidates();
+
+              this.ngZone.run(() => {
+                this.isVideoCallStarted = true;
+                this.startCallDuration();
+              });
+
+            } catch (error) {
+              console.error('Patient Answer handling failed:', error);
+            }
+          }
+        );
+
+      const offer = await pc.createOffer();
+      await pc.setLocalDescription(offer);
+      await this.firebaseService.sendOffer(this.callId, offer);
+    }
+  }
+
+  // =====================================
+  // MULTIPLE DOCTORS: PEER CONNECTION
+  // =====================================
 
   private async createParticipantPeerConnection(
     remoteParticipantId: string,
@@ -735,31 +536,46 @@ export class DoctorConsultationRoomComponent implements OnInit, OnDestroy {
   ): Promise<RTCPeerConnection> {
 
     const pc = new RTCPeerConnection(this.rtcConfiguration);
+    const isPatient = remoteParticipantId.startsWith('patient_');
 
-    // Add local Doctor audio and video
     this.localStream?.getTracks().forEach(track => {
       pc.addTrack(track, this.localStream!);
     });
 
-    // Receive remote Doctor media
-    pc.ontrack = async (event: RTCTrackEvent) => {
+    // Invited doctor <-> patient connection state
+    pc.onconnectionstatechange = () => this.ngZone.run(() => {
+      if (!isPatient) {
+        return;
+      }
 
+      switch (pc.connectionState) {
+        case 'connected':
+          this.connectionStatus = 'CONNECTED';
+          this.isVideoCallStarted = true;
+          this.startCallDuration();
+          applyVideoQuality(pc);
+          break;
+        case 'connecting':
+        case 'disconnected':
+        case 'failed':
+        case 'closed':
+          this.connectionStatus = 'RECONNECTING';
+          break;
+      }
+    });
+
+    pc.ontrack = (event: RTCTrackEvent) => this.ngZone.run(async () => {
       const stream = event.streams[0];
 
       if (!stream) {
         return;
       }
 
-      this.remoteParticipantStreams.set(
-        remoteParticipantId,
-        stream
-      );
+      this.remoteParticipantStreams.set(remoteParticipantId, stream);
 
-      // Invited Doctor receives Patient video
-      if (remoteParticipantId.startsWith('patient_')) {
-
+      // Invited doctor receives patient video
+      if (isPatient) {
         this.remoteStream = stream;
-
         this.remoteVideo.nativeElement.srcObject = stream;
 
         try {
@@ -767,45 +583,30 @@ export class DoctorConsultationRoomComponent implements OnInit, OnDestroy {
         } catch (error) {
           console.error('Patient video play error:', error);
         }
-
         return;
       }
 
-      // Receive another Doctor video
-      const existingDoctor = this.remoteDoctors.find(
-        d => d.participantId === remoteParticipantId
-      );
+      // Another doctor's video
+      const existingDoctor = this.remoteDoctors.find(d => d.participantId === remoteParticipantId);
 
       if (existingDoctor) {
         existingDoctor.stream = stream;
       } else {
-        this.remoteDoctors.push({
-          participantId: remoteParticipantId,
-          name: remoteParticipantName,
-          stream
-        });
+        this.remoteDoctors = [
+          ...this.remoteDoctors,
+          { participantId: remoteParticipantId, name: remoteParticipantName, stream }
+        ];
       }
-
-
-    };
+    });
 
     this.participantPeerConnections.set(remoteParticipantId, pc);
-
     return pc;
   }
 
-
-
-  // Multiple Doctor connectToDoctorParticipant
-
-
-  private async connectToDoctorParticipant(
-    participant: any
-  ): Promise<void> {
+  private async connectToDoctorParticipant(participant: any): Promise<void> {
     try {
       const remoteId = String(participant.participantId);
 
-      // Prevent duplicate PeerConnections
       if (this.participantPeerConnections.has(remoteId)) {
         return;
       }
@@ -815,13 +616,8 @@ export class DoctorConsultationRoomComponent implements OnInit, OnDestroy {
         participant.participantName || 'Invited Doctor'
       );
 
-      // Determine who creates the Offer
-      const isOfferer =
-        this.doctorParticipantId < remoteId;
+      const isOfferer = this.doctorParticipantId < remoteId;
 
-
-
-      // Send ICE candidates
       pc.onicecandidate = event => {
         if (event.candidate) {
           this.firebaseService.sendParticipantIceCandidate(
@@ -829,13 +625,10 @@ export class DoctorConsultationRoomComponent implements OnInit, OnDestroy {
             this.doctorParticipantId,
             remoteId,
             event.candidate.toJSON()
-          ).catch(error => {
-            console.error('Send ICE error:', error);
-          });
+          ).catch(error => console.error('Send ICE error:', error));
         }
       };
 
-      // Listen for remote ICE candidates
       this.participantUnsubscribers.push(
         this.firebaseService.listenForParticipantIceCandidates(
           this.callId,
@@ -844,26 +637,22 @@ export class DoctorConsultationRoomComponent implements OnInit, OnDestroy {
           async candidate => {
             try {
               if (!pc.remoteDescription) {
-                const pending =
-                  this.pendingParticipantIceCandidates.get(remoteId) || [];
-
+                const pending = this.pendingParticipantIceCandidates.get(remoteId) || [];
                 pending.push(candidate);
                 this.pendingParticipantIceCandidates.set(remoteId, pending);
                 return;
               }
 
-              await pc.addIceCandidate(
-                new RTCIceCandidate(candidate)
-              );
+              await pc.addIceCandidate(new RTCIceCandidate(candidate));
             } catch (error) {
               console.error('Add participant ICE error:', error);
             }
           }
         )
       );
+
       if (isOfferer) {
 
-        // OFFERER: Listen for Answer
         this.participantUnsubscribers.push(
           this.firebaseService.listenForParticipantAnswer(
             this.callId,
@@ -872,10 +661,7 @@ export class DoctorConsultationRoomComponent implements OnInit, OnDestroy {
             async answer => {
               try {
                 if (pc.signalingState === 'have-local-offer') {
-                  await pc.setRemoteDescription(
-                    new RTCSessionDescription(answer)
-                  );
-
+                  await pc.setRemoteDescription(new RTCSessionDescription(answer));
                   await this.processParticipantPendingIce(remoteId, pc);
                 }
               } catch (error) {
@@ -885,9 +671,7 @@ export class DoctorConsultationRoomComponent implements OnInit, OnDestroy {
           )
         );
 
-        // Create and send Offer
         const offer = await pc.createOffer();
-
         await pc.setLocalDescription(offer);
 
         await this.firebaseService.sendParticipantOffer(
@@ -897,11 +681,8 @@ export class DoctorConsultationRoomComponent implements OnInit, OnDestroy {
           offer
         );
 
-
-
       } else {
 
-        // ANSWERER: Listen for Offer
         this.participantUnsubscribers.push(
           this.firebaseService.listenForParticipantOffer(
             this.callId,
@@ -913,14 +694,10 @@ export class DoctorConsultationRoomComponent implements OnInit, OnDestroy {
                   return;
                 }
 
-                await pc.setRemoteDescription(
-                  new RTCSessionDescription(offer)
-                );
-
+                await pc.setRemoteDescription(new RTCSessionDescription(offer));
                 await this.processParticipantPendingIce(remoteId, pc);
 
                 const answer = await pc.createAnswer();
-
                 await pc.setLocalDescription(answer);
 
                 await this.firebaseService.sendParticipantAnswer(
@@ -929,8 +706,6 @@ export class DoctorConsultationRoomComponent implements OnInit, OnDestroy {
                   remoteId,
                   answer
                 );
-
-                console.log('Participant Answer sent:', remoteId);
 
               } catch (error) {
                 console.error('Handle participant Offer error:', error);
@@ -945,22 +720,12 @@ export class DoctorConsultationRoomComponent implements OnInit, OnDestroy {
     }
   }
 
-
-  // multipe Doctor Helper
-
-  private async processParticipantPendingIce(
-    remoteId: string,
-    pc: RTCPeerConnection
-  ): Promise<void> {
-
-    const pending =
-      this.pendingParticipantIceCandidates.get(remoteId) || [];
+  private async processParticipantPendingIce(remoteId: string, pc: RTCPeerConnection): Promise<void> {
+    const pending = this.pendingParticipantIceCandidates.get(remoteId) || [];
 
     for (const candidate of pending) {
       try {
-        await pc.addIceCandidate(
-          new RTCIceCandidate(candidate)
-        );
+        await pc.addIceCandidate(new RTCIceCandidate(candidate));
       } catch (error) {
         console.error('Pending ICE error:', error);
       }
@@ -969,41 +734,31 @@ export class DoctorConsultationRoomComponent implements OnInit, OnDestroy {
     this.pendingParticipantIceCandidates.delete(remoteId);
   }
 
-
-
-
-
-
-
-
-
-
-
-
-  // Check the Connction Quality
+  // =====================================
+  // CONNECTION QUALITY (main + invited)
+  // =====================================
 
   private monitorConnectionQuality(): void {
-
     if (this.connectionQualityInterval) {
       clearInterval(this.connectionQualityInterval);
     }
 
     this.connectionQualityInterval = setInterval(async () => {
 
-      // IMPORTANT: Check browser internet first
       if (!navigator.onLine) {
         this.connectionStatus = 'RECONNECTING';
         return;
       }
 
-      if (!this.peerConnection ||
-        this.peerConnection.connectionState !== 'connected') {
+      const pc = this.getActivePatientConnection();
+
+      if (!pc || pc.connectionState !== 'connected') {
         this.connectionStatus = 'RECONNECTING';
         return;
       }
 
       try {
-        const stats = await this.peerConnection.getStats();
+        const stats = await pc.getStats();
         let roundTripTime = 0;
 
         stats.forEach((report: any) => {
@@ -1017,14 +772,15 @@ export class DoctorConsultationRoomComponent implements OnInit, OnDestroy {
           }
         });
 
-        if (roundTripTime > 0.5) {
-          this.connectionStatus = 'POOR';
-        } else if (roundTripTime > 0) {
-          this.connectionStatus = 'CONNECTED';
-        }
+        this.ngZone.run(() => {
+          if (roundTripTime > 0.5) {
+            this.connectionStatus = 'POOR';
+          } else {
+            this.connectionStatus = 'CONNECTED';
+          }
+        });
 
       } catch (error) {
-
         this.connectionStatus = 'RECONNECTING';
       }
 
@@ -1032,12 +788,10 @@ export class DoctorConsultationRoomComponent implements OnInit, OnDestroy {
   }
 
   // =====================================
-  // RECEIVE PATIENT OFFER
+  // RECEIVE PATIENT OFFER (main doctor)
   // =====================================
 
-  private async handlePatientOffer(
-    offer: RTCSessionDescriptionInit
-  ): Promise<void> {
+  private async handlePatientOffer(offer: RTCSessionDescriptionInit): Promise<void> {
     try {
       if (!this.peerConnection || this.offerProcessed) {
         return;
@@ -1045,55 +799,29 @@ export class DoctorConsultationRoomComponent implements OnInit, OnDestroy {
 
       this.offerProcessed = true;
 
-      // 1. Set Patient Offer as Remote Description
-      await this.peerConnection.setRemoteDescription(
-        new RTCSessionDescription(offer)
-      );
-
-
-
-      // 2. Process queued Patient ICE Candidates
+      await this.peerConnection.setRemoteDescription(new RTCSessionDescription(offer));
       await this.processPendingIceCandidates();
 
-
-
-
-
-      // 3. Create Doctor Answer
       const answer = await this.peerConnection.createAnswer();
-
-      // 4. Set Doctor Local Description
       await this.peerConnection.setLocalDescription(answer);
 
-      // 5. Send Doctor Answer to Firebase
+      await this.firebaseService.sendAnswer(this.callId, answer);
 
-
-      await this.firebaseService.sendAnswer(
-        this.callId,
-        answer
-      );
-
-      this.isVideoCallStarted = true;
-      this.startCallDuration();
-
-      // calculate Call Duration Calculation
-
-
-
+      this.ngZone.run(() => {
+        this.isVideoCallStarted = true;
+        this.startCallDuration();
+      });
 
     } catch (error) {
       this.offerProcessed = false;
-
     }
   }
 
   // =====================================
-  // ICE CANDIDATE HANDLING
+  // ICE CANDIDATES (main doctor)
   // =====================================
 
-  private async addRemoteIceCandidate(
-    candidate: RTCIceCandidateInit
-  ): Promise<void> {
+  private async addRemoteIceCandidate(candidate: RTCIceCandidateInit): Promise<void> {
     if (!this.peerConnection) {
       return;
     }
@@ -1104,15 +832,8 @@ export class DoctorConsultationRoomComponent implements OnInit, OnDestroy {
     }
 
     try {
-      await this.peerConnection.addIceCandidate(
-        new RTCIceCandidate(candidate)
-      );
-
-
-
-    } catch (error) {
-
-    }
+      await this.peerConnection.addIceCandidate(new RTCIceCandidate(candidate));
+    } catch (error) { }
   }
 
   private async processPendingIceCandidates(): Promise<void> {
@@ -1124,20 +845,13 @@ export class DoctorConsultationRoomComponent implements OnInit, OnDestroy {
       }
 
       try {
-        await this.peerConnection.addIceCandidate(
-          new RTCIceCandidate(candidate)
-        );
-
-
-
-      } catch (error) {
-
-      }
+        await this.peerConnection.addIceCandidate(new RTCIceCandidate(candidate));
+      } catch (error) { }
     }
   }
 
   // =====================================
-  // CAMERA AND MICROPHONE CONTROLS
+  // CAMERA / MIC
   // =====================================
 
   toggleCamera(): void {
@@ -1159,20 +873,19 @@ export class DoctorConsultationRoomComponent implements OnInit, OnDestroy {
   }
 
   // =====================================
-  // STOP CONSULTATION
+  // STOP
   // =====================================
 
   stopVideoCall(): void {
     this.unsubscribeOffer?.();
     this.unsubscribeAnswer?.();
     this.unsubscribePatientCandidates?.();
+
     this.screenStream?.getTracks().forEach(track => track.stop());
     this.screenStream = null;
-
     this.isScreenSharing = false;
     this.cameraVideoTrack = null;
     this.videoSender = null;
-
 
     this.localStream?.getTracks().forEach(track => track.stop());
     this.localStream = null;
@@ -1197,6 +910,9 @@ export class DoctorConsultationRoomComponent implements OnInit, OnDestroy {
     }
 
     this.isVideoCallStarted = false;
+    this.patientVideoReady = false;
+    this.connectionStatus = 'RECONNECTING';
+
     this.participantUnsubscribers.forEach(unsub => unsub());
     this.participantUnsubscribers = [];
     this.unsubscribeParticipants?.();
@@ -1208,68 +924,40 @@ export class DoctorConsultationRoomComponent implements OnInit, OnDestroy {
     this.remoteDoctors = [];
   }
 
-
-
   private listenForCallStatus(): void {
     this.unsubscribeCallStatus =
       this.firebaseService.listenForCallStatus(
         this.callId,
-        (status: string) => {
-
-
-
+        (status: string) => this.ngZone.run(() => {
           if (status === 'COMPLETED' && !this.isCallCompleted) {
             this.isCallCompleted = true;
             this.stopCallDuration();
             this.stopVideoCall();
           }
-        }
+        })
       );
   }
 
-
   async endCall(): Promise<void> {
-    const confirmed = window.confirm(
-      'Are you sure you want to end this consultation?'
-    );
+    const confirmed = window.confirm('Are you sure you want to end this consultation?');
 
     if (!confirmed) {
       return;
     }
 
     try {
-
-
-      // Invited Doctor: Leave only their own connection
-      if (this.call?.isInvitedDoctor) {
+      // Invited doctor: leave only own connection
+      if (this.isInvitedDoctor) {
         await this.firebaseService.leaveCallParticipant(this.callId, this.doctorParticipantId);
-        this.participantPeerConnections.forEach(pc => {
-          pc.close();
-        });
 
-        this.participantPeerConnections.clear();
-        this.remoteParticipantStreams.clear();
-        this.remoteDoctors = [];
-        this.knownParticipants.clear();
-
-        this.unsubscribeParticipants?.();
-        this.unsubscribeParticipants = undefined;
-        // Stop only this doctor's local media
+        this.stopCallDuration();
         this.stopVideoCall();
         this.backToIncoming.emit();
         return;
-
       }
 
-
-
-      await this.firebaseService.updateCallStatus(
-        this.callId,
-        'COMPLETED'
-      );
-
+      await this.firebaseService.updateCallStatus(this.callId, 'COMPLETED');
       await this.firebaseService.clearCallSignals(this.callId);
-
 
       this.isCallCompleted = true;
       this.stopCallDuration();
@@ -1280,8 +968,6 @@ export class DoctorConsultationRoomComponent implements OnInit, OnDestroy {
     }
   }
 
-
-  // Start Call Duration
   private startCallDuration(): void {
     if (this.callDurationInterval) {
       return;
@@ -1292,14 +978,11 @@ export class DoctorConsultationRoomComponent implements OnInit, OnDestroy {
 
     this.callDurationInterval = setInterval(() => {
       if (this.callStartTime) {
-        this.callDurationSeconds = Math.floor(
-          (Date.now() - this.callStartTime) / 1000
-        );
+        this.callDurationSeconds = Math.floor((Date.now() - this.callStartTime) / 1000);
       }
     }, 1000);
   }
 
-  // Stop Call Duration
   private stopCallDuration(): void {
     if (this.callDurationInterval) {
       clearInterval(this.callDurationInterval);
@@ -1307,20 +990,18 @@ export class DoctorConsultationRoomComponent implements OnInit, OnDestroy {
     }
   }
 
-
-  // screen share func
+  // =====================================
+  // SCREEN SHARE (main doctor)
+  // =====================================
 
   async startScreenShare(): Promise<void> {
     try {
       if (!this.peerConnection || !this.videoSender) {
-
         return;
       }
+
       const mediaDevices = navigator.mediaDevices as any;
-      this.screenStream = await mediaDevices.getDisplayMedia({
-        video: true,
-        audio: false
-      });
+      this.screenStream = await mediaDevices.getDisplayMedia({ video: true, audio: false });
 
       const screenTrack = this.screenStream!.getVideoTracks()[0];
 
@@ -1329,17 +1010,11 @@ export class DoctorConsultationRoomComponent implements OnInit, OnDestroy {
       }
 
       await this.videoSender.replaceTrack(screenTrack);
-
       this.isScreenSharing = true;
 
-      // Stop sharing from browser's native Stop sharing button
-      screenTrack.onended = () => {
-        this.stopScreenShare();
-      };
+      screenTrack.onended = () => this.ngZone.run(() => this.stopScreenShare());
 
-    } catch (error) {
-
-    }
+    } catch (error) { }
   }
 
   async stopScreenShare(): Promise<void> {
@@ -1350,22 +1025,16 @@ export class DoctorConsultationRoomComponent implements OnInit, OnDestroy {
 
       this.screenStream?.getTracks().forEach(track => track.stop());
       this.screenStream = null;
-
       this.isScreenSharing = false;
 
-    } catch (error) {
-
-    }
+    } catch (error) { }
   }
 
-
-
-  // screen Record Function Implementation
-
-  // doctor and Patient video this 2 person combines its give single MediaStream
+  // =====================================
+  // RECORDING
+  // =====================================
 
   private createRecordingStream(): MediaStream {
-    // 1. Check Doctor and Patient video elements
     const doctorVideo = this.localVideo.nativeElement;
     const patientVideo = this.remoteVideo.nativeElement;
 
@@ -1373,8 +1042,6 @@ export class DoctorConsultationRoomComponent implements OnInit, OnDestroy {
       throw new Error('Doctor or Patient stream is not available');
     }
 
-    // 2. Create Canvas
-    //Canvas - creating Board 
     this.recordingCanvas = document.createElement('canvas');
     this.recordingCanvas.width = 1280;
     this.recordingCanvas.height = 480;
@@ -1384,170 +1051,96 @@ export class DoctorConsultationRoomComponent implements OnInit, OnDestroy {
     if (!this.canvasContext) {
       throw new Error('Canvas context not available');
     }
-    // draw the doctor and Patient Video in Canvas
-    const drawVideos = () => {
 
+    const drawVideos = () => {
       if (!this.canvasContext || !this.recordingCanvas) {
         return;
       }
 
-      this.canvasContext.drawImage(
-        doctorVideo,
-        0,
-        0,
-        640,
-        480
-      );
-
-      this.canvasContext.drawImage(
-        patientVideo,
-        640,
-        0,
-        640,
-        480
-      );
+      this.canvasContext.drawImage(doctorVideo, 0, 0, 640, 480);
+      this.canvasContext.drawImage(patientVideo, 640, 0, 640, 480);
 
       this.animationFrameId = requestAnimationFrame(drawVideos);
     };
 
     drawVideos();
 
-    // 4. Capture Canvas Video
-    // 25 one second it capture 25 frames
     const canvasStream = (this.recordingCanvas as any).captureStream(25) as MediaStream;
 
-    // 5. Create Audio Context
-    // browser audio api
     this.audioContext = new AudioContext();
-
-
-    // audio output destination create
-
-
     this.audioDestination = this.audioContext.createMediaStreamDestination();
 
-    // only its take on doctor Audio
     const doctorAudio = this.localStream.getAudioTracks();
 
     if (doctorAudio.length > 0) {
-
-      const doctorAudioStream = new MediaStream(doctorAudio);
-
-      // its convert to audioContext
-      const doctorSource = this.audioContext.createMediaStreamSource(doctorAudioStream);
-
+      const doctorSource = this.audioContext.createMediaStreamSource(new MediaStream(doctorAudio));
       doctorSource.connect(this.audioDestination);
     }
 
     const patientAudio = this.remoteStream.getAudioTracks();
 
     if (patientAudio.length > 0) {
-
-      const patientAudioStream = new MediaStream(patientAudio);
-
-      const patientSource =
-        this.audioContext.createMediaStreamSource(patientAudioStream);
-
+      const patientSource = this.audioContext.createMediaStreamSource(new MediaStream(patientAudio));
       patientSource.connect(this.audioDestination);
     }
-    // if the audio Context as been suspended means its comes active process
-    this.audioContext.resume().catch(error => {
 
-    });
+    this.audioContext.resume().catch(() => { });
 
-    // 9. Combine Video + Audio
-    const recordingStream = new MediaStream([
+    return new MediaStream([
       ...canvasStream.getVideoTracks(),
       ...this.audioDestination.stream.getAudioTracks()
     ]);
-
-    return recordingStream;
-
-
   }
 
-  // start Recording 
-
-
   async startRecording(): Promise<void> {
-
     try {
-
       if (!this.isVideoCallStarted || this.isRecording) {
         return;
       }
 
-      // 1. Create Combined Stream
       const recordingStream = this.createRecordingStream();
-
       this.activeRecordingStream = recordingStream;
 
-      // 2. Resume Audio Context
       if (this.audioContext?.state === 'suspended') {
         await this.audioContext.resume();
       }
 
-      // 3. Check MediaRecorder Support
-      //MediaRecorder = browser record api
       const MediaRecorderClass = (window as any).MediaRecorder;
 
       if (!MediaRecorderClass) {
         throw new Error('MediaRecorder is not supported');
       }
 
-      // 4. Create MediaRecorder
-      //creating new object
-      //recordingStream = in video or audio senting to that inputs
-      //mimeType = convert video and webm format
-      this.mediaRecorder = new MediaRecorderClass(recordingStream, {
-        mimeType: 'video/webm'
-      });
-
-      // 5. Store Recorded Data
+      this.mediaRecorder = new MediaRecorderClass(recordingStream, { mimeType: 'video/webm' });
       this.recordedChunks = [];
 
-      // recorder to recorded data available trigger process
-
       this.mediaRecorder.ondataavailable = (event: any) => {
-
         if (event.data && event.data.size > 0) {
           this.recordedChunks.push(event.data);
         }
-
       };
 
-      // 6. Start Recording
       this.mediaRecorder.start(1000);
 
       this.isRecording = true;
       this.recordingDuration = 0;
 
-      // 7. Start Timer
       this.recordingInterval = setInterval(() => {
         this.recordingDuration++;
       }, 1000);
 
-
     } catch (error) {
-
-
-
+      console.error('Recording error:', error);
     }
-
   }
-
 
   stopRecording(): void {
     if (!this.mediaRecorder || !this.isRecording) {
       return;
     }
 
-    this.mediaRecorder.onstop = () => {
-      const recordingBlob = new Blob(
-        this.recordedChunks,
-        { type: 'video/webm' }
-      );
-
+    this.mediaRecorder.onstop = () => this.ngZone.run(() => {
+      const recordingBlob = new Blob(this.recordedChunks, { type: 'video/webm' });
       const recordingUrl = URL.createObjectURL(recordingBlob);
 
       const downloadLink = document.createElement('a');
@@ -1558,17 +1151,14 @@ export class DoctorConsultationRoomComponent implements OnInit, OnDestroy {
       downloadLink.click();
       document.body.removeChild(downloadLink);
 
-      // Stop canvas animation
       if (this.animationFrameId !== null) {
         cancelAnimationFrame(this.animationFrameId);
         this.animationFrameId = null;
       }
 
-      // Stop recording tracks
       this.activeRecordingStream?.getTracks().forEach(track => track.stop());
       this.activeRecordingStream = null;
 
-      // Close AudioContext
       if (this.audioContext) {
         this.audioContext.close();
         this.audioContext = null;
@@ -1581,7 +1171,7 @@ export class DoctorConsultationRoomComponent implements OnInit, OnDestroy {
 
       setTimeout(() => URL.revokeObjectURL(recordingUrl), 1000);
       alert('Recording Stopped Successfully');
-    };
+    });
 
     this.mediaRecorder.stop();
 
@@ -1589,9 +1179,9 @@ export class DoctorConsultationRoomComponent implements OnInit, OnDestroy {
     this.recordingInterval = null;
   }
 
-
-
-  // chat System
+  // =====================================
+  // CHAT
+  // =====================================
 
   toggleChat(): void {
     this.showChat = !this.showChat;
@@ -1605,9 +1195,11 @@ export class DoctorConsultationRoomComponent implements OnInit, OnDestroy {
     this.backToIncoming.emit();
   }
 
+  // =====================================
+  // ADD DOCTOR (main doctor)
+  // =====================================
 
   openAddDoctor(): void {
-
     this.showAddDoctorPopup = true;
     this.isLoadingDoctors = true;
     this.doctorListError = '';
@@ -1617,20 +1209,15 @@ export class DoctorConsultationRoomComponent implements OnInit, OnDestroy {
       next: (response: any[]) => {
         this.doctors = response;
         this.isLoadingDoctors = false;
-
       },
-      error: (error) => {
-
+      error: () => {
         this.doctorListError = 'Unable to load doctors. Please try again.';
         this.isLoadingDoctors = false;
       }
     });
-
   }
 
   async selectDoctor(doctor: any): Promise<void> {
-
-
     try {
       const callId = this.callId;
       const invitedByDoctorId = String(this.call?.doctorId || '');
@@ -1643,25 +1230,10 @@ export class DoctorConsultationRoomComponent implements OnInit, OnDestroy {
 
       await this.firebaseService.sendDoctorInvitation(callId, doctor, invitedByDoctorId, invitedByDoctorName);
 
-      // const phoneNumber = '9996650317';
-
-      // if (phoneNumber) {
-      //   await this.smsService.sendInvitationSms(
-      //     String(phoneNumber),
-      //     doctor.DoctorName,
-      //     invitedByDoctorName
-      //   ).toPromise();
-      // } else {
-      //   console.warn('Doctor phone number is not available');
-      // }
-
-
-
       this.invitedDoctorIds.push(String(doctor.PK_UserId));
-
       alert(`${doctor.DoctorName} invitation sent successfully!`);
-    } catch (error) {
 
+    } catch (error) {
       alert('Unable to send doctor invitation');
     }
   }
@@ -1670,10 +1242,8 @@ export class DoctorConsultationRoomComponent implements OnInit, OnDestroy {
     this.showAddDoctorPopup = false;
   }
 
-
-
-
   ngOnDestroy(): void {
+    this.stopCallDuration();
     this.stopVideoCall();
     this.unsubscribeHoldStatus?.();
     this.unsubscribeHoldStatus = undefined;
