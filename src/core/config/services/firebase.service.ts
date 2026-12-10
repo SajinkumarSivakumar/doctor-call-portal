@@ -1,21 +1,9 @@
 import { Injectable } from '@angular/core';
 import { FirebaseApp, initializeApp } from 'firebase/app';
 import {
-  Database,
-  getDatabase,
-  ref,
-  onChildAdded,
-  update,
-  set,
-  push,
-  onValue,
-  onChildChanged,
-  get,
-  runTransaction,
-  query,
-  orderByChild,
-  equalTo,
-  remove
+  Database, getDatabase, ref, onChildAdded, update, set, push, onValue, onChildChanged,
+  get, runTransaction, query, orderByChild, equalTo, remove,
+  startAt, limitToLast, onDisconnect, serverTimestamp
 } from 'firebase/database';
 
 import { firebaseConfig } from '../firebase.config';
@@ -91,20 +79,46 @@ export class FirebaseService {
   // PATIENT -> DOCTOR INCOMING CALLS
   // =====================================
 
+
+  //old
+
+  // listenForIncomingCalls(callback: (call: any) => void): () => void {
+  //   const callsQuery = query(
+  //     ref(this.database, 'consultation-calls'),
+  //     orderByChild('direction'),
+  //     equalTo('PATIENT_TO_DOCTOR')
+  //   );
+
+  //   const visibleStatuses = ['WAITING', 'CANCELLED_BY_PATIENT', 'REJECTED'];
+
+  //   return onValue(callsQuery, snapshot => {
+  //     if (!snapshot.exists()) {
+  //       return;
+  //     }
+
+  //     snapshot.forEach(childSnapshot => {
+  //       const call = childSnapshot.val();
+
+  //       if (call?.direction === 'PATIENT_TO_DOCTOR' && visibleStatuses.includes(call.status)) {
+  //         callback({ ...call, callId: childSnapshot.key });
+  //       }
+  //     });
+  //   });
+  // }
+
+  //new
   listenForIncomingCalls(callback: (call: any) => void): () => void {
+    const since = Date.now() - 24 * 60 * 60 * 1000;
+
     const callsQuery = query(
       ref(this.database, 'consultation-calls'),
-      orderByChild('direction'),
-      equalTo('PATIENT_TO_DOCTOR')
+      orderByChild('createdAt'),
+      startAt(since)
     );
 
     const visibleStatuses = ['WAITING', 'CANCELLED_BY_PATIENT', 'REJECTED'];
 
     return onValue(callsQuery, snapshot => {
-      if (!snapshot.exists()) {
-        return;
-      }
-
       snapshot.forEach(childSnapshot => {
         const call = childSnapshot.val();
 
@@ -117,11 +131,15 @@ export class FirebaseService {
 
 
 
+  // new 
+
   listenForIncomingCallList(callback: (calls: any[]) => void): () => void {
+    const since = Date.now() - 24 * 60 * 60 * 1000; // last 24 hrs only
+
     const callsQuery = query(
       ref(this.database, 'consultation-calls'),
-      orderByChild('direction'),
-      equalTo('PATIENT_TO_DOCTOR')
+      orderByChild('createdAt'),
+      startAt(since)
     );
 
     const visibleStatuses = ['WAITING', 'CANCELLED_BY_PATIENT', 'REJECTED'];
@@ -133,6 +151,11 @@ export class FirebaseService {
 
       snapshot.forEach(child => {
         const call = child.val();
+
+        if (call?.direction !== 'PATIENT_TO_DOCTOR') {
+          return;
+        }
+
         const age = now - Number(call?.createdAt || 0);
 
         const isVisible =
@@ -149,9 +172,7 @@ export class FirebaseService {
     });
   }
 
-  // =====================================
-  // CALL STATUS
-  // =====================================
+
 
   async updateCallStatus(
     callId: string,
@@ -197,8 +218,32 @@ export class FirebaseService {
   }
 
   // Patient reject / cancel pannina doctor ku reason theriya
+
+  //old
+
+  // listenForCallUpdates(callback: (call: any) => void): () => void {
+  //   return onChildChanged(ref(this.database, 'consultation-calls'), snapshot => {
+  //     const call = snapshot.val();
+
+  //     if (call) {
+  //       callback({ ...call, callId: snapshot.key });
+  //     }
+  //   });
+  // }
+
+
+  //new 
+
   listenForCallUpdates(callback: (call: any) => void): () => void {
-    return onChildChanged(ref(this.database, 'consultation-calls'), snapshot => {
+    const since = Date.now() - 24 * 60 * 60 * 1000;
+
+    const recentCalls = query(
+      ref(this.database, 'consultation-calls'),
+      orderByChild('createdAt'),
+      startAt(since)
+    );
+
+    return onChildChanged(recentCalls, snapshot => {
       const call = snapshot.val();
 
       if (call) {
@@ -206,6 +251,7 @@ export class FirebaseService {
       }
     });
   }
+
 
   async getConsultationCall(callId: string): Promise<any> {
     const snapshot = await get(ref(this.database, `consultation-calls/${callId}`));
@@ -222,8 +268,34 @@ export class FirebaseService {
   // RESCHEDULE (Patient -> Doctor)
   // =====================================
 
-  listenForRescheduleRequests(callback: (request: any) => void): () => void {
-    return onValue(ref(this.database, 'reschedule-requests'), snapshot => {
+  //old
+
+  // listenForRescheduleRequests(callback: (request: any) => void): () => void {
+  //   return onValue(ref(this.database, 'reschedule-requests'), snapshot => {
+  //     if (!snapshot.exists()) {
+  //       return;
+  //     }
+
+  //     snapshot.forEach(childSnapshot => {
+  //       const request = childSnapshot.val();
+
+  //       if (request) {
+  //         callback({ ...request, requestId: childSnapshot.key });
+  //       }
+  //     });
+  //   });
+  // }
+
+  //new 
+
+   listenForRescheduleRequests(callback: (request: any) => void): () => void {
+    // push() keys are time-ordered -> latest 200 requests, no field needed
+    const requestsQuery = query(
+      ref(this.database, 'reschedule-requests'),
+      limitToLast(200)
+    );
+
+    return onValue(requestsQuery, snapshot => {
       if (!snapshot.exists()) {
         return;
       }
@@ -331,8 +403,32 @@ export class FirebaseService {
     return newProposalRef.key;
   }
 
+
+  //old
+  // listenForDoctorRescheduleResponses(callback: (proposal: any) => void): () => void {
+  //   return onValue(ref(this.database, 'doctor-reschedule-proposals'), snapshot => {
+  //     if (!snapshot.exists()) {
+  //       return;
+  //     }
+
+  //     snapshot.forEach(childSnapshot => {
+  //       callback({ ...childSnapshot.val(), proposalId: childSnapshot.key });
+  //     });
+  //   });
+  // }
+
+  //new 
+
   listenForDoctorRescheduleResponses(callback: (proposal: any) => void): () => void {
-    return onValue(ref(this.database, 'doctor-reschedule-proposals'), snapshot => {
+    const since = Date.now() - 30 * 24 * 60 * 60 * 1000;
+
+    const proposalsQuery = query(
+      ref(this.database, 'doctor-reschedule-proposals'),
+      orderByChild('createdAt'),
+      startAt(since)
+    );
+
+    return onValue(proposalsQuery, snapshot => {
       if (!snapshot.exists()) {
         return;
       }
@@ -342,6 +438,9 @@ export class FirebaseService {
       });
     });
   }
+
+
+
 
   listenForDoctorRescheduleProposalsByVisit(
     visitKey: string,
@@ -470,18 +569,48 @@ export class FirebaseService {
     );
   }
 
-  listenForChatMessages(
+//old
+
+  // listenForChatMessages(
+  //   visitKey: string,
+  //   callback: (message: any) => void
+  // ): () => void {
+
+  //   const messagesRef = ref(this.database, `consultation-chats/${visitKey}/messages`);
+
+  //   const unsubscribeAdded = onChildAdded(messagesRef, snapshot => {
+  //     callback({ id: snapshot.key, ...snapshot.val() });
+  //   });
+
+  //   const unsubscribeChanged = onChildChanged(messagesRef, snapshot => {
+  //     callback({ id: snapshot.key, ...snapshot.val() });
+  //   });
+
+  //   return () => {
+  //     unsubscribeAdded();
+  //     unsubscribeChanged();
+  //   };
+  // }
+
+
+
+//new 
+
+    listenForChatMessages(
     visitKey: string,
     callback: (message: any) => void
   ): () => void {
 
-    const messagesRef = ref(this.database, `consultation-chats/${visitKey}/messages`);
+    const messagesQuery = query(
+      ref(this.database, `consultation-chats/${visitKey}/messages`),
+      limitToLast(200)
+    );
 
-    const unsubscribeAdded = onChildAdded(messagesRef, snapshot => {
+    const unsubscribeAdded = onChildAdded(messagesQuery, snapshot => {
       callback({ id: snapshot.key, ...snapshot.val() });
     });
 
-    const unsubscribeChanged = onChildChanged(messagesRef, snapshot => {
+    const unsubscribeChanged = onChildChanged(messagesQuery, snapshot => {
       callback({ id: snapshot.key, ...snapshot.val() });
     });
 
@@ -490,6 +619,10 @@ export class FirebaseService {
       unsubscribeChanged();
     };
   }
+
+
+
+
 
   updateChatStatus(visitKey: string, status: 'ACTIVE' | 'COMPLETED'): Promise<void> {
     return update(ref(this.database, `consultation-chats/${visitKey}`), { status });
@@ -615,12 +748,37 @@ export class FirebaseService {
     );
   }
 
+  //old
+  // listenForDoctorInvitations(
+  //   doctorId: string,
+  //   callback: (invitations: any[]) => void
+  // ): () => void {
+
+  //   return onValue(ref(this.database, `doctor-invitations/${doctorId}`), snapshot => {
+  //     const invitations: any[] = [];
+
+  //     snapshot.forEach(childSnapshot => {
+  //       invitations.push({ ...childSnapshot.val(), invitationId: childSnapshot.key });
+  //     });
+
+  //     callback(invitations);
+  //   });
+  // }
+
+
+  //new 
   listenForDoctorInvitations(
     doctorId: string,
     callback: (invitations: any[]) => void
   ): () => void {
 
-    return onValue(ref(this.database, `doctor-invitations/${doctorId}`), snapshot => {
+    const pendingQuery = query(
+      ref(this.database, `doctor-invitations/${doctorId}`),
+      orderByChild('status'),
+      equalTo('PENDING')
+    );
+
+    return onValue(pendingQuery, snapshot => {
       const invitations: any[] = [];
 
       snapshot.forEach(childSnapshot => {
@@ -630,6 +788,9 @@ export class FirebaseService {
       callback(invitations);
     });
   }
+
+
+
 
   async updateDoctorInvitationStatus(
     callId: string,
@@ -707,6 +868,27 @@ export class FirebaseService {
   // MULTI-PARTICIPANT REGISTRATION
   // =====================================
 
+  //old
+
+  // async registerCallParticipant(
+  //   callId: string,
+  //   participantId: string,
+  //   participantName: string,
+  //   role: 'PATIENT' | 'DOCTOR'
+  // ): Promise<void> {
+
+  //   await set(ref(this.database, `consultation-calls/${callId}/participants/${participantId}`), {
+  //     participantId,
+  //     participantName,
+  //     role,
+  //     status: 'JOINED',
+  //     joinedAt: Date.now()
+  //   });
+  // }
+
+
+  //new 
+
   async registerCallParticipant(
     callId: string,
     participantId: string,
@@ -714,7 +896,18 @@ export class FirebaseService {
     role: 'PATIENT' | 'DOCTOR'
   ): Promise<void> {
 
-    await set(ref(this.database, `consultation-calls/${callId}/participants/${participantId}`), {
+    const participantRef = ref(
+      this.database,
+      `consultation-calls/${callId}/participants/${participantId}`
+    );
+
+    // Browser close / internet cut -> Firebase server automatically marks LEFT
+    await onDisconnect(participantRef).update({
+      status: 'LEFT',
+      leftAt: serverTimestamp()
+    });
+
+    await set(participantRef, {
       participantId,
       participantName,
       role,
@@ -722,6 +915,10 @@ export class FirebaseService {
       joinedAt: Date.now()
     });
   }
+
+
+
+
 
   async leaveCallParticipant(callId: string, participantId: string): Promise<void> {
     if (!callId || !participantId) {
