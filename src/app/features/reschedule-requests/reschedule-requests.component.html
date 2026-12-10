@@ -13,7 +13,7 @@
           <polyline points="9 15 11 17 15 13" />
         </svg>
       </div>
-      <div>
+      <div class="header-text">
         <h2>Reschedule Requests</h2>
         <p>Review and manage patient appointment reschedule requests.</p>
       </div>
@@ -159,13 +159,13 @@
 <!-- DETAILS MODAL                          -->
 <!-- ====================================== -->
 
-<div class="modal-overlay" *ngIf="showDetailsModal && selectedRequest" (click)="closeDetailsModal()">
-  <div class="modal" (click)="$event.stopPropagation()">
+<div class="rr-overlay" *ngIf="showDetailsModal && selectedRequest" (click)="closeDetailsModal()">
+  <div class="rr-modal" (click)="$event.stopPropagation()">
 
     <!-- Header -->
-    <div class="modal-header">
-      <div class="modal-heading">
-        <div class="modal-icon">
+    <div class="rr-modal-header">
+      <div class="rr-modal-heading">
+        <div class="rr-modal-icon">
           <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
             stroke-linecap="round" stroke-linejoin="round">
             <rect x="3" y="4" width="18" height="18" rx="2" />
@@ -180,7 +180,7 @@
         </div>
       </div>
 
-      <button type="button" class="modal-close" [disabled]="isProcessing" (click)="closeDetailsModal()"
+      <button type="button" class="rr-modal-close" [disabled]="isProcessing" (click)="closeDetailsModal()"
         aria-label="Close">
         <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
           stroke-linecap="round" stroke-linejoin="round">
@@ -191,7 +191,7 @@
     </div>
 
     <!-- Body -->
-    <div class="modal-body">
+    <div class="rr-modal-body">
 
       <!-- Patient strip -->
       <div class="patient-strip">
@@ -381,7 +381,7 @@
     </div>
 
     <!-- Footer -->
-    <div class="modal-footer">
+    <div class="rr-modal-footer">
       <button type="button" class="btn btn-ghost" [disabled]="isProcessing" (click)="closeDetailsModal()">
         Close
       </button>
@@ -415,12 +415,12 @@
 <!-- REJECTION MODAL                        -->
 <!-- ====================================== -->
 
-<div class="modal-overlay top" *ngIf="showRejectDialog">
-  <div class="modal small">
+<div class="rr-overlay top" *ngIf="showRejectDialog">
+  <div class="rr-modal small">
 
-    <div class="modal-header">
-      <div class="modal-heading">
-        <div class="modal-icon danger">
+    <div class="rr-modal-header">
+      <div class="rr-modal-heading">
+        <div class="rr-modal-icon danger">
           <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
             stroke-linecap="round" stroke-linejoin="round">
             <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
@@ -434,7 +434,7 @@
         </div>
       </div>
 
-      <button type="button" class="modal-close" [disabled]="isProcessing" (click)="closeRejectDialog()"
+      <button type="button" class="rr-modal-close" [disabled]="isProcessing" (click)="closeRejectDialog()"
         aria-label="Close">
         <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
           stroke-linecap="round" stroke-linejoin="round">
@@ -444,7 +444,7 @@
       </button>
     </div>
 
-    <div class="modal-body">
+    <div class="rr-modal-body">
       <div class="label-row">
         <label for="rejectionReason">Rejection Reason <span>*</span></label>
         <span class="char-count" [class.near]="rejectionReason.length >= 450"
@@ -467,7 +467,7 @@
       </small>
     </div>
 
-    <div class="modal-footer">
+    <div class="rr-modal-footer">
       <button type="button" class="btn btn-ghost" [disabled]="isProcessing" (click)="closeRejectDialog()">
         Cancel
       </button>
